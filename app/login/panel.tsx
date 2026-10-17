@@ -4,14 +4,17 @@ import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/shared";
+import { safeInternalPath } from "@/lib/supabase/redirects";
 
-function safeNextPath(value: string) {
-  return value.startsWith("/") && !value.startsWith("//") ? value : "/";
-}
-
-export default function AuthPanel({ nextPath }: { nextPath: string }) {
+export default function AuthPanel({ nextPath, accountDeleted = false, authError }: { nextPath: string; accountDeleted?: boolean; authError?: string }) {
   const [working, setWorking] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(accountDeleted
+    ? "アカウントと保存データを削除しました。ご利用ありがとうございました。"
+    : authError === "profile"
+      ? "プロフィールを準備できませんでした。Supabaseのデータベース設定を確認してから、もう一度ログインしてください。"
+      : authError === "auth"
+        ? "ログインを完了できませんでした。もう一度お試しください。"
+        : "");
 
   async function signInWithGoogle() {
     const supabase = createClient();
@@ -22,7 +25,7 @@ export default function AuthPanel({ nextPath }: { nextPath: string }) {
     setWorking(true);
     setMessage("");
     const callback = new URL("/auth/callback", window.location.origin);
-    callback.searchParams.set("next", safeNextPath(nextPath));
+    callback.searchParams.set("next", safeInternalPath(nextPath));
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: callback.toString(), queryParams: { prompt: "select_account" } },
@@ -43,8 +46,9 @@ export default function AuthPanel({ nextPath }: { nextPath: string }) {
         <span aria-hidden="true">G</span>{working ? "Googleへ接続しています…" : "Googleでログイン"}
       </button>
       {!isSupabaseConfigured() && <p className="login-setup-note">Supabaseを接続するとログインできます。今はトップページのデモを利用できます。</p>}
-      {message && <p className="login-error" role="alert">{message}</p>}
+      {message && <p className={accountDeleted ? "login-success" : "login-error"} role={accountDeleted ? "status" : "alert"}>{message}</p>}
       <p className="login-privacy">本名や学校名はプロフィールに表示しません。</p>
+      <Link className="login-privacy-link" href="/privacy">プライバシーと安全</Link>
       <Link className="login-back" href="/">デモ画面へ戻る</Link>
     </section>
   </main>;

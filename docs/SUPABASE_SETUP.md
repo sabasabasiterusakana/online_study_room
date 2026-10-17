@@ -5,10 +5,10 @@
 ## 1. プロジェクトとデータベース
 
 1. Supabaseでプロジェクトを作成します。
-2. Supabase DashboardのSQL Editorで、[`supabase/migrations/20261016000000_initial_schema.sql`](../supabase/migrations/20261016000000_initial_schema.sql) の内容を実行します。
-3. migrationはプロフィール、本人専用の学習ログとペット状態、4席の公開ルームと座席予約、Realtime Presence用のRLSを作成します。
+2. Supabase DashboardのSQL Editorで、`supabase/migrations/` 内のSQLをファイル名順にすべて実行します。最後は [`20261018000001_study_log_feedback.sql`](../supabase/migrations/20261018000001_study_log_feedback.sql) です。
+3. migrationはプロフィール、本人専用の学習ログとペット状態、4席の公開ルーム、公開設定、検証付き座席予約、招待ルーム、ルーム単位のRealtime権限、通報・ブロック機能を作成します。
 
-学習ログは本人だけが読めます。在室情報は同じ公開ルームの参加者に限って共有し、学習本文はRealtimeへ送信しません。公開ルームへの参加と座席の重複防止はDB関数で処理します。
+学習ログは本人だけが読めます。在室情報は同じ公開ルームの参加者に限って共有し、学習本文はRealtimeへ送信しません。公開ルームへの参加、座席の重複防止、在室情報の更新時刻はDB関数で検証・管理します。
 
 ## 2. Googleログイン
 
@@ -25,9 +25,10 @@ SupabaseのProject URLとPublishable keyをProject Settings → API Keysから�
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+SUPABASE_SERVICE_ROLE_KEY=your-server-only-secret-key
 ```
 
-Publishable keyはブラウザに配布される公開用キーです。Secret keyや旧service_role keyは設定しないでください。`.env.local` はGit管理対象外です。
+Publishable keyはブラウザに配布される公開用キーです。`SUPABASE_SERVICE_ROLE_KEY` はサーバー側のアカウント削除APIだけが使うSecret keyまたは旧service_role keyです。`NEXT_PUBLIC_` を付けず、ブラウザコードへ渡さないでください。アカウント削除を有効にするときだけ `.env.local` とホスティング環境に設定します。`.env.local` はGit管理対象外です。
 `NEXT_PUBLIC_` で始まる値はNext.jsのビルド時にクライアントコードへ反映されるため、本番ビルドを行う前にホスティング環境にも設定してください。
 
 ## 4. 起動と確認
@@ -42,8 +43,18 @@ Supabaseの環境変数が無い場合は、これまで通りローカルデモ
 
 ## 接続範囲
 
-- **接続コードあり：** Google OAuthのPKCE callback、Cookie session refresh、本人専用の学習ログ／ペット状態の保存・削除、公開ルームの参加・座席予約・Presence。
+- **接続コードあり：** Google OAuthのPKCE callback、Cookie session refresh、本人専用の学習ログ／ペット状態の保存・削除、公開ルームの参加・座席予約・Presence、認証済みアカウントのサーバー側削除API。
+- **公開設定：** 表示名、在室状態、教科と学習内容タグの共有範囲をプロフィールに保存します。在室をオフにすると公開ルームへ参加せず、学習内容タグをオフにすると参加者には非公開表示になります。
 - **Supabaseプロジェクト設定後に実動作確認：** OAuth provider、RLS migration、RealtimeのPresence policies。
-- **未接続：** 招待ルームの発行・参加、通報とブロック、アカウント削除、ネイティブアプリ認証。現在の招待ルームUIはデモです。
+- **コード実装済み・環境設定と実動作確認が必要：** 招待ルーム、通報・ブロック、管理者向け通報確認、アカウント削除API。公開運用前にmigration適用、サーバー専用キー・管理者ID設定、認証済みテストアカウントでの確認が必要です。
+- **未接続：** ネイティブアプリ認証と外部AI API。AIペットは現在デモ応答です。
 
 SupabaseのSSR clientは公式の[`@supabase/ssr`手順](https://supabase.com/docs/guides/auth/server-side/creating-a-client)に沿ってCookie sessionを使います。公開データはRLSで保護し、Secret keyをクライアント側で使いません。
+
+## Additional public-release setup
+
+Apply migrations in filename order through `20261018000001_study_log_feedback.sql`. The invite-room migration adds invite room creation and joining, 4-person capacity, 7-day invite codes, room-scoped Realtime presence policies, and report/block support for invite rooms. The seat-cleanup migration clears expired participant rows when a user changes seats, so abandoned seats can be reused. The latest migration stores the pet's feedback with each study log so the learning conversation can be reviewed later. Only a digest of each invite code is stored. The code is shown once when created, so share it privately.
+
+The participant report body is not readable by authenticated clients. The moderator API requires the server-only `SUPABASE_SERVICE_ROLE_KEY` and `MODERATOR_USER_IDS` (comma-separated Supabase Auth UUIDs). The moderator page is at `/admin/reports`.
+
+Before launch, verify invite creation, joining, expiry, occupied seats, report submission and status updates, block/unblock behavior, account deletion, and privacy settings using authenticated test accounts. Do not put the service key in a `NEXT_PUBLIC_` variable.

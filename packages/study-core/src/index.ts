@@ -63,7 +63,7 @@ export function getStudySeconds(totalSeconds: number, mode: TimerMode): number {
 }
 
 export function getPomodoroPhase(totalSeconds: number): PomodoroPhase {
-  const safeSeconds = Math.max(0, Math.floor(totalSeconds));
+  const safeSeconds = Number.isFinite(totalSeconds) ? Math.max(0, Math.floor(totalSeconds)) : 0;
   const cycleSeconds = FOCUS_SECONDS + BREAK_SECONDS;
   const cyclePosition = safeSeconds % cycleSeconds;
   const isBreak = cyclePosition >= FOCUS_SECONDS;

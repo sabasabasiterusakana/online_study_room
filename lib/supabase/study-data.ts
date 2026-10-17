@@ -6,6 +6,7 @@ export type CloudStudyLog = {
   subject: Subject;
   topic: string;
   body: string;
+  feedback?: string;
   createdAt: string;
   minutes: number;
   saved: boolean;
@@ -13,7 +14,7 @@ export type CloudStudyLog = {
 
 export async function loadStudyData(supabase: SupabaseClient, userId: string) {
   const [logsResult, petResult] = await Promise.all([
-    supabase.from("study_logs").select("id,subject,topic,body,created_at,minutes,saved").eq("user_id", userId).order("created_at", { ascending: false }),
+    supabase.from("study_logs").select("id,subject,topic,body,feedback,created_at,minutes,saved").eq("user_id", userId).order("created_at", { ascending: false }),
     supabase.from("pet_progress").select("level,experience").eq("user_id", userId).maybeSingle(),
   ]);
   if (logsResult.error) throw logsResult.error;
@@ -23,6 +24,7 @@ export async function loadStudyData(supabase: SupabaseClient, userId: string) {
     subject: log.subject as Subject,
     topic: log.topic,
     body: log.body,
+    feedback: log.feedback ?? "",
     createdAt: log.created_at,
     minutes: log.minutes,
     saved: log.saved,
@@ -41,6 +43,7 @@ export async function saveStudyData(supabase: SupabaseClient, userId: string, lo
       subject: log.subject,
       topic: log.topic,
       body: log.body,
+      feedback: log.feedback ?? "",
       created_at: log.createdAt,
       minutes: log.minutes,
       saved: log.saved,

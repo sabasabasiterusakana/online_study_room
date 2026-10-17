@@ -25,7 +25,8 @@ export async function updateSession(request: NextRequest) {
   const claims = error ? null : data?.claims;
   const path = request.nextUrl.pathname;
   const isPublicAuthRoute = path === "/login" || path.startsWith("/auth/");
-  if (!claims && !isPublicAuthRoute) {
+  const isApiRoute = path.startsWith("/api/");
+  if (!claims && !isPublicAuthRoute && !isApiRoute) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.searchParams.set("next", path);

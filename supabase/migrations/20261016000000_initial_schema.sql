@@ -1,3 +1,5 @@
+begin;
+
 create table if not exists public.profiles (
   user_id uuid primary key references auth.users (id) on delete cascade,
   nickname text not null default 'まなび手' check (char_length(nickname) between 1 and 16),
@@ -104,28 +106,49 @@ grant select, insert, update, delete on public.profiles, public.study_logs, publ
 grant select on public.rooms to authenticated;
 grant select, update, delete on public.room_members to authenticated;
 
+drop policy if exists profiles_owner_select on public.profiles;
 create policy profiles_owner_select on public.profiles for select to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists profiles_owner_insert on public.profiles;
 create policy profiles_owner_insert on public.profiles for insert to authenticated with check ((select auth.uid()) = user_id);
+drop policy if exists profiles_owner_update on public.profiles;
 create policy profiles_owner_update on public.profiles for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+drop policy if exists profiles_owner_delete on public.profiles;
 create policy profiles_owner_delete on public.profiles for delete to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists study_logs_owner_select on public.study_logs;
 create policy study_logs_owner_select on public.study_logs for select to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists study_logs_owner_insert on public.study_logs;
 create policy study_logs_owner_insert on public.study_logs for insert to authenticated with check ((select auth.uid()) = user_id);
+drop policy if exists study_logs_owner_update on public.study_logs;
 create policy study_logs_owner_update on public.study_logs for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+drop policy if exists study_logs_owner_delete on public.study_logs;
 create policy study_logs_owner_delete on public.study_logs for delete to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists pet_progress_owner_select on public.pet_progress;
 create policy pet_progress_owner_select on public.pet_progress for select to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists pet_progress_owner_insert on public.pet_progress;
 create policy pet_progress_owner_insert on public.pet_progress for insert to authenticated with check ((select auth.uid()) = user_id);
+drop policy if exists pet_progress_owner_update on public.pet_progress;
 create policy pet_progress_owner_update on public.pet_progress for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+drop policy if exists pet_progress_owner_delete on public.pet_progress;
 create policy pet_progress_owner_delete on public.pet_progress for delete to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists rooms_member_select on public.rooms;
 create policy rooms_member_select on public.rooms for select to authenticated using (visibility = 'public' or owner_id = (select auth.uid()) or public.is_room_member(id));
+drop policy if exists rooms_owner_insert on public.rooms;
 create policy rooms_owner_insert on public.rooms for insert to authenticated with check (owner_id = (select auth.uid()));
+drop policy if exists rooms_owner_update on public.rooms;
 create policy rooms_owner_update on public.rooms for update to authenticated using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
+drop policy if exists rooms_owner_delete on public.rooms;
 create policy rooms_owner_delete on public.rooms for delete to authenticated using (owner_id = (select auth.uid()));
+drop policy if exists room_members_same_room_select on public.room_members;
 create policy room_members_same_room_select on public.room_members for select to authenticated using (public.is_room_member(room_id));
+drop policy if exists room_members_owner_update on public.room_members;
 create policy room_members_owner_update on public.room_members for update to authenticated using (user_id = (select auth.uid()) and public.is_room_member(room_id)) with check (user_id = (select auth.uid()) and public.is_room_member(room_id));
+drop policy if exists room_members_owner_delete on public.room_members;
 create policy room_members_owner_delete on public.room_members for delete to authenticated using (user_id = (select auth.uid()));
 
 grant select, insert on realtime.messages to authenticated;
+drop policy if exists "Signed-in learners can read public room presence" on realtime.messages;
 create policy "Signed-in learners can read public room presence" on realtime.messages for select to authenticated using (realtime.topic() = 'room:public' and extension = 'presence');
+drop policy if exists "Joined learners can publish public room presence" on realtime.messages;
 create policy "Joined learners can publish public room presence" on realtime.messages for insert to authenticated with check (
   realtime.topic() = 'room:public'
   and extension = 'presence'
@@ -135,3 +158,5 @@ create policy "Joined learners can publish public room presence" on realtime.mes
 insert into public.rooms (id, name, visibility, capacity)
 values ('00000000-0000-0000-0000-000000000001', '窓ぎわの自習室', 'public', 4)
 on conflict (id) do nothing;
+
+commit;

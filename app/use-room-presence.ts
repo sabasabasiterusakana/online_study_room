@@ -1,148 +1,267 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
+import { sanitizePresence, type RoomPresence } from "@/lib/supabase/presence";
 
-export type RoomPresence = {
-  user_id: string;
-  nickname: string;
-  subject: string;
-  topic: string;
-  seat_id: string;
-  is_studying: boolean;
-  elapsed_minutes: number;
-};
-
-const PUBLIC_ROOM_ID = "00000000-0000-0000-0000-000000000001";
-
-export function useRoomPresence({ subject, topic, seat, studying, elapsedSeconds, enabled }: {
+export function useRoomPresence({ roomId, roomVisibility, subject, topic, seat, studying, elapsedSeconds, nickname, sharePresence, shareStudyDetails, enabled, onSeatRejected }: {
+  roomId: string;
+  roomVisibility: "public" | "invite";
   subject: string;
   topic: string;
   seat: string;
   studying: boolean;
   elapsedSeconds: number;
+  nickname: string;
+  sharePresence: boolean;
+  shareStudyDetails: boolean;
   enabled: boolean;
+  onSeatRejected: (seat: string | null) => void;
 }) {
   const [members, setMembers] = useState<RoomPresence[]>([]);
+  const [busySeats, setBusySeats] = useState<string[]>([]);
   const [ownUserId, setOwnUserId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const channelRef = useRef<RealtimeChannel | null>(null);
   const heartbeatRef = useRef<number | null>(null);
   const subscribedRef = useRef(false);
-  const identityRef = useRef<{ id: string; nickname: string } | null>(null);
+  const identityRef = useRef<{ id: string } | null>(null);
   const lastSeatRef = useRef("");
-  const payloadRef = useRef({ subject, topic, seat, studying, elapsedMinutes: Math.floor(elapsedSeconds / 60) });
-  payloadRef.current = { subject, topic, seat, studying, elapsedMinutes: Math.floor(elapsedSeconds / 60) };
+  const connectRef = useRef<(() => Promise<void>) | null>(null);
+  const onSeatRejectedRef = useRef(onSeatRejected);
+  onSeatRejectedRef.current = onSeatRejected;
+  const payloadRef = useRef({ subject, topic, seat, studying, elapsedMinutes: Math.floor(elapsedSeconds / 60), nickname, sharePresence, shareStudyDetails });
+  payloadRef.current = { subject, topic, seat, studying, elapsedMinutes: Math.floor(elapsedSeconds / 60), nickname, sharePresence, shareStudyDetails };
 
-  const trackPayload = (channel: RealtimeChannel, identity: { id: string; nickname: string }) => channel.track({
-    user_id: identity.id,
-    nickname: identity.nickname,
-    subject: payloadRef.current.subject,
-    topic: payloadRef.current.topic.slice(0, 32),
-    seat_id: payloadRef.current.seat,
-    is_studying: payloadRef.current.studying,
-    elapsed_minutes: payloadRef.current.elapsedMinutes,
+  const trackPayload = (channel: RealtimeChannel, _identity: { id: string }) => channel.track({
+    revision: Date.now(),
   });
 
-  const moveSeat = async (supabase: SupabaseClient, channel: RealtimeChannel, identity: { id: string; nickname: string }) => {
+  const moveSeat = async (supabase: SupabaseClient, channel: RealtimeChannel, identity: { id: string }) => {
     const next = payloadRef.current;
-    const { error: joinError } = await supabase.rpc("join_public_room", {
-      target_room_id: PUBLIC_ROOM_ID,
-      requested_seat: next.seat,
-    });
-    if (joinError) {
-      setError(joinError.message.includes("duplicate") ? "その席は埋まりました。別の席を選んでください。" : "自習室へ参加できませんでした。設定を確認してください。");
-      return;
+    if (!next.sharePresence) return false;
+    try {
+      const { error: joinError } = roomVisibility === "public"
+        ? await supabase.rpc("join_public_room", { target_room_id: roomId, requested_seat: next.seat })
+        : await supabase.rpc("move_room_seat", { target_room_id: roomId, requested_seat: next.seat });
+      if (joinError) {
+        setError(joinError.message.includes("Room membership required")
+          ? "招待ルームへの参加状態が切れました。部屋一覧から招待コードを入力し直してください。"
+          : joinError.message.includes("duplicate")
+            ? "その席は埋まりました。別の席を選んでください。"
+            : "自習室へ参加できませんでした。設定を確認してください。");
+        onSeatRejectedRef.current(lastSeatRef.current || null);
+        return false;
+      }
+      lastSeatRef.current = next.seat;
+      if (!await syncPresenceRow(supabase, next, roomId)) throw new Error("presence update failed");
+      await trackPayload(channel, identity);
+      setError("");
+      return true;
+    } catch {
+      setError("席を更新できませんでした。通信状態を確認して、もう一度お試しください。");
+      onSeatRejectedRef.current(lastSeatRef.current || null);
+      return false;
     }
-    lastSeatRef.current = next.seat;
-    setError("");
-    await syncPresenceRow(supabase, identity, next);
-    await trackPayload(channel, identity);
   };
 
   useEffect(() => {
-    if (!enabled) { setMembers([]); setOwnUserId(null); setError(""); return; }
+    if (!enabled) { setMembers([]); setBusySeats([]); setOwnUserId(null); setError(""); return; }
     const supabase = createClient();
     if (!supabase) return;
     let disposed = false;
     let channel: RealtimeChannel | null = null;
 
+    let connecting = false;
     async function connect() {
-      const { data: { user } } = await supabase!.auth.getUser();
-      if (!user || disposed) return;
-      const { data: profile } = await supabase!.from("profiles").select("nickname").eq("user_id", user.id).maybeSingle();
-      if (disposed) return;
-      const identity = { id: user.id, nickname: profile?.nickname ?? "まなび手" };
-      identityRef.current = identity;
-      setOwnUserId(user.id);
-      channel = supabase!.channel("room:public", { config: { private: true, presence: { key: user.id } } });
-      channel.on("presence", { event: "sync" }, () => {
-        if (!channel) return;
-        const state = channel.presenceState<RoomPresence>();
-        setMembers(Object.values(state).flatMap((items) => items as RoomPresence[]));
-      });
-      channel.subscribe((status) => {
-        if (status === "SUBSCRIBED" && channel) {
-          channelRef.current = channel;
-          subscribedRef.current = true;
-          void moveSeat(supabase!, channel, identity);
-          if (heartbeatRef.current === null) {
-            heartbeatRef.current = window.setInterval(() => {
-              void syncPresenceRow(supabase!, identity, payloadRef.current);
-            }, 60_000);
-          }
+      if (connecting || disposed || subscribedRef.current) return;
+      connecting = true;
+      const requestedSeat = payloadRef.current.seat;
+      try {
+        const { data: { user }, error: authError } = await supabase!.auth.getUser();
+        if (authError) throw authError;
+        if (!user || disposed) return;
+        const { data: occupiedSeats, error: occupiedSeatsError } = roomVisibility === "public"
+          ? await supabase!.rpc("get_public_room_seats", { target_room_id: roomId })
+          : await supabase!.rpc("get_room_seats", { target_room_id: roomId });
+        if (!occupiedSeatsError && !disposed) setBusySeats(((occupiedSeats ?? []) as Array<{ seat_id: string }>).map((row) => row.seat_id));
+        const { error: joinError } = roomVisibility === "public"
+          ? await supabase!.rpc("join_public_room", { target_room_id: roomId, requested_seat: requestedSeat })
+          : await supabase!.rpc("move_room_seat", { target_room_id: roomId, requested_seat: requestedSeat });
+        if (disposed) {
+          if (!joinError) await supabase!.rpc("leave_room", { target_room_id: roomId });
+          return;
         }
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setError("リアルタイム接続が切れました。再読み込みしてください。");
-      });
+        if (joinError) {
+          setError(joinError.message.includes("duplicate")
+            ? "その席は埋まりました。別の席を選んでください。"
+            : joinError.message.includes("full")
+              ? "自習室は満席です。時間をおいてお試しください。"
+              : joinError.message.includes("Room membership required")
+                ? "招待ルームへの参加状態が切れました。部屋一覧から招待コードを入力し直してください。"
+                : "自習室へ参加できませんでした。公開設定と通信状態を確認してください。");
+          onSeatRejectedRef.current(null);
+          return;
+        }
+        const identity = { id: user.id };
+        identityRef.current = identity;
+        lastSeatRef.current = requestedSeat;
+        setOwnUserId(user.id);
+        setError("");
+        channel = supabase!.channel(`room:${roomId}`, { config: { private: true, presence: { key: crypto.randomUUID() } } });
+        channel.on("presence", { event: "sync" }, () => {
+          void refreshRoomPresence(supabase!, user.id, roomId, roomVisibility, disposed, setMembers, setBusySeats, setError);
+        });
+        channel.subscribe((status) => {
+          if (status === "SUBSCRIBED" && channel) {
+            channelRef.current = channel;
+            subscribedRef.current = true;
+            void moveSeat(supabase!, channel, identity).then((joined) => {
+              if (joined) return refreshRoomPresence(supabase!, user.id, roomId, roomVisibility, disposed, setMembers, setBusySeats, setError);
+            });
+            if (heartbeatRef.current === null) {
+              heartbeatRef.current = window.setInterval(() => {
+                void (async () => {
+                  const updated = await syncPresenceRow(supabase!, payloadRef.current, roomId);
+                  if (!updated) {
+                    setError("在室状態を更新できませんでした。データベースの更新と通信状態を確認してください。");
+                    return;
+                  }
+                  await refreshRoomPresence(supabase!, user.id, roomId, roomVisibility, disposed, setMembers, setBusySeats, setError);
+                })();
+              }, 60_000);
+            }
+          }
+          if (!disposed && channel && (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED")) {
+            setError("リアルタイム接続が切れました。席を選び直すか、再読み込みしてください。");
+            subscribedRef.current = false;
+            channelRef.current = null;
+            identityRef.current = null;
+            setOwnUserId(null);
+            setMembers([]);
+            setBusySeats([]);
+            onSeatRejectedRef.current(null);
+            if (heartbeatRef.current !== null) window.clearInterval(heartbeatRef.current);
+            heartbeatRef.current = null;
+            void supabase!.rpc("leave_room", { target_room_id: roomId });
+            const failedChannel = channel;
+            channel = null;
+            if (failedChannel) void supabase!.removeChannel(failedChannel);
+          }
+        });
+      } catch {
+        if (!disposed) {
+          setError("自習室へ接続できませんでした。通信状態を確認してください。");
+          onSeatRejectedRef.current(null);
+        }
+      } finally {
+        connecting = false;
+        if (!disposed && !subscribedRef.current && payloadRef.current.seat !== requestedSeat) void connect();
+      }
     }
 
+    connectRef.current = connect;
     void connect();
     return () => {
       disposed = true;
+      if (connectRef.current === connect) connectRef.current = null;
       subscribedRef.current = false;
       channelRef.current = null;
       if (heartbeatRef.current !== null) window.clearInterval(heartbeatRef.current);
       heartbeatRef.current = null;
       const identity = identityRef.current;
-      if (identity) void supabase.rpc("leave_room", { target_room_id: PUBLIC_ROOM_ID });
+      if (identity) void supabase.rpc("leave_room", { target_room_id: roomId });
       identityRef.current = null;
       if (channel) void supabase.removeChannel(channel);
     };
-  }, [enabled]);
+  }, [enabled, roomId, roomVisibility]);
+
+  useEffect(() => {
+    const refresh = () => {
+      const supabase = createClient();
+      const identity = identityRef.current;
+      if (supabase && identity) void refreshRoomPresence(supabase, identity.id, roomId, roomVisibility, false, setMembers, setBusySeats, setError);
+    };
+    window.addEventListener("room-presence-refresh", refresh);
+    return () => window.removeEventListener("room-presence-refresh", refresh);
+  }, [roomId, roomVisibility]);
 
   useEffect(() => {
     const supabase = createClient();
     const channel = channelRef.current;
     const identity = identityRef.current;
-    if (!enabled || !supabase || !channel || !identity || !subscribedRef.current || lastSeatRef.current === seat) return;
+    if (!enabled || !supabase) return;
+    if (!channel || !identity || !subscribedRef.current) {
+      void connectRef.current?.();
+      return;
+    }
+    if (lastSeatRef.current === seat) return;
     void moveSeat(supabase, channel, identity);
-  }, [enabled, seat]);
+  }, [enabled, seat, roomId, roomVisibility]);
 
   useEffect(() => {
     const supabase = createClient();
     const channel = channelRef.current;
     const identity = identityRef.current;
     if (!enabled || !supabase || !channel || !identity || !subscribedRef.current) return;
-    void syncPresenceRow(supabase, identity, payloadRef.current);
-    void trackPayload(channel, identity);
-  }, [enabled, subject, topic, studying, Math.floor(elapsedSeconds / 60)]);
+    void (async () => {
+      const updated = await syncPresenceRow(supabase, payloadRef.current, roomId);
+      if (!updated) {
+        setError("在室状態を更新できませんでした。データベースの更新と通信状態を確認してください。");
+        return;
+      }
+      try {
+        await trackPayload(channel, identity);
+        setError("");
+      } catch { setError("参加者への更新通知を送れませんでした。通信状態を確認してください。"); }
+    })();
+  }, [enabled, roomId, subject, topic, studying, Math.floor(elapsedSeconds / 60), nickname, sharePresence, shareStudyDetails]);
 
-  return { members, ownUserId, error };
+  return { members, busySeats, ownUserId, error };
 }
 
 async function syncPresenceRow(
   supabase: SupabaseClient,
-  identity: { id: string; nickname: string },
-  payload: { subject: string; topic: string; seat: string; studying: boolean; elapsedMinutes: number },
+  payload: { subject: string; topic: string; studying: boolean; elapsedMinutes: number },
+  roomId: string,
 ) {
-  const { error } = await supabase.from("room_members").update({
-    nickname: identity.nickname,
-    subject: payload.subject,
-    topic: payload.topic.slice(0, 32),
-    is_studying: payload.studying,
-    session_started_at: payload.studying ? new Date(Date.now() - payload.elapsedMinutes * 60_000).toISOString() : null,
-    updated_at: new Date().toISOString(),
-  }).eq("room_id", PUBLIC_ROOM_ID).eq("user_id", identity.id);
+  const { error } = await supabase.rpc("update_room_presence", {
+    target_room_id: roomId,
+    requested_subject: payload.subject,
+    requested_topic: payload.topic.slice(0, 32),
+    requested_is_studying: payload.studying,
+    elapsed_minutes: Math.min(999_999, Math.max(0, payload.elapsedMinutes)),
+  });
   if (error) console.error("Room presence update failed", error.message);
+  return !error;
+}
+
+async function refreshRoomPresence(
+  supabase: SupabaseClient,
+  ownUserId: string,
+  roomId: string,
+  roomVisibility: "public" | "invite",
+  disposed: boolean,
+  setMembers: (members: RoomPresence[]) => void,
+  setBusySeats: (seats: string[]) => void,
+  setError: Dispatch<SetStateAction<string>>,
+) {
+  try {
+    const [{ data, error }, { data: seatsData, error: seatsError }] = await Promise.all([
+      supabase.rpc("get_room_presence", { target_room_id: roomId }),
+      supabase.rpc(roomVisibility === "public" ? "get_public_room_seats" : "get_room_seats", { target_room_id: roomId }),
+    ]);
+    if (error) throw error;
+    if (disposed) return;
+    const currentMembers = ((data ?? []) as unknown[])
+      .map(sanitizePresence)
+      .filter((member): member is RoomPresence => member !== null);
+    setMembers(currentMembers);
+    if (!seatsError) setBusySeats(((seatsData ?? []) as Array<{ seat_id: string }>).map((row) => row.seat_id));
+    setError((current) => current === "参加者の状態を読み込めませんでした。通信状態を確認してください。" ? "" : current);
+  } catch {
+    if (!disposed) setError((current) => current || "参加者の状態を読み込めませんでした。通信状態を確認してください。");
+  }
 }

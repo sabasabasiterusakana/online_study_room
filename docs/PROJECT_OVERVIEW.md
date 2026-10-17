@@ -47,13 +47,13 @@ flowchart LR
 
 | 領域 | 主な責務 | 現在の状態 |
 |---|---|---|
-| Webアプリ | ルーム、学習タイマー、ペット、学習記録の利用画面 | Next.js + TypeScriptの画面あり。ブラウザ内保存 |
+| Webアプリ | ルーム、学習タイマー、ペット、学習記録の利用画面 | Next.js + TypeScript。未接続時はブラウザ内保存。認証時の進行中タイマーはユーザー単位で端末に保存し、再訪時に部屋と計測状態を復元 |
 | 共有学習コア | セッション時間、ポモドーロ状態、ペット成長計算、共有型 | `packages/study-core` に初期実装 |
-| 認証・プロフィール | Googleログイン、表示名、アバター、設定 | Supabase AuthのPKCE callback実装済み。Supabase URL・keyとGoogle provider設定待ち |
-| ルーム同期 | ルーム参加、席、在室・学習状態の同期 | Supabase Realtime Presenceと公開ルーム座席予約を実装。プロジェクト設定後に接続確認 |
-| 学習データ | セッション、振り返り、ペット状態の永続化 | Supabase読み書きとRLS migrationを実装。未接続時は `localStorage` デモ |
+| 認証・プロフィール | Googleログイン、表示名、アバター、設定 | Supabase AuthのPKCE callbackと表示名・公開設定を実装済み。公開設定は追加migrationの適用後に実動作を再確認 |
+| ルーム同期 | ルーム参加、席、在室・学習状態の同期 | Supabase Realtime Presenceと公開ルーム座席予約を実装。公開範囲migrationの適用後に再確認 |
+| 学習データ | セッション、振り返り、ペット状態の永続化 | Supabase読み書きとRLS migrationを実装・保存確認済み。未接続時は `localStorage` デモ |
 | AIペット | 学習への質問、応答、説明を助けるフィードバック | 現在はデモ応答。外部AI未接続 |
-| 安全運用 | 通報・ブロック・管理者対応、データ削除 | 要件のみ。未接続 |
+| 安全運用 | 通報・ブロック・管理者対応、データ削除 | 接続コードとmigrationを実装済み。Supabaseへのmigration適用、管理者ID・Secret key設定、実動作確認が必要 |
 | ネイティブアプリ | iOS・Android向け画面、通知等の端末機能 | 後続段階。Expo + React Nativeを想定 |
 
 ## 5. 技術とシステムの大枠
@@ -106,7 +106,7 @@ flowchart TB
 ### B. Webで使えるMVPにする
 
 - Googleログイン、サーバー側プロフィール・学習記録・ペット状態保存、個別削除を接続する。
-- 公開ルームと招待コードルーム、在室・学習状態のリアルタイム同期、ルーム単位のアクセス制御を実装する。
+- 公開ルームと招待コードルーム、在室・学習状態のリアルタイム同期、ルーム単位のアクセス制御を実装済み。Supabase migration適用後に実アカウントで確認する。
 - 通報・ブロック・管理者対応、プライバシー案内、AI利用上限を公開前要件として完成させる。
 
 ### C. 学習支援と運用を改善する
@@ -139,10 +139,10 @@ flowchart TB
 
 滞在時間だけを成功指標にせず、学習を始めやすく、振り返りを続けやすいことを重視する。
 
-## 10. 現在の開発状態と次の区切り
+## Current implementation status
 
-**できていること：** Next.js + TypeScriptのWeb入口、スマートフォン対応画面、低ポリゴン3Dルーム、席選択とアバター移動、タイマー・ペット・記録のローカル試作、共有学習コアの初期実装。初回起動時の学習記録は空で始まり、ローカルデモは実在しない参加者を表示しない。継続日数は学習記録から算出する。
+Implemented: Next.js and TypeScript web app, mobile-oriented study room, seat selection, timer, study logs and pet progress persistence, Google authentication, profile visibility preferences, participant report/block flows, moderator report API and page.
 
-**これから必要なこと：** 現在のデモ表示と実データの境界を保ちながら、画面のアクセシビリティ・セッション保存の整合性を固め、認証・DB・ルーム同期・安全運用を順に接続する。
+Required before public use: apply all migrations through 20261018000001 in order; configure moderator server environment; verify invite room access, reporting, and blocking with authenticated users. The privacy page is a prototype notice and still needs operator identity, contact information, retention periods, and the moderation response process.
 
-Supabaseの接続コードとDB migrationは用意済みだが、プロジェクトURL／Publishable key／Google OAuth providerの設定が未完了のため、外部サービスとの実動作は未確認。招待ルームは現状デモのまま。外部AI・管理者通報も未接続のため、一般公開可能な完成版として扱わない。
+Not yet implemented: a production external AI integration with usage limits. The AI reflection screen currently uses a demo response and does not send reflection text to an external AI. Invite rooms support 4 participants and codes expire after 7 days; user testing and database migration application are still required.
