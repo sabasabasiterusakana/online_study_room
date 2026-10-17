@@ -1,9 +1,9 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { CanvasTexture, MOUSE, Plane, Raycaster, Sprite, SpriteMaterial, TOUCH, Vector2, Vector3 } from "three";
+import { CanvasTexture, MOUSE, Sprite, SpriteMaterial, TOUCH } from "three";
 
 export type RoomTheme = "garden" | "library" | "evening" | "cafe";
 
@@ -17,7 +17,6 @@ type Props = {
 
 type SeatPosition = [number, number, number];
 type SeatStyle = "desk" | "sofa" | "reading-chair" | "library-chair" | "library-armchair" | "library-bench" | "cafe-stool" | "cafe-backless-stool" | "cafe-chair" | "school-chair" | "school-stool";
-type EditorTool = "select" | "move" | "rotate";
 type RoomObjectKind = "pod-rug" | "library-table" | "garden-table" | "evening-table" | "cafe-table" | "cafe-counter" | "plant" | "planter" | "wall-feature" | "back-shelf" | "side-shelf" | "floor-lamp" | "side-table" | "book-cart" | "storage-cabinet" | "notebook" | "book-stack" | "open-book" | "mug" | "pencil-cup" | "desk-lamp" | "table-clock" | "small-plant" | "water-bottle" | "tablet" | "paper-stack" | "eraser" | "sticky-notes" | "headphones" | "globe" | "water-dispenser" | "coat-rack" | "umbrella-stand" | "wall-clock" | "notice-board" | "framed-art" | "menu-sign" | "tissue-box" | "napkin-holder" | "low-bookcase" | "rolling-whiteboard" | "recycling-station" | "magazine-rack" | "coffee-station" | "shoe-cubby" | "filing-cabinet" | "mobile-drawer" | "printer" | "paper-shredder" | "room-divider" | "bag-rack" | "plant-stand" | "book-return-bin" | "dictionary-stand" | "reading-screen" | "wall-sconce" | "charging-dock" | "stationery-tray" | "calculator";
 type RoomObject = { id: string; kind: RoomObjectKind; position: SeatPosition; rotation: number; footprint?: [number, number] };
 type SeatSpot = readonly [x: number, z: number, rotation: number, style: SeatStyle];
@@ -463,16 +462,7 @@ export default function RoomScene({ seats, selectedSeat, busySeats, theme, onSel
   const baseLayout = useMemo(() => createRoomLayout(theme, seats.length), [theme, seats.length]);
   const layoutKey = `study-room-layout:real-layout-v12:${theme}:${seats.length}`;
   const [layout, setLayout] = useState(baseLayout);
-  const [layoutSaveStatus, setLayoutSaveStatus] = useState<"loading" | "saved" | "error">("loading");
   const [readyLayoutKey, setReadyLayoutKey] = useState("");
-  const [editorOpen, setEditorOpen] = useState(false);
-  const [editorTool, setEditorTool] = useState<EditorTool>("select");
-  const [editingIndex, setEditingIndex] = useState<number | null>(null);
-  const [editingObjectId, setEditingObjectId] = useState<string | null>(null);
-  const [layoutCopied, setLayoutCopied] = useState(false);
-  const selectedTargetRef = useRef<string | null>(null);
-  const activeTransformRef = useRef<string | null>(null);
-  const lastPointerXRef = useRef(0);
   useEffect(() => {
     let nextLayout = baseLayout;
     try {
@@ -532,110 +522,11 @@ export default function RoomScene({ seats, selectedSeat, busySeats, theme, onSel
     } catch { /* Invalid saved data falls back to the authored layout. */ }
     setLayout(nextLayout);
     setReadyLayoutKey(layoutKey);
-    setLayoutSaveStatus("saved");
   }, [baseLayout, layoutKey, seats.length]);
   useEffect(() => {
     if (readyLayoutKey !== layoutKey) return;
-    try { window.localStorage.setItem(layoutKey, JSON.stringify(layout)); setLayoutSaveStatus("saved"); } catch { setLayoutSaveStatus("error"); }
+    try { window.localStorage.setItem(layoutKey, JSON.stringify(layout)); } catch { /* Keep the authored room available if storage is unavailable. */ }
   }, [layout, layoutKey, readyLayoutKey]);
-  const selectSeat = (index: number) => {
-    activeTransformRef.current = null;
-    selectedTargetRef.current = `seat:${index}`;
-    setEditingIndex(index);
-    setEditingObjectId(null);
-  };
-  const selectRoomObject = (id: string) => {
-    activeTransformRef.current = null;
-    selectedTargetRef.current = `object:${id}`;
-    setEditingIndex(null);
-    setEditingObjectId(id);
-  };
-  const beginFurnitureDrag = (index: number, clientX: number) => {
-    selectSeat(index);
-    activeTransformRef.current = `seat:${index}`;
-    lastPointerXRef.current = clientX;
-  };
-  const beginRoomObjectTransform = (id: string, clientX: number) => {
-    selectRoomObject(id);
-    activeTransformRef.current = `object:${id}`;
-    lastPointerXRef.current = clientX;
-  };
-  const moveFurniture = useCallback((target: string, x: number, z: number) => {
-    if (target.startsWith("seat:")) {
-      const index = Number(target.slice(5));
-      setLayout((current) => ({ ...current, positions: current.positions.map((position, seatIndex) => seatIndex === index ? [x, 0, z] : position) }));
-    } else {
-      const id = target.slice(7);
-      setLayout((current) => {
-        const movingObject = current.objects.find((object) => object.id === id);
-        if (!movingObject) return current;
-        if (isFloorObject(movingObject)) {
-          const radius = getRoomObjectRadius(movingObject.kind);
-          const overlapsAnotherObject = current.objects.some((other) => other.id !== id && isFloorObject(other)
-            && Math.hypot(other.position[0] - x, other.position[2] - z) < radius + getRoomObjectRadius(other.kind) + 0.12);
-          if (overlapsAnotherObject) return current;
-        }
-        return { ...current, objects: current.objects.map((object) => object.id === id ? { ...object, position: [x, object.position[1], z] } : object) };
-      });
-    }
-  }, []);
-  const rotateSelected = useCallback((amount: number) => {
-    const target = selectedTargetRef.current;
-    if (!target) return;
-    if (target.startsWith("seat:")) {
-      const index = Number(target.slice(5));
-      setLayout((current) => ({ ...current, rotations: current.rotations.map((value, seatIndex) => seatIndex === index ? value + amount : value) }));
-    } else {
-      const id = target.slice(7);
-      setLayout((current) => ({ ...current, objects: current.objects.map((object) => object.id === id ? { ...object, rotation: object.rotation + amount } : object) }));
-    }
-  }, []);
-  const nudgeSelected = useCallback((x: number, z: number) => {
-    const target = selectedTargetRef.current;
-    if (!target) return;
-    const position = target.startsWith("seat:") ? layout.positions[Number(target.slice(5))] : layout.objects.find((object) => object.id === target.slice(7))?.position;
-    if (!position) return;
-    moveFurniture(target, Math.max(-layout.width / 2 + 0.8, Math.min(layout.width / 2 - 0.8, position[0] + x)), Math.max(-layout.depth / 2 + 0.8, Math.min(layout.depth / 2 - 0.8, position[2] + z)));
-  }, [layout, moveFurniture]);
-  const keyboardActionsRef = useRef({ nudgeSelected, rotateSelected });
-  keyboardActionsRef.current = { nudgeSelected, rotateSelected };
-  const resetLayout = () => {
-    activeTransformRef.current = null;
-    selectedTargetRef.current = null;
-    activeTransformRef.current = null;
-    setEditingIndex(null);
-    setEditingObjectId(null);
-    setLayout(baseLayout);
-    try { window.localStorage.removeItem(layoutKey); } catch { /* No action needed. */ }
-  };
-  const copyLayout = async () => {
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(layout, null, 2));
-      setLayoutCopied(true);
-      window.setTimeout(() => setLayoutCopied(false), 1800);
-    } catch { setLayoutCopied(false); }
-  };
-  useEffect(() => {
-    if (!editorOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.target instanceof HTMLElement && ["INPUT", "SELECT", "TEXTAREA"].includes(event.target.tagName)) return;
-      const key = event.key.toLowerCase();
-      if (key === "g") { event.preventDefault(); setEditorTool("move"); }
-      else if (key === "r") { event.preventDefault(); setEditorTool("rotate"); }
-      else if (key === "escape") { setEditorTool("select"); activeTransformRef.current = null; }
-      else if (selectedTargetRef.current !== null && key === "arrowleft") { event.preventDefault(); keyboardActionsRef.current.nudgeSelected(-0.25, 0); }
-      else if (selectedTargetRef.current !== null && key === "arrowright") { event.preventDefault(); keyboardActionsRef.current.nudgeSelected(0.25, 0); }
-      else if (selectedTargetRef.current !== null && key === "arrowup") { event.preventDefault(); keyboardActionsRef.current.nudgeSelected(0, -0.25); }
-      else if (selectedTargetRef.current !== null && key === "arrowdown") { event.preventDefault(); keyboardActionsRef.current.nudgeSelected(0, 0.25); }
-      else if (selectedTargetRef.current !== null && key === "q") { event.preventDefault(); keyboardActionsRef.current.rotateSelected(-Math.PI / 12); }
-      else if (selectedTargetRef.current !== null && key === "e") { event.preventDefault(); keyboardActionsRef.current.rotateSelected(Math.PI / 12); }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [editorOpen]);
-  const styleOptions: SeatStyle[] = theme === "library" ? ["library-chair", "library-armchair", "library-bench", "sofa"] : theme === "cafe" ? ["cafe-stool", "cafe-backless-stool", "cafe-chair", "sofa"] : ["desk", "reading-chair", "school-chair", "school-stool", "sofa"];
-  const styleNames: Record<SeatStyle, string> = { desk: "机", sofa: "ソファ", "reading-chair": "読書椅子", "library-chair": "図書椅子", "library-armchair": "肘掛け椅子", "library-bench": "ベンチ", "cafe-stool": "背もたれ付きスツール", "cafe-backless-stool": "背もたれなしスツール", "cafe-chair": "カフェ椅子", "school-chair": "学習椅子", "school-stool": "スツール" };
-  const objectNames: Record<RoomObjectKind, string> = { "pod-rug": "グループラグ", "library-table": "図書室テーブル", "garden-table": "ローテーブル", "evening-table": "学習テーブル", "cafe-table": "カフェテーブル", "cafe-counter": "カウンター", plant: "観葉植物", planter: "プランター", "wall-feature": "壁面ディスプレイ", "back-shelf": "奥の棚", "side-shelf": "横の棚", "floor-lamp": "フロアランプ", "side-table": "サイドテーブル", "book-cart": "本のワゴン", "storage-cabinet": "収納棚", notebook: "ノート", "book-stack": "本の束", "open-book": "開いた本", mug: "マグカップ", "pencil-cup": "ペン立て", "desk-lamp": "デスクライト", "table-clock": "置き時計", "small-plant": "卓上植物", "water-bottle": "水筒", tablet: "タブレット", "paper-stack": "プリント", eraser: "消しゴム", "sticky-notes": "付箋", headphones: "ヘッドホン", globe: "地球儀", "water-dispenser": "給水器", "coat-rack": "コート掛け", "umbrella-stand": "傘立て", "wall-clock": "壁掛け時計", "notice-board": "掲示板", "framed-art": "額入り風景", "menu-sign": "案内ボード", "tissue-box": "ティッシュ箱", "napkin-holder": "ナプキン立て", "low-bookcase": "低い本棚", "rolling-whiteboard": "移動式ホワイトボード", "recycling-station": "分別ボックス", "magazine-rack": "雑誌ラック", "coffee-station": "給茶台", "shoe-cubby": "靴・スリッパ棚", "filing-cabinet": "ファイルキャビネット", "mobile-drawer": "キャスター付き引き出し", printer: "プリンター", "paper-shredder": "シュレッダー", "room-divider": "間仕切りパネル", "bag-rack": "荷物掛け", "plant-stand": "植木台", "book-return-bin": "返却ボックス", "dictionary-stand": "辞書スタンド", "reading-screen": "卓上目隠しパネル", "wall-sconce": "壁付け照明", "charging-dock": "充電台", "stationery-tray": "文具トレー", calculator: "電卓" };
   const positions = layout.positions;
   const framing = Math.max(layout.width, layout.depth);
   const cameraDistance = framing * 1.5;
@@ -646,14 +537,13 @@ export default function RoomScene({ seats, selectedSeat, busySeats, theme, onSel
         <color attach="background" args={[colors.background]} />
         <ambientLight intensity={theme === "library" ? 1.35 : 1.6} color="#ffffff" />
         <directionalLight position={[-4, 8, 5]} intensity={1.9} color="#fffdf4" />
-        <RoomCameraControls width={layout.width} depth={layout.depth} editorOpen={editorOpen} activeTransformRef={activeTransformRef} />
-        <RoomLayoutDragController enabled={editorOpen} tool={editorTool} activeTransformRef={activeTransformRef} lastPointerXRef={lastPointerXRef} width={layout.width} depth={layout.depth} onMove={moveFurniture} onRotate={rotateSelected} />
+        <RoomCameraControls width={layout.width} depth={layout.depth} />
         <RoomProps theme={theme} width={layout.width} depth={layout.depth} />
-        {layout.objects.map((object) => <RoomObjectModel key={object.id} object={object} theme={theme} width={layout.width} depth={layout.depth} selected={editingObjectId === object.id} editorActive={editorOpen} editorTool={editorTool} onSelect={() => selectRoomObject(object.id)} onTransformStart={(clientX) => beginRoomObjectTransform(object.id, clientX)} />)}
+        {layout.objects.map((object) => <RoomObjectModel key={object.id} object={object} theme={theme} width={layout.width} depth={layout.depth} />)}
         {positions.map((position, index) => {
           const seat = seats[index];
           if (!seat) return null;
-          return <Desk key={seat} seat={seat} label={getSeatLabel(theme, index, layout.seatStyles[index])} position={position} rotation={layout.rotations[index]} theme={theme} seatStyle={layout.seatStyles[index]} selected={selectedSeat === seat || editingIndex === index} occupied={busySeats.includes(seat)} editorActive={editorOpen} onEditPointerDown={(clientX) => beginFurnitureDrag(index, clientX)} editorTool={editorTool} onEditSelect={() => selectSeat(index)} onClick={() => onSelectSeat(seat)} />;
+          return <Desk key={seat} seat={seat} label={getSeatLabel(theme, index, layout.seatStyles[index])} position={position} rotation={layout.rotations[index]} theme={theme} seatStyle={layout.seatStyles[index]} selected={selectedSeat === seat} occupied={busySeats.includes(seat)} onClick={() => onSelectSeat(seat)} />;
         })}
         {positions.map((position, index) => busySeats.includes(seats[index]) && seats[index] !== selectedSeat
           ? <Avatar key={`member-${seats[index]}`} position={position} rotation={layout.rotations[index]} sitting seatStyle={layout.seatStyles[index]} color={index % 2 ? "#d0a66f" : "#8b9e83"} />
@@ -661,65 +551,13 @@ export default function RoomScene({ seats, selectedSeat, busySeats, theme, onSel
         <Avatar position={selectedSeat ? positions[Math.max(0, seats.indexOf(selectedSeat))] : waitingPosition} rotation={selectedSeat ? layout.rotations[Math.max(0, seats.indexOf(selectedSeat))] : 0} sitting={selectedSeat !== null} seatStyle={selectedSeat ? layout.seatStyles[Math.max(0, seats.indexOf(selectedSeat))] : "desk"} color="#d49a78" />
       </Canvas>
       <button type="button" className="scene-camera-reset" onClick={() => window.dispatchEvent(new Event("room-camera-reset"))}>視点を戻す</button>
-      <div className="scene-instruction">{editorOpen ? "選択: タップ · 移動: G · 回転: R · 視点: 中ボタンで回転 / 右ボタンで移動" : "空席をタップして着席 · ドラッグで視点移動 · ピンチで拡大"}</div>
-      </div>
-      <div className={`room-layout-editor ${editorOpen ? "is-open" : ""}`}>
-        {!editorOpen ? <button type="button" className="layout-editor-trigger" onClick={() => setEditorOpen(true)}>✎ 部屋を編集</button> : <section className="layout-editor-panel" aria-label="部屋のレイアウト編集">
-          <div className="layout-editor-heading"><div><b>部屋のレイアウト</b><small>{editorTool === "select" ? "選択モード" : editorTool === "move" ? "移動モード · ドラッグ" : "回転モード · 横にドラッグ"}</small></div><button type="button" onClick={() => { activeTransformRef.current = null; setEditingIndex(null); setEditingObjectId(null); selectedTargetRef.current = null; setEditorOpen(false); }}>閉じる</button></div>
-          <div className="layout-editor-tools" role="toolbar" aria-label="編集ツール"><button type="button" className={editorTool === "select" ? "active" : ""} onClick={() => { activeTransformRef.current = null; setEditorTool("select"); }}>選択 <kbd>Esc</kbd></button><button type="button" className={editorTool === "move" ? "active" : ""} onClick={() => setEditorTool("move")}>移動 <kbd>G</kbd></button><button type="button" className={editorTool === "rotate" ? "active" : ""} onClick={() => setEditorTool("rotate")}>回転 <kbd>R</kbd></button></div>
-          <p className="layout-editor-section-label">席</p>
-          <div className="layout-editor-seat-list" aria-label="編集する席を選ぶ">{seats.map((seat, index) => <button type="button" key={seat} className={editingIndex === index ? "active" : ""} disabled={busySeats.includes(seat)} onClick={() => selectSeat(index)} aria-label={`${index + 1}番の席を編集`}>{index + 1}</button>)}</div>
-          <p className="layout-editor-section-label">部屋のオブジェクト</p>
-          <div className="layout-editor-object-list">{layout.objects.map((object) => <button type="button" key={object.id} className={editingObjectId === object.id ? "active" : ""} onClick={() => selectRoomObject(object.id)}>{objectNames[object.kind]}</button>)}</div>
-          {editingIndex !== null ? <div className="layout-editor-controls">
-            <label>席の家具<select value={layout.seatStyles[editingIndex]} onChange={(event) => setLayout((current) => ({ ...current, seatStyles: current.seatStyles.map((style, index) => index === editingIndex ? event.target.value as SeatStyle : style) }))}>{styleOptions.map((style) => <option key={style} value={style}>{styleNames[style]}</option>)}</select></label>
-            <div className="layout-editor-actions"><button type="button" onClick={() => rotateSelected(-Math.PI / 4)}>↶ 45°</button><button type="button" onClick={() => rotateSelected(Math.PI / 4)}>↷ 45°</button><button type="button" onClick={copyLayout}>{layoutCopied ? "コピー済み" : "配置をコピー"}</button><button type="button" className="layout-reset" onClick={resetLayout}>初期配置</button></div>
-          </div> : editingObjectId !== null ? <div className="layout-editor-controls"><p className="layout-editor-note">{objectNames[layout.objects.find((object) => object.id === editingObjectId)?.kind ?? "wall-feature"]}を移動・回転できます。</p><div className="layout-editor-actions"><button type="button" onClick={() => rotateSelected(-Math.PI / 4)}>↶ 45°</button><button type="button" onClick={() => rotateSelected(Math.PI / 4)}>↷ 45°</button><button type="button" onClick={copyLayout}>{layoutCopied ? "コピー済み" : "配置をコピー"}</button><button type="button" className="layout-reset" onClick={resetLayout}>初期配置</button></div></div> : <p className="layout-editor-note">席かオブジェクトを選択してください。移動・回転ツールで編集できます。</p>}
-          <p className={`layout-editor-saved is-${layoutSaveStatus}`}>{layoutSaveStatus === "saved" ? "保存済み · この端末に保存" : layoutSaveStatus === "error" ? "保存できません · ブラウザの保存設定を確認" : "保存状態を確認中"}</p>
-        </section>}
+      <div className="scene-instruction">空席をタップして着席 · ドラッグで視点移動 · ピンチで拡大</div>
       </div>
     </div>
   );
 }
 
-function RoomLayoutDragController({ enabled, tool, activeTransformRef, lastPointerXRef, width, depth, onMove, onRotate }: { enabled: boolean; tool: EditorTool; activeTransformRef: { current: string | null }; lastPointerXRef: { current: number }; width: number; depth: number; onMove: (target: string, x: number, z: number) => void; onRotate: (amount: number) => void }) {
-  const { camera, gl, invalidate } = useThree();
-  const raycaster = useMemo(() => new Raycaster(), []);
-  const pointer = useMemo(() => new Vector2(), []);
-  const plane = useMemo(() => new Plane(new Vector3(0, 1, 0), 0), []);
-  const hit = useMemo(() => new Vector3(), []);
-  useEffect(() => {
-    if (!enabled) return;
-    const handleMove = (event: PointerEvent) => {
-      const target = activeTransformRef.current;
-      if (target === null) return;
-      if (tool === "rotate") {
-        const deltaX = event.clientX - lastPointerXRef.current;
-        lastPointerXRef.current = event.clientX;
-        if (deltaX) onRotate(deltaX * 0.012);
-        return;
-      }
-      if (tool !== "move") return;
-      const bounds = gl.domElement.getBoundingClientRect();
-      pointer.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
-      raycaster.setFromCamera(pointer, camera);
-      if (!raycaster.ray.intersectPlane(plane, hit)) return;
-      onMove(target, Math.max(-width / 2 + 0.8, Math.min(width / 2 - 0.8, hit.x)), Math.max(-depth / 2 + 0.8, Math.min(depth / 2 - 0.8, hit.z)));
-    };
-    const handleUp = () => { activeTransformRef.current = null; document.body.style.cursor = ""; invalidate(); };
-    window.addEventListener("pointermove", handleMove);
-    window.addEventListener("pointerup", handleUp);
-    window.addEventListener("pointercancel", handleUp);
-    return () => {
-      window.removeEventListener("pointermove", handleMove);
-      window.removeEventListener("pointerup", handleUp);
-      window.removeEventListener("pointercancel", handleUp);
-    };
-  }, [activeTransformRef, camera, depth, enabled, gl, hit, invalidate, lastPointerXRef, onMove, onRotate, plane, pointer, raycaster, tool, width]);
-  return null;
-}
-
-function RoomCameraControls({ width, depth, editorOpen, activeTransformRef }: { width: number; depth: number; editorOpen: boolean; activeTransformRef: { current: string | null } }) {
+function RoomCameraControls({ width, depth }: { width: number; depth: number }) {
   const { camera, gl, invalidate } = useThree();
   const controls = useMemo(() => new OrbitControls(camera, gl.domElement), [camera, gl.domElement]);
 
@@ -731,13 +569,13 @@ function RoomCameraControls({ width, depth, editorOpen, activeTransformRef }: { 
       invalidate();
     };
     controls.target.set(0, 0.6, 0);
-    controls.enabled = !editorOpen;
+    controls.enabled = true;
     controls.saveState();
     controls.enableDamping = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     controls.dampingFactor = 0.08;
     controls.enablePan = true;
-    controls.mouseButtons.LEFT = editorOpen ? null : MOUSE.ROTATE;
-    controls.mouseButtons.MIDDLE = editorOpen ? MOUSE.ROTATE : MOUSE.DOLLY;
+    controls.mouseButtons.LEFT = MOUSE.ROTATE;
+    controls.mouseButtons.MIDDLE = MOUSE.DOLLY;
     controls.mouseButtons.RIGHT = MOUSE.PAN;
     controls.minDistance = 4.5;
     controls.maxDistance = Math.max(30, Math.max(width, depth) * 2.5);
@@ -754,9 +592,9 @@ function RoomCameraControls({ width, depth, editorOpen, activeTransformRef }: { 
       window.removeEventListener("room-camera-reset", resetView);
       controls.dispose();
     };
-  }, [controls, depth, editorOpen, invalidate, width]);
+  }, [controls, depth, invalidate, width]);
 
-  useFrame(() => { controls.enabled = !editorOpen && activeTransformRef.current === null; controls.update(); });
+  useFrame(() => { controls.update(); });
   return null;
 }
 
@@ -772,7 +610,7 @@ function RoomProps({ theme, width, depth }: { theme: RoomTheme; width: number; d
   </>;
 }
 
-function RoomObjectModel({ object, theme, width, depth, selected, editorActive, editorTool, onSelect, onTransformStart }: { object: RoomObject; theme: RoomTheme; width: number; depth: number; selected: boolean; editorActive: boolean; editorTool: EditorTool; onSelect: () => void; onTransformStart: (clientX: number) => void }) {
+function RoomObjectModel({ object, theme, width, depth }: { object: RoomObject; theme: RoomTheme; width: number; depth: number }) {
   const colors = themeColors[theme];
   const model = object.kind === "pod-rug" ? <group>
     <mesh position={[0, 0.018, 0]} receiveShadow><boxGeometry args={[object.footprint?.[0] ?? 2.8, 0.035, object.footprint?.[1] ?? 2.8]} /><meshStandardMaterial color={colors.rug} /></mesh>
@@ -793,21 +631,7 @@ function RoomObjectModel({ object, theme, width, depth, selected, editorActive, 
                           : object.kind === "book-cart" ? <BookCart theme={theme} />
                             : object.kind === "storage-cabinet" ? <StorageCabinet theme={theme} />
                               : <RoomDetailModel object={object} theme={theme} />;
-  return <group position={object.position} rotation={[0, object.rotation, 0]} onPointerDown={(event) => {
-    if (!editorActive) return;
-    event.stopPropagation();
-    onSelect();
-    if (editorTool !== "select") onTransformStart(event.clientX);
-  }} onClick={(event) => { if (editorActive) { event.stopPropagation(); onSelect(); } }} onPointerOver={() => { if (editorActive) document.body.style.cursor = editorTool === "move" ? "grab" : editorTool === "rotate" ? "ew-resize" : "pointer"; }} onPointerOut={() => { if (editorActive) document.body.style.cursor = ""; }}>
-    {model}
-    {editorActive && selected && editorTool === "move" && <group position={[0, 0.1, 0]}>
-      <mesh position={[0.55, 0, 0]} rotation={[0, 0, -Math.PI / 2]}><cylinderGeometry args={[0.035, 0.035, 0.9, 8]} /><meshBasicMaterial color="#c95d46" /></mesh>
-      <mesh position={[1.08, 0, 0]} rotation={[0, 0, -Math.PI / 2]}><coneGeometry args={[0.13, 0.26, 8]} /><meshBasicMaterial color="#c95d46" /></mesh>
-      <mesh position={[0, 0, 0.55]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.035, 0.035, 0.9, 8]} /><meshBasicMaterial color="#4f87a0" /></mesh>
-      <mesh position={[0, 0, 1.08]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.13, 0.26, 8]} /><meshBasicMaterial color="#4f87a0" /></mesh>
-    </group>}
-    {editorActive && selected && editorTool === "rotate" && <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}><torusGeometry args={[1, 0.035, 8, 36]} /><meshBasicMaterial color="#c28745" /></mesh>}
-  </group>;
+  return <group position={object.position} rotation={[0, object.rotation, 0]}>{model}</group>;
 }
 
 function SharedLibraryTable({ position, long = false }: { position: SeatPosition; long?: boolean }) {
@@ -1229,7 +1053,7 @@ function Plant({ position }: { position: [number, number, number] }) {
   </group>;
 }
 
-function Desk({ seat, label, position, rotation, theme, seatStyle, selected, occupied, editorActive, editorTool, onEditPointerDown, onEditSelect, onClick }: { seat: string; label: string; position: [number, number, number]; rotation: number; theme: RoomTheme; seatStyle: SeatStyle; selected: boolean; occupied: boolean; editorActive: boolean; editorTool: EditorTool; onEditPointerDown: (clientX: number) => void; onEditSelect: () => void; onClick: () => void }) {
+function Desk({ seat, label, position, rotation, theme, seatStyle, selected, occupied, onClick }: { seat: string; label: string; position: [number, number, number]; rotation: number; theme: RoomTheme; seatStyle: SeatStyle; selected: boolean; occupied: boolean; onClick: () => void }) {
   const colors = themeColors[theme];
   const [hovered, setHovered] = useState(false);
   const status = occupied ? "利用中" : selected ? "着席中" : "空席 / 座れる";
@@ -1268,13 +1092,12 @@ function Desk({ seat, label, position, rotation, theme, seatStyle, selected, occ
   return <group
     position={position}
     rotation={[0, rotation, 0]}
-    onClick={(event) => { event.stopPropagation(); if (!occupied) { if (editorActive) onEditSelect(); else onClick(); } }}
-    onPointerDown={(event) => { if (editorActive && !occupied) { event.stopPropagation(); onEditSelect(); if (editorTool !== "select") { onEditPointerDown(event.clientX); document.body.style.cursor = editorTool === "move" ? "grabbing" : "ew-resize"; } } }}
-    onPointerOver={(event) => { event.stopPropagation(); if (!occupied) { setHovered(true); document.body.style.cursor = editorActive ? "grab" : "pointer"; } }}
+    onClick={(event) => { event.stopPropagation(); if (!occupied) onClick(); }}
+    onPointerOver={(event) => { event.stopPropagation(); if (!occupied) { setHovered(true); document.body.style.cursor = "pointer"; } }}
     onPointerOut={() => { setHovered(false); document.body.style.cursor = ""; }}
   >
     {tagSprite && <primitive object={tagSprite} position={[0, 2.02, 0]} scale={[1.42, 0.48, 1]} />}
-    {!occupied && !selected && !editorActive && <mesh position={[0, 0.68, markerZ]}><cylinderGeometry args={[0.38, 0.38, 1.34, 20]} /><meshBasicMaterial color="#e5bf42" transparent opacity={hovered ? 0.68 : 0.48} depthWrite={false} /></mesh>}
+    {!occupied && !selected && <mesh position={[0, 0.68, markerZ]}><cylinderGeometry args={[0.38, 0.38, 1.34, 20]} /><meshBasicMaterial color="#e5bf42" transparent opacity={hovered ? 0.68 : 0.48} depthWrite={false} /></mesh>}
     {theme !== "cafe" && theme !== "library" && seatStyle !== "sofa" && <>
       <mesh position={[0, 0.78, 0]} castShadow><boxGeometry args={[1.05, 0.12, 0.72]} /><meshStandardMaterial color={selected ? "#d49a70" : hovered && !occupied ? "#bd9870" : colors.desk} emissive={selected ? "#9d552c" : hovered && !occupied ? "#597443" : "#000000"} emissiveIntensity={selected || hovered && !occupied ? 0.14 : 0} /></mesh>
       <mesh position={[0, 0.71, 0.26]}><boxGeometry args={[0.58, 0.13, 0.12]} /><meshStandardMaterial color="#8b6b4c" /></mesh>
@@ -1323,13 +1146,6 @@ function Desk({ seat, label, position, rotation, theme, seatStyle, selected, occ
       </group>
     </>}
     {selected && <mesh position={[0, 0.03, 0.03]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.55, 0.61, 32]} /><meshBasicMaterial color="#d47b4f" /></mesh>}
-    {editorActive && selected && editorTool === "move" && <group position={[0, 0.1, 0]}>
-      <mesh position={[0.45, 0, 0]} rotation={[0, 0, -Math.PI / 2]}><cylinderGeometry args={[0.035, 0.035, 0.72, 8]} /><meshBasicMaterial color="#c95d46" /></mesh>
-      <mesh position={[0.9, 0, 0]} rotation={[0, 0, -Math.PI / 2]}><coneGeometry args={[0.11, 0.22, 8]} /><meshBasicMaterial color="#c95d46" /></mesh>
-      <mesh position={[0, 0, 0.45]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.035, 0.035, 0.72, 8]} /><meshBasicMaterial color="#4f87a0" /></mesh>
-      <mesh position={[0, 0, 0.9]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.11, 0.22, 8]} /><meshBasicMaterial color="#4f87a0" /></mesh>
-    </group>}
-    {editorActive && selected && editorTool === "rotate" && <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}><torusGeometry args={[0.88, 0.035, 8, 36]} /><meshBasicMaterial color="#c28745" /></mesh>}
     <mesh position={[0, 0.005, theme === "library" && seatStyle !== "sofa" ? 0 : 0.35]}><boxGeometry args={seatStyle === "sofa" ? [1.7, 0.03, 2.1] : theme === "library" ? [1.05, 0.03, 1.05] : [1.6, 0.03, 2.05]} /><meshBasicMaterial transparent opacity={0} /></mesh>
   </group>;
 }

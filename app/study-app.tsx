@@ -43,6 +43,8 @@ type AppState = {
 };
 
 const STORE_KEY = "manabi-web-v2";
+const DAILY_GOAL_KEY = "manabi-daily-goal-v1";
+const dailyGoalOptions = [15, 30, 45, 60, 90, 120] as const;
 const RoomScene = dynamic(() => import("./room-scene"), {
   ssr: false,
   loading: () => <div className="room-canvas-loading" role="status">自習室を準備しています…</div>,
@@ -174,6 +176,7 @@ export default function StudyApp() {
   const [timerPanelOpen, setTimerPanelOpen] = useState(false);
   const [roomPanelTab, setRoomPanelTab] = useState<"settings" | "help">("settings");
   const [reflection, setReflection] = useState("");
+  const [reflectionLogId, setReflectionLogId] = useState<string | null>(null);
   const [editingLogId, setEditingLogId] = useState<string | null>(null);
   const [editingLogBody, setEditingLogBody] = useState("");
   const [feedback, setFeedback] = useState("");
@@ -184,6 +187,7 @@ export default function StudyApp() {
   const [mounted, setMounted] = useState(false);
   const [cloudUserId, setCloudUserId] = useState<string | null>(null);
   const [cloudReady, setCloudReady] = useState(false);
+  const [dailyGoalMinutes, setDailyGoalMinutes] = useState<number>(60);
   const seatOptions = useMemo(() => state.capacity === 4
     ? ["席 A1", "席 A2", "席 B1", "席 B2"]
     : Array.from({ length: state.capacity }, (_, index) => `S${String(index + 1).padStart(2, "0")}`), [state.capacity]);
@@ -229,6 +233,19 @@ export default function StudyApp() {
   }, []);
 
   useEffect(() => {
+    try {
+      const savedGoal = Number(localStorage.getItem(DAILY_GOAL_KEY));
+      if (dailyGoalOptions.includes(savedGoal as (typeof dailyGoalOptions)[number])) setDailyGoalMinutes(savedGoal);
+    } catch { /* Keep the default if browser storage is unavailable. */ }
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    try { localStorage.setItem(DAILY_GOAL_KEY, String(dailyGoalMinutes)); }
+    catch { /* The goal remains usable for this visit even without storage. */ }
+  }, [dailyGoalMinutes, mounted]);
+
+  useEffect(() => {
     if (!mounted || isSupabaseConfigured()) return;
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
     catch { setNotice("この端末に保存できませんでした。"); }
@@ -257,7 +274,7 @@ export default function StudyApp() {
   }, [noticeKey, notice]);
 
   const weekData = useMemo(() => {
-    const today = new Date();
+    const today = new Date(now);
     const monday = new Date(today);
     monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
     monday.setHours(0, 0, 0, 0);
@@ -270,14 +287,20 @@ export default function StudyApp() {
       }).reduce((total, log) => total + (log.minutes || 0), 0);
       return { date, minutes, label: ["月", "火", "水", "木", "金", "土", "日"][index] };
     });
-  }, [state.logs]);
+  }, [state.logs, now.toDateString()]);
 
   const weekMinutes = weekData.reduce((total, day) => total + day.minutes, 0);
   const loggedDays = weekData.filter((day) => day.minutes > 0).length;
   const savedLogs = state.logs.filter((log) => log.saved).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const pendingReflectionLogs = state.logs.filter((log) => !log.saved && log.minutes > 0).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const activeReflectionLog = pendingReflectionLogs.find((log) => log.id === reflectionLogId) ?? pendingReflectionLogs[0] ?? null;
   const timerSeconds = state.timerSeconds + (state.timerRunning && state.timerStartedAt
     ? Math.max(0, Math.floor((clockNow - state.timerStartedAt) / 1000))
     : 0);
+  const todayStudyMinutes = weekData.find((day) => day.date.toDateString() === now.toDateString())?.minutes ?? 0;
+  const todayStudySeconds = todayStudyMinutes * 60 + getStudySeconds(timerSeconds, state.timerMode);
+  const dailyGoalProgress = Math.min(100, todayStudySeconds / (dailyGoalMinutes * 60) * 100);
+  const minutesUntilGoal = Math.max(0, Math.ceil((dailyGoalMinutes * 60 - todayStudySeconds) / 60));
   const subjectMinutes = subjects.map((subject) => ({
     subject,
     minutes: state.logs.filter((log) => log.subject === subject).reduce((total, log) => total + (log.minutes || 0), 0),
@@ -380,6 +403,7 @@ export default function StudyApp() {
       id: crypto.randomUUID(), subject: state.subject, topic: state.topic || "今日の学び",
       body: "", createdAt: new Date().toISOString(), minutes, saved: false,
     };
+    setReflectionLogId(log.id);
     setState((current) => ({ ...current, timerRunning: false, timerStartedAt: null, timerSeconds: 0, logs: [log, ...current.logs] }));
     toast(`${durationLabel(minutes)}の学習を記録したよ。おつかれさま！`);
   }
@@ -400,13 +424,13 @@ export default function StudyApp() {
     event.preventDefault();
     const text = reflection.trim();
     if (!text) { toast("今日わかったことを、ひとこと書いてみよう。"); return; }
-    setFeedback(getFeedback(text, state.topic));
+    setFeedback(getFeedback(text, activeReflectionLog?.topic ?? state.topic));
   }
 
   function saveReflection() {
     if (!reflection.trim()) return;
     const growth = calculatePetGrowth(state.pet, reflection);
-    const existing = state.logs.find((log) => !log.saved && log.subject === state.subject && log.topic === (state.topic || "今日の学び"));
+    const existing = activeReflectionLog;
     const log: StudyLog = existing
       ? { ...existing, body: reflection.trim(), saved: true }
       : { id: crypto.randomUUID(), subject: state.subject, topic: state.topic || "今日の学び", body: reflection.trim(), createdAt: new Date().toISOString(), minutes: 0, saved: true };
@@ -417,6 +441,7 @@ export default function StudyApp() {
     }));
     setFeedback("");
     setReflection("");
+    setReflectionLogId(null);
     if (growth.levelsGained) toast(`まめが成長したよ！ +${growth.experienceGained} XP`);
     else toast(`ふりかえりを保存したよ。まめに +${growth.experienceGained} XP`);
   }
@@ -478,7 +503,7 @@ export default function StudyApp() {
           <NavButton active={view === "records"} icon="▥" label="学習の記録" onClick={() => changeView("records")} />
         </nav>
         <div className="sidebar-spacer" />
-        <div className="streak-widget"><span className="widget-eyebrow">✳ YOUR RHYTHM</span><div><strong>{studyStreak}</strong><span>日つづけてる</span></div><div className="streak-bars"><i /><i /><i /><i /><i /><i /><i /></div><small>{studyStreak ? <>小さな一歩が、ちゃんと<br />積み重なってるよ。</> : <>今日の学びを記録すると<br />ここに続けた日数が育つよ。</>}</small></div>
+        <div className="streak-widget"><span className="widget-eyebrow">✳ YOUR RHYTHM</span><div><strong>{studyStreak}</strong><span>日つづけてる</span></div><div className="streak-bars" aria-label="今週の学習日"><>{weekData.map((day) => { const activeToday = day.date.toDateString() === now.toDateString() && getStudySeconds(timerSeconds, state.timerMode) > 0; return <i key={day.label} className={day.minutes > 0 || activeToday ? "is-active" : ""} title={`${day.label}曜日 ${day.minutes}分`} />; })}</></div><small>{studyStreak ? <>小さな一歩が、ちゃんと<br />積み重なってるよ。</> : <>今日の学びを記録すると<br />ここに続けた日数が育つよ。</>}</small></div>
         <AccountControl onPreferencesChange={setAccountPreferences} activeRoomId={view === "room" && state.roomKind !== "solo" ? state.roomId : null} />
       </aside>
 
@@ -525,14 +550,22 @@ export default function StudyApp() {
 
         {view === "pet" && <section className="content-view" aria-labelledby="pet-title">
           <div className="page-title-row pet-heading"><div><p className="kicker"><i className="peach-kicker" /> YOUR LITTLE LEARNER</p><h1 id="pet-title">まめに、教えてみよう。</h1><p className="page-subtitle">自分の言葉にすると、学びがもっと根をはる。</p></div><span className="today-count">今日のふりかえり　<b>{state.logs.filter((log) => log.saved && new Date(log.createdAt).toDateString() === new Date().toDateString()).length}</b>回</span></div>
+          {pendingReflectionLogs.length > 0 && <section className="pending-reflections" aria-labelledby="pending-reflections-title"><div><p className="kicker">READY TO LOOK BACK</p><h2 id="pending-reflections-title">学習したことを振り返ろう</h2><p>記録したセッションを選ぶと、その教科と内容に結びつけて保存できます。</p></div><div className="pending-reflection-list">{pendingReflectionLogs.map((log) => <button type="button" key={log.id} aria-pressed={activeReflectionLog?.id === log.id} className={activeReflectionLog?.id === log.id ? "is-active" : ""} onClick={() => { if (reflection.trim() && !window.confirm("入力中の文章を消して、別の学習記録に切り替えますか？")) return; setReflectionLogId(log.id); setReflection(""); setFeedback(""); }}><span><b>{log.subject}</b><small>{log.topic}</small></span><strong>{durationLabel(log.minutes)}</strong></button>)}</div></section>}
           <div className="pet-grid"><section className="pet-card"><div className="pet-card-heading"><span>GROWING WITH YOU</span><span>···</span></div><PetGarden level={state.pet.level} /><div className="pet-level-line"><span><small>LEVEL {String(state.pet.level).padStart(2, "0")}</small><b>{levelName}</b></span><span>{state.pet.experience} / {xpGoal} XP</span></div><div className="experience-track"><span style={{ width: `${Math.min(100, state.pet.experience / xpGoal * 100)}%` }} /></div><div className="experience-caption">あと {xpGoal - state.pet.experience} XP で芽がひらく <b>✳</b></div></section>
-            <section className="reflection-card"><div className="reflection-title"><div><p className="kicker">TEACH & REMEMBER</p><h2>今日の学びを教える</h2></div><small>STEP 01 — 03</small></div><p className="reflection-intro">うまく書かなくて大丈夫。まめに話すように、今日わかったことを自分の言葉で書いてみよう。</p><div className="reflection-context"><span>∑</span><b>{state.subject}</b><small>{state.topic || "今日の学び"}</small><button onClick={() => changeView("room")}>変更</button></div><form onSubmit={submitReflection}><label className="input-label" htmlFor="reflection">まめへのおはなし</label><textarea id="reflection" value={reflection} maxLength={700} onChange={(event) => setReflection(event.target.value)} placeholder="たとえば、「二次関数のグラフは、x²の係数が正だと上に開く放物線になる。係数が大きいほど細くなるんだよ」みたいに…" /><div className="reflection-meta"><span>ひとことでも大丈夫だよ</span><span>{reflection.length} / 700</span></div><button className="start-button reflect-button" type="submit">✳　まめに教える <b>→</b></button></form><p className="ai-disclosure">✳　この試作では入力内容を外部AIへ送信せず、デモの質問を表示します。</p>{feedback && <div className="feedback-card" role="status"><span className="feedback-face">ま</span><div><small>まめからのひとこと</small><p>{feedback}</p><button onClick={saveReflection}>ふりかえりを保存する →</button></div></div>}</section></div>
+            <section className="reflection-card"><div className="reflection-title"><div><p className="kicker">TEACH & REMEMBER</p><h2>今日の学びを教える</h2></div><small>STEP 01 — 03</small></div><p className="reflection-intro">うまく書かなくて大丈夫。まめに話すように、今日わかったことを自分の言葉で書いてみよう。</p><div className="reflection-context"><span>∑</span><b>{activeReflectionLog?.subject ?? state.subject}</b><small>{activeReflectionLog?.topic ?? (state.topic || "今日の学び")}</small><button onClick={() => changeView("room")}>変更</button></div><form onSubmit={submitReflection}><label className="input-label" htmlFor="reflection">まめへのおはなし</label><textarea id="reflection" value={reflection} maxLength={700} onChange={(event) => setReflection(event.target.value)} placeholder="たとえば、「二次関数のグラフは、x²の係数が正だと上に開く放物線になる。係数が大きいほど細くなるんだよ」みたいに…" /><div className="reflection-meta"><span>ひとことでも大丈夫だよ</span><span>{reflection.length} / 700</span></div><button className="start-button reflect-button" type="submit">✳　まめに教える <b>→</b></button></form><p className="ai-disclosure">✳　この試作では入力内容を外部AIへ送信せず、デモの質問を表示します。</p>{feedback && <div className="feedback-card" role="status"><span className="feedback-face">ま</span><div><small>まめからのひとこと</small><p>{feedback}</p><button onClick={saveReflection}>ふりかえりを保存する →</button></div></div>}</section></div>
           <div className="pet-lower-grid"><div className="growth-note"><span>✿</span><p><small>GROWTH NOTE</small><br />まめは勉強時間の長さじゃなくて、<b>きみが教えてくれたこと</b>で育つよ。</p></div><button className="history-shortcut" onClick={() => changeView("records")}><span>▥</span><b>これまでの学びを見る</b><i>↗</i></button></div>
         </section>}
 
         {view === "records" && <section className="content-view" aria-labelledby="records-title">
           <div className="page-title-row"><div><p className="kicker"><i className="gold-kicker" /> YOUR LITTLE STEPS</p><h1 id="records-title">ちゃんと、積み重なってる。</h1><p className="page-subtitle">昨日までのきみが、今日のきみをつくってる。</p></div><button className="quiet-button" onClick={exportRecords}>記録を書き出す　↓</button></div>
           <div className="stat-grid"><StatCard label="今週の学習" value={weekMinutes} unit="分" caption="今週の学びの時間" tone="green" symbol="✿" /><StatCard label="学習した日" value={loggedDays} unit="日" caption="つづけることが力になる" tone="peach" symbol="☼" /><StatCard label="まめに教えたこと" value={savedLogs.filter((log) => !!log.body).length} unit="回" caption="自分の言葉でふりかえり" tone="lilac" symbol="✳" /></div>
+          <section className="daily-goal-card" aria-labelledby="daily-goal-title">
+            <div className="daily-goal-heading"><p className="kicker">A SMALL STEP FOR TODAY</p><h2 id="daily-goal-title">今日の学習目標</h2></div>
+            <label className="daily-goal-select">1日の目標<select value={dailyGoalMinutes} onChange={(event) => setDailyGoalMinutes(Number(event.target.value))} aria-label="1日の学習目標を選ぶ">{dailyGoalOptions.map((minutes) => <option key={minutes} value={minutes}>{minutes}分</option>)}</select></label>
+            <div className="daily-goal-track" role="progressbar" aria-label="今日の目標の進み具合" aria-valuemin={0} aria-valuemax={dailyGoalMinutes} aria-valuenow={Math.min(dailyGoalMinutes, Math.floor(todayStudySeconds / 60))} aria-valuetext={`${durationLabel(Math.floor(todayStudySeconds / 60))} / ${dailyGoalMinutes}分`}><span style={{ width: `${dailyGoalProgress}%` }} /></div>
+            <div className="daily-goal-summary"><b>{durationLabel(Math.floor(todayStudySeconds / 60))} <small>/ {dailyGoalMinutes}分</small></b><span>{minutesUntilGoal === 0 ? "今日の目標に届いたね" : `あと${minutesUntilGoal}分で達成`}</span></div>
+            <p className="daily-goal-note">タイマー中の勉強時間も反映 · 目標はこの端末に保存</p>
+          </section>
           <div className="record-grid"><section className="chart-card"><div className="subcard-heading"><div><p className="kicker">STUDY RHYTHM</p><h2>学習のリズム</h2></div><span>今週</span></div><div className="chart-total">{durationLabel(weekMinutes)} <small>の学習を記録</small></div><div className="weekly-chart" role="img" aria-label="今週の曜日ごとの学習時間"><div className="chart-grid-lines"><span>90分</span><i /><span>60分</span><i /><span>30分</span><i /><span>0</span></div><div className="chart-column-list">{weekData.map((day) => <div className={`chart-column ${day.date.toDateString() === new Date().toDateString() ? "is-today" : ""}`} key={day.label} title={`${day.label}曜日：${day.minutes}分`}><span className="chart-value">{day.minutes ? `${day.minutes}分` : ""}</span><div className="column-track"><i style={{ height: `${Math.min(100, day.minutes / Math.max(30, ...weekData.map((entry) => entry.minutes)) * 100)}%` }} /></div><small>{day.label}</small></div>)}</div></div><div className="chart-legend"><i />勉強した時間 <span>きょうの積み重ねも、ここに増えていく</span></div></section>
             <section className="subject-chart-card"><div className="subcard-heading"><div><p className="kicker">WHAT YOU LEARN</p><h2>教科のバランス</h2></div><span>今週</span></div><div className="donut-wrap"><div className="donut-graph" style={{ background: donutGradient(subjectMinutes, totalSubjectMinutes) }}><div><b>{totalSubjectMinutes}</b><small>MIN</small></div></div><div className="subject-list">{subjectMinutes.length ? subjectMinutes.slice(0, 5).map(({ subject, minutes }) => <div key={subject}><i style={{ background: subjectAccent[subject] }} /><span>{subject}</span><b>{Math.round(minutes / totalSubjectMinutes * 100)}%</b></div>) : <p>学習を始めると、ここに記録されるよ。</p>}</div></div><div className="chart-encouragement">いろんな学びの芽が育ってるね <span>✿</span></div></section></div>
           <section className="history-card">
