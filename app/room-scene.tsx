@@ -3,7 +3,9 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { CanvasTexture, MOUSE, Sprite, SpriteMaterial, TOUCH } from "three";
+import { BufferGeometry, CanvasTexture, Float32BufferAttribute, MOUSE, Sprite, SpriteMaterial, TOUCH } from "three";
+import { type AvatarAppearance } from "@manabi/study-core";
+import { AvatarModel } from "./avatar-model";
 
 export type RoomTheme = "garden" | "library" | "evening" | "cafe";
 
@@ -11,6 +13,7 @@ type Props = {
   seats: string[];
   selectedSeat: string | null;
   busySeats: string[];
+  pets: { seat: string; level: number; species?: "sprout" | "cloud" | "ember"; avatarCosmetic: string | null; petCosmetic: string | null; appearance: AvatarAppearance }[];
   theme: RoomTheme;
   onSelectSeat: (seat: string) => void;
 };
@@ -457,7 +460,7 @@ const themeColors: Record<RoomTheme, { background: string; floor: string; wall: 
   cafe: { background: "#eee5d8", floor: "#c7ad8c", wall: "#f3e9da", desk: "#916746", chair: "#798773", rug: "#d9c7ad", shelf: "#76523d" },
 };
 
-export default function RoomScene({ seats, selectedSeat, busySeats, theme, onSelectSeat }: Props) {
+export default function RoomScene({ seats, selectedSeat, busySeats, pets, theme, onSelectSeat }: Props) {
   const colors = themeColors[theme];
   const baseLayout = useMemo(() => createRoomLayout(theme, seats.length), [theme, seats.length]);
   const layoutKey = `study-room-layout:real-layout-v12:${theme}:${seats.length}`;
@@ -546,15 +549,93 @@ export default function RoomScene({ seats, selectedSeat, busySeats, theme, onSel
           return <Desk key={seat} seat={seat} label={getSeatLabel(theme, index, layout.seatStyles[index])} position={position} rotation={layout.rotations[index]} theme={theme} seatStyle={layout.seatStyles[index]} selected={selectedSeat === seat} occupied={busySeats.includes(seat)} onClick={() => onSelectSeat(seat)} />;
         })}
         {positions.map((position, index) => busySeats.includes(seats[index]) && seats[index] !== selectedSeat
-          ? <Avatar key={`member-${seats[index]}`} position={position} rotation={layout.rotations[index]} sitting seatStyle={layout.seatStyles[index]} color={index % 2 ? "#d0a66f" : "#8b9e83"} />
+          ? <Avatar key={`member-${seats[index]}`} position={position} rotation={layout.rotations[index]} sitting seatStyle={layout.seatStyles[index]} color={index % 2 ? "#d0a66f" : "#8b9e83"} accessory={pets.find((pet) => pet.seat === seats[index])?.avatarCosmetic} appearance={pets.find((pet) => pet.seat === seats[index])?.appearance} />
           : null)}
-        <Avatar position={selectedSeat ? positions[Math.max(0, seats.indexOf(selectedSeat))] : waitingPosition} rotation={selectedSeat ? layout.rotations[Math.max(0, seats.indexOf(selectedSeat))] : 0} sitting={selectedSeat !== null} seatStyle={selectedSeat ? layout.seatStyles[Math.max(0, seats.indexOf(selectedSeat))] : "desk"} color="#d49a78" />
+        <Avatar position={selectedSeat ? positions[Math.max(0, seats.indexOf(selectedSeat))] : waitingPosition} rotation={selectedSeat ? layout.rotations[Math.max(0, seats.indexOf(selectedSeat))] : 0} sitting={selectedSeat !== null} seatStyle={selectedSeat ? layout.seatStyles[Math.max(0, seats.indexOf(selectedSeat))] : "desk"} color="#d49a78" accessory={pets.find((pet) => pet.seat === selectedSeat)?.avatarCosmetic} appearance={pets.find((pet) => pet.seat === selectedSeat)?.appearance} />
+        {pets.map((pet) => {
+          const index = seats.indexOf(pet.seat);
+          if (index < 0) return null;
+          const rotation = layout.rotations[index];
+          const seatCenterZ = ["library-chair", "library-armchair", "library-bench"].includes(layout.seatStyles[index]) ? 0 : 0.72;
+          const avatarX = positions[index][0] + Math.sin(rotation) * seatCenterZ;
+          const avatarZ = positions[index][2] + Math.cos(rotation) * seatCenterZ;
+          return <PetCompanion key={`pet-${pet.seat}`} level={pet.level} species={pet.species} decoration={pet.petCosmetic} position={[avatarX - Math.cos(rotation) * 0.58, 0, avatarZ + Math.sin(rotation) * 0.58]} />;
+        })}
       </Canvas>
       <button type="button" className="scene-camera-reset" onClick={() => window.dispatchEvent(new Event("room-camera-reset"))}>視点を戻す</button>
       <div className="scene-instruction">空席をタップして着席 · ドラッグで視点移動 · ピンチで拡大</div>
       </div>
     </div>
   );
+}
+
+function PetCompanion({ position, level, species = "sprout", decoration }: { position: SeatPosition; level: number; species?: "sprout" | "cloud" | "ember"; decoration: string | null }) {
+  const normalizedLevel = Math.min(20, Math.max(1, Math.floor(level)));
+  const grown = normalizedLevel >= 5;
+  const elder = normalizedLevel >= 10;
+  const scale = 0.78 + Math.min(0.36, (normalizedLevel - 1) * 0.02);
+  const bodyColor = species === "cloud" ? (grown ? "#f8f4e8" : "#e9eee5") : species === "ember" ? (grown ? "#d85f49" : "#e88e5e") : (grown ? "#91ad62" : "#adc77c");
+  return <group position={position} scale={scale}>
+    <mesh position={[0, 0.29, 0]} scale={species === "cloud" ? [1.12, 0.78, 0.92] : species === "ember" ? [0.88, 1.08, 0.88] : [0.96, 0.98, 0.9]} castShadow><dodecahedronGeometry args={[0.29, 0]} /><meshStandardMaterial color={bodyColor} roughness={1} flatShading /></mesh>
+    {species === "sprout" ? <>
+      <mesh position={[-0.19, grown ? 0.59 : 0.5, -0.015]} rotation={[0.12, 0, -0.48]} scale={[1.15, 0.62, 0.34]} castShadow><icosahedronGeometry args={[grown ? 0.19 : 0.155, 0]} /><meshStandardMaterial color="#718d5f" roughness={1} flatShading /></mesh>
+      <mesh position={[0.17, grown ? 0.62 : 0.5, -0.015]} rotation={[-0.08, 0, 0.42]} scale={[1.05, 0.58, 0.32]} castShadow><icosahedronGeometry args={[grown ? 0.18 : 0.15, 0]} /><meshStandardMaterial color="#8eaa72" roughness={1} flatShading /></mesh>
+      {elder && <mesh position={[0, 0.61, -0.01]} rotation={[0.1, 0, 0.12]} scale={[0.42, 0.82, 0.32]}><icosahedronGeometry args={[0.12, 0]} /><meshStandardMaterial color="#b8c77b" roughness={1} flatShading /></mesh>}
+    </>
+      : species === "cloud" ? <>
+        {[
+          { position: [-0.2, 0.42, -0.02] as SeatPosition, scale: [0.72, 0.68, 0.8] as SeatPosition },
+          { position: [0.2, 0.42, -0.02] as SeatPosition, scale: [0.72, 0.68, 0.8] as SeatPosition },
+          { position: [0, grown ? 0.55 : 0.49, -0.02] as SeatPosition, scale: [0.76, 0.78, 0.82] as SeatPosition },
+        ].map((lobe, index) => <mesh key={index} position={lobe.position} scale={lobe.scale} castShadow><dodecahedronGeometry args={[0.17, 0]} /><meshStandardMaterial color={index === 1 && grown ? "#fffaf0" : "#c7d8d4"} roughness={1} flatShading /></mesh>)}
+        {elder && <mesh position={[0, 0.07, -0.27]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.095, 0.027, 4, 7]} /><meshStandardMaterial color="#d9c57f" roughness={1} flatShading /></mesh>}
+      </>
+        : <>
+          <mesh position={[0, grown ? 0.57 : 0.51, -0.015]} rotation={[0.05, 0, -0.18]} scale={[0.86, 0.78, 0.86]} castShadow><primitive object={petFlameGeometry} attach="geometry" /><meshStandardMaterial color={grown ? "#d85f49" : "#e88e5e"} roughness={1} flatShading /></mesh>
+          <mesh position={[0.015, grown ? 0.54 : 0.49, 0.12]} rotation={[0, 0, -0.16]} scale={[0.48, 0.54, 0.48]}><primitive object={petFlameGeometry} attach="geometry" /><meshStandardMaterial color="#f0c56a" roughness={1} flatShading /></mesh>
+          {elder && <mesh position={[-0.2, 0.52, 0]} rotation={[0.1, 0, 0.45]} scale={[0.42, 0.46, 0.42]}><primitive object={petFlameGeometry} attach="geometry" /><meshStandardMaterial color="#e4b459" roughness={1} flatShading /></mesh>}
+        </>}
+    {[-1, 1].map((side) => <group key={`face-${side}`} position={[side * 0.085, 0.32, 0.247]}><mesh><sphereGeometry args={[0.027, 6, 5]} /><meshBasicMaterial color="#343b32" /></mesh><mesh position={[-0.008, 0.009, 0.018]}><sphereGeometry args={[0.007, 5, 4]} /><meshBasicMaterial color="#fffdf3" /></mesh></group>)}
+    <mesh position={[0, 0.255, 0.265]}><torusGeometry args={[0.023, 0.004, 4, 7, Math.PI]} /><meshBasicMaterial color="#806653" /></mesh>
+    {elder && species === "sprout" && <mesh position={[0, 0.67, 0]} rotation={[0, 0, 0.24]}><coneGeometry args={[0.035, 0.12, 5]} /><meshStandardMaterial color="#e0bb58" roughness={1} flatShading /></mesh>}
+    {decoration === "pet-flower-crown" && <group position={[0, 0.5, 0]}>{[0, 1, 2, 3, 4].map((petal) => <mesh key={petal} position={[Math.cos(petal * Math.PI * 2 / 5) * 0.16, petal % 2 ? 0.025 : 0, Math.sin(petal * Math.PI * 2 / 5) * 0.16]}><sphereGeometry args={[0.075, 6, 5]} /><meshStandardMaterial color={petal % 2 ? "#e5a078" : "#ead58a"} /></mesh>)}</group>}
+    {decoration === "pet-coral-scarf" && <mesh position={[0, 0.39, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.2, 0.055, 5, 10]} /><meshStandardMaterial color="#d98972" roughness={0.9} /></mesh>}
+    {decoration === "pet-golden-sprout" && <><mesh position={[0, 0.59, 0]} rotation={[0, 0, 0.35]}><coneGeometry args={[0.105, 0.25, 5]} /><meshStandardMaterial color="#e0bb58" roughness={0.9} /></mesh><mesh position={[0.09, 0.65, 0]} rotation={[0, 0, -0.6]}><sphereGeometry args={[0.09, 6, 5]} /><meshStandardMaterial color="#9caf68" roughness={0.9} /></mesh></>}
+  </group>;
+}
+
+const petFlameGeometry = createPetFlameGeometry();
+
+function createPetFlameGeometry() {
+  const rings = [
+    { y: 0, x: 0, width: 0.19, depth: 0.13 },
+    { y: 0.12, x: -0.015, width: 0.21, depth: 0.14 },
+    { y: 0.28, x: 0.015, width: 0.15, depth: 0.1 },
+    { y: 0.43, x: 0.06, width: 0.09, depth: 0.065 },
+    { y: 0.56, x: 0.12, width: 0.008, depth: 0.008 },
+  ];
+  const vertices: number[] = [];
+  const indices: number[] = [];
+  const sides = 6;
+  rings.forEach((ring) => {
+    for (let side = 0; side < sides; side += 1) {
+      const angle = side / sides * Math.PI * 2;
+      vertices.push(ring.x + Math.cos(angle) * ring.width, ring.y, Math.sin(angle) * ring.depth);
+    }
+  });
+  for (let ring = 0; ring < rings.length - 1; ring += 1) {
+    for (let side = 0; side < sides; side += 1) {
+      const current = ring * sides + side;
+      const next = ring * sides + (side + 1) % sides;
+      indices.push(current, current + sides, next, next, current + sides, next + sides);
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
 }
 
 function RoomCameraControls({ width, depth }: { width: number; depth: number }) {
@@ -1160,7 +1241,7 @@ function SofaSeat({ theme }: { theme: RoomTheme }) {
   </group>;
 }
 
-function Avatar({ position, rotation = 0, offset = true, sitting = false, seatStyle = "desk", color }: { position: [number, number, number]; rotation?: number; offset?: boolean; sitting?: boolean; seatStyle?: SeatStyle; color: string }) {
+function Avatar({ position, rotation = 0, offset = true, sitting = false, seatStyle = "desk", color, accessory, appearance }: { position: [number, number, number]; rotation?: number; offset?: boolean; sitting?: boolean; seatStyle?: SeatStyle; color: string; accessory?: string | null; appearance?: AvatarAppearance | null }) {
   const group = useRef<import("three").Group>(null);
   const initialPosition = useRef([0, 0, -0.9] as const).current;
   const seatCenterZ = seatStyle === "library-chair" || seatStyle === "library-armchair" || seatStyle === "library-bench" ? 0 : 0.72;
@@ -1169,14 +1250,12 @@ function Avatar({ position, rotation = 0, offset = true, sitting = false, seatSt
   const movingRef = useRef(false);
   const [arrived, setArrived] = useState(false);
   const invalidate = useThree((state) => state.invalidate);
-
   useEffect(() => {
     targetRef.current = target;
     movingRef.current = true;
     setArrived(false);
     invalidate();
   }, [invalidate, target]);
-
   useFrame((_, delta) => {
     if (!group.current || !movingRef.current) return;
     const nextTarget = targetRef.current;
@@ -1194,22 +1273,6 @@ function Avatar({ position, rotation = 0, offset = true, sitting = false, seatSt
     invalidate();
   });
   return <group ref={group} position={initialPosition} rotation={[0, rotation + Math.PI, 0]}>
-    {sitting && arrived ? <>
-      <mesh position={[0, 0.76, 0]} castShadow><boxGeometry args={[0.42, 0.38, 0.34]} /><meshStandardMaterial color={color} /></mesh>
-      <mesh position={[0, 1.12, 0]} castShadow><dodecahedronGeometry args={[0.27, 0]} /><meshStandardMaterial color="#e9b995" /></mesh>
-      <mesh position={[-0.1, 1.14, 0.24]}><sphereGeometry args={[0.023, 8, 8]} /><meshBasicMaterial color="#3e4940" /></mesh>
-      <mesh position={[0.1, 1.14, 0.24]}><sphereGeometry args={[0.023, 8, 8]} /><meshBasicMaterial color="#3e4940" /></mesh>
-      {[-0.12, 0.12].map((x) => <group key={x}>
-        <mesh position={[x, 0.47, 0.13]} castShadow><boxGeometry args={[0.16, 0.14, 0.4]} /><meshStandardMaterial color={color} /></mesh>
-        <mesh position={[x, 0.22, 0.37]} castShadow><boxGeometry args={[0.14, 0.34, 0.14]} /><meshStandardMaterial color={color} /></mesh>
-        <mesh position={[x, 0.055, 0.48]}><boxGeometry args={[0.18, 0.08, 0.26]} /><meshStandardMaterial color="#80644c" /></mesh>
-      </group>)}
-      {[-0.25, 0.25].map((x) => <mesh key={x} position={[x, 0.7, -0.03]} rotation={[0, 0, x < 0 ? -0.1 : 0.1]}><boxGeometry args={[0.11, 0.32, 0.14]} /><meshStandardMaterial color={color} /></mesh>)}
-    </> : <>
-    <mesh position={[0, 0.53, 0]} castShadow><boxGeometry args={[0.42, 0.52, 0.34]} /><meshStandardMaterial color={color} /></mesh>
-    <mesh position={[0, 1.02, 0]} castShadow><dodecahedronGeometry args={[0.3, 0]} /><meshStandardMaterial color="#e9b995" /></mesh>
-    <mesh position={[-0.1, 1.04, 0.265]}><sphereGeometry args={[0.025, 8, 8]} /><meshBasicMaterial color="#3e4940" /></mesh>
-    <mesh position={[0.1, 1.04, 0.265]}><sphereGeometry args={[0.025, 8, 8]} /><meshBasicMaterial color="#3e4940" /></mesh>
-    </>}
+    <AvatarModel appearance={appearance} sitting={sitting && arrived} accessory={accessory} />
   </group>;
 }

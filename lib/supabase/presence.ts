@@ -1,3 +1,5 @@
+import { defaultAvatarAppearance, normalizeAvatarAppearance, type AvatarAppearance } from "@manabi/study-core";
+
 export type RoomPresence = {
   user_id: string;
   nickname: string;
@@ -6,10 +8,17 @@ export type RoomPresence = {
   seat_id: string;
   is_studying: boolean;
   elapsed_minutes: number;
+  today_study_minutes: number | null;
+  pet_level: number;
+  avatar_cosmetic: string | null;
+  pet_cosmetic: string | null;
+  avatar_appearance: AvatarAppearance;
   share_study_details: boolean;
 };
 
 const subjects = ["数学", "英語", "理科", "国語", "社会", "その他"];
+const avatarCosmetics = ["avatar-leaf-cap", "avatar-round-glasses", "avatar-sun-pin"];
+const petCosmetics = ["pet-flower-crown", "pet-coral-scarf", "pet-golden-sprout"];
 
 export function sanitizePresence(value: unknown): RoomPresence | null {
   if (!value || typeof value !== "object") return null;
@@ -23,6 +32,14 @@ export function sanitizePresence(value: unknown): RoomPresence | null {
   const elapsed = typeof item.elapsed_minutes === "number" && Number.isFinite(item.elapsed_minutes)
     ? Math.min(999_999, Math.max(0, Math.floor(item.elapsed_minutes)))
     : 0;
+  const todayStudy = typeof item.today_study_minutes === "number" && Number.isFinite(item.today_study_minutes)
+    ? Math.min(999_999, Math.max(0, Math.floor(item.today_study_minutes)))
+    : null;
+  const petLevel = typeof item.pet_level === "number" && Number.isFinite(item.pet_level)
+    ? Math.min(20, Math.max(1, Math.floor(item.pet_level)))
+    : 1;
+  const avatarCosmetic = typeof item.avatar_cosmetic === "string" && avatarCosmetics.includes(item.avatar_cosmetic) ? item.avatar_cosmetic : null;
+  const petCosmetic = typeof item.pet_cosmetic === "string" && petCosmetics.includes(item.pet_cosmetic) ? item.pet_cosmetic : null;
   return {
     user_id: item.user_id,
     nickname: nickname || "まなび手",
@@ -31,6 +48,11 @@ export function sanitizePresence(value: unknown): RoomPresence | null {
     seat_id: item.seat_id,
     is_studying: item.is_studying === true,
     elapsed_minutes: elapsed,
+    today_study_minutes: todayStudy,
+    pet_level: petLevel,
+    avatar_cosmetic: avatarCosmetic,
+    pet_cosmetic: petCosmetic,
+    avatar_appearance: normalizeAvatarAppearance(item.avatar_appearance ?? defaultAvatarAppearance),
     share_study_details: shareStudyDetails,
   };
 }

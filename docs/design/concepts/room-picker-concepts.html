@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f0e7">
+  <title>部屋選び画面 — デザイン案の比較</title>
+  <style>
+    :root{font-family:"Yu Gothic",YuGothic,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;color:#27372e;background:#f3f0e7;font-synthesis:none;text-rendering:optimizeLegibility}
+    *,*::before,*::after{box-sizing:border-box}
+    body{margin:0;min-width:320px;overflow-x:hidden}
+    button,input{font:inherit}
+    .board{width:100%;max-width:1500px;margin:auto;padding:28px 24px 48px}
+    .board-head{display:grid;grid-template-columns:1fr minmax(260px,440px);gap:24px;align-items:end;margin-bottom:23px}
+    .eyebrow{margin:0 0 8px;color:#6c806c;font-size:11px;font-weight:800;letter-spacing:.13em}
+    h1{margin:0;font-size:clamp(24px,3vw,36px);line-height:1.2;letter-spacing:-.04em}
+    .intro{margin:0;color:#647066;font-size:13px;line-height:1.75}
+    .choose-hint{display:flex;align-items:center;gap:9px;margin:0 0 16px;padding:11px 13px;border:1px solid #d9dece;border-radius:8px;background:#faf9f3;color:#4c5c4e;font-size:12px}
+    .choose-hint b{flex:0 0 auto}.choose-hint span{min-width:0;overflow-wrap:anywhere}
+    .choose-hint b{color:#294432}
+    .concept-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+    .concept{min-width:0;overflow:hidden;border:1px solid #d8d7cb;border-radius:12px;background:#fffdf7;box-shadow:0 5px 16px #29392f0c}
+    .concept:has(input:checked){border-color:#638261;box-shadow:0 0 0 2px #638261,0 7px 22px #29392f16}
+    .concept-choice{display:flex;align-items:center;gap:10px;padding:14px 15px 11px;cursor:pointer}
+    .concept-choice input{width:19px;height:19px;accent-color:#4b7052;flex:0 0 auto}
+    .concept-choice span{display:grid;gap:2px}
+    .concept-choice strong{font-size:14px}
+    .concept-choice small{color:#737d70;font-size:10px}
+    .device{margin:0 12px;border:1px solid #deded4;border-radius:11px;background:#fffefa;overflow:hidden}
+    .device-top{height:25px;display:flex;align-items:center;justify-content:space-between;padding:0 13px;border-bottom:1px solid #ecebe3;color:#798174;font-size:9px}
+    .device-brand{display:flex;align-items:center;gap:6px;font-weight:800;color:#384a3d}
+    .brand-mark{width:13px;height:13px;border:2px solid currentColor;border-radius:4px;transform:rotate(45deg)}
+    .device-content{padding:13px 13px 15px}
+    .screen-kicker{margin:0 0 4px;color:#818a7b;font-size:8px;font-weight:800;letter-spacing:.12em}
+    .screen-title{margin:0;font-size:20px;line-height:1.35;letter-spacing:-.04em;overflow-wrap:anywhere}
+    .screen-subtitle{margin:5px 0 12px;color:#70796e;font-size:9px;line-height:1.55}
+    .room-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:11px 0 13px}
+    .room-tabs span{min-height:37px;display:grid;align-content:center;justify-items:center;padding:4px;border:1px solid #e2e2d9;border-radius:5px;background:#f8f7f1;color:#687368;text-align:center;font-size:8px;line-height:1.3}
+    .room-tabs .active{border-color:var(--accent);background:var(--soft);color:var(--strong);font-weight:800}
+    .capacity-row{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:10px}
+    .capacity-row b{flex:0 0 auto;font-size:9px}
+    .capacity-options{display:flex;gap:3px}
+    .capacity-options span{min-width:25px;padding:5px 3px;border:1px solid #deded5;border-radius:4px;color:#697367;text-align:center;font-size:8px}
+    .capacity-options .active{border-color:var(--accent);background:var(--accent);color:#fff;font-weight:800}
+    .room-card{margin-top:7px;border:1px solid #e4e3d9;border-radius:6px;background:#fffefa;overflow:hidden}
+    .room-illustration{height:65px;position:relative;overflow:hidden;background:var(--scene);}
+    .room-illustration:before{content:"";position:absolute;left:14%;right:14%;bottom:0;height:42%;background:var(--floor);clip-path:polygon(10% 0,90% 0,100% 100%,0 100%)}
+    .room-illustration:after{content:"";position:absolute;left:36%;top:12px;width:28%;height:23px;border:4px solid #f5f0df;background:var(--window);box-shadow:0 0 0 1px #928f7f}
+    .shelf{position:absolute;z-index:1;right:8%;top:17px;width:32px;height:20px;border-top:3px solid var(--wood);border-bottom:3px solid var(--wood)}
+    .desk{position:absolute;z-index:2;bottom:16px;width:30px;height:7px;border-radius:2px;background:var(--wood);box-shadow:0 7px 0 -2px #655a49}
+    .desk.one{left:20%}.desk.two{right:20%;bottom:13px;width:24px}
+    .seat-dot{position:absolute;z-index:3;left:50%;bottom:11px;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px #fff;transform:translateX(-50%)}
+    .illustration-count{position:absolute;z-index:4;top:5px;right:6px;padding:3px 5px;border-radius:3px;background:#fffdf2e8;color:#425044;font-size:8px;font-weight:800}
+    .room-info{padding:8px 9px 9px}
+    .room-meta{display:flex;justify-content:space-between;gap:5px;color:#7b8478;font-size:7px}.room-meta span{min-width:0;overflow-wrap:anywhere}.room-meta span:last-child{text-align:right}
+    .room-name{margin:4px 0 3px;font-size:12px;line-height:1.35}
+    .room-description{min-height:24px;margin:0;color:#737c70;font-size:8px;line-height:1.5;overflow-wrap:anywhere}
+    .room-bottom{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:8px;min-width:0;flex-wrap:wrap}
+    .room-availability{color:#65745f;font-size:7px;white-space:nowrap}
+    .room-availability i{display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:#7c9a70}
+    .enter-button{min-height:27px;padding:0 8px;border:0;border-radius:4px;background:var(--accent);color:white;font-size:8px;font-weight:800;white-space:nowrap}
+    .room-card.secondary .room-illustration{height:48px}
+    .room-card.secondary .room-description{display:none}
+    .room-card.secondary .room-info{padding-top:6px;padding-bottom:7px}
+    .room-card.secondary .room-bottom{margin-top:5px}
+    .concept-notes{padding:14px 15px 16px}
+    .concept-notes h2{margin:0 0 6px;font-size:12px}
+    .concept-notes p{margin:0;color:#687368;font-size:11px;line-height:1.65}
+    .concept-notes ul{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 0;padding:0;list-style:none}
+    .concept-notes li{padding:4px 6px;border-radius:4px;background:#f0f0e8;color:#606e60;font-size:9px}
+    .screen-a{--accent:#496b50;--strong:#294432;--soft:#e7eee2;--scene:#dce6d5;--floor:#cbbd9f;--window:#b9cfc1;--wood:#8c6b4c}
+    .screen-b{--accent:#344d4b;--strong:#213d3a;--soft:#e5eeeb;--scene:#e8e8e1;--floor:#c6c3b7;--window:#c3d3d2;--wood:#766e61}
+    .screen-c{--accent:#a3573f;--strong:#683d2f;--soft:#f7e9dc;--scene:#f0deca;--floor:#d4b597;--window:#c3d7cf;--wood:#81533d}
+    .screen-b .device{border-radius:2px;background:#fbfaf5}
+    .screen-b .room-card{border-radius:2px;box-shadow:none}
+    .screen-b .room-illustration:after{border-width:3px;box-shadow:none}
+    .screen-b .enter-button{border-radius:2px}
+    .screen-c .device{border-radius:18px}
+    .screen-c .room-card{border-radius:11px;box-shadow:0 3px 8px #69492c13}
+    .screen-c .room-illustration{height:74px}
+    .screen-c .room-tabs span{border-radius:12px}
+    .screen-c .enter-button{border-radius:14px}
+    .screen-c .screen-title{font-size:22px}
+    .screen-c .room-card.secondary .room-illustration{height:54px}
+    .board-foot{margin:18px 0 0;color:#727b70;font-size:11px;line-height:1.7}
+    :focus-visible{outline:3px solid #a3573f;outline-offset:2px}
+    @media(max-width:1050px){.board{padding:22px 16px 36px}.concept-grid{grid-template-columns:1fr;width:100%;min-width:0}.concept{max-width:430px;width:100%;margin:auto}.board-head{grid-template-columns:minmax(0,1fr);gap:8px}.board-head>*{min-width:0}.intro{max-width:620px}}
+    @media(max-width:480px){.board{padding:17px 10px 28px}.board-head{margin-bottom:16px}.intro{font-size:12px}.concept-grid{gap:13px}.concept{border-radius:9px}.concept-choice{padding:11px 12px 9px}.device{margin:0 8px}.device-content{padding:11px}.screen-title{font-size:19px}.room-illustration{height:58px}.room-card.secondary .room-illustration{height:44px}.concept-notes{padding:12px}.concept-notes p{font-size:10px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+  </style>
+</head>
+<body>
+  <main class="board">
+    <header class="board-head">
+      <div><p class="eyebrow">DESIGN WORKSHOP · 01 / ROOM PICKER</p><h1>部屋選び画面の方向を選ぶ</h1></div>
+      <p class="intro">3案とも、公開・友だち・ひとりの部屋、定員、部屋の特徴、入室ボタンを残しています。上のラジオを選ぶと案をマークできます。画面は比較用の静止モックです。</p>
+    </header>
+    <p class="choose-hint"><b>選び方</b><span>気に入った案を選び、「A」「B」「C」のいずれかと、変えたいところを伝えてください。複数案の組み合わせも指定できます。</span></p>
+
+    <section class="concept-grid" aria-label="部屋選び画面のデザイン案">
+      <article class="concept screen-a">
+        <label class="concept-choice"><input type="radio" name="concept" value="A"><span><strong>A · 空間マップ</strong><small>部屋の配置と雰囲気から選ぶ</small></span></label>
+        <div class="device"><div class="device-top"><span class="device-brand"><i class="brand-mark"></i>まなびの森</span><span>あなたの学び場所</span></div><div class="device-content">
+          <p class="screen-kicker">FIND YOUR PLACE</p><h2 class="screen-title">今日は、どこで<br>集中しよう。</h2><p class="screen-subtitle">部屋の雰囲気を見て、好きな席を選ぼう。</p>
+          <div class="room-tabs"><span class="active">みんなの部屋</span><span>友だちルーム</span><span>ひとり</span></div>
+          <div class="capacity-row"><b>定員</b><div class="capacity-options"><span class="active">4人</span><span>8人</span><span>12人</span><span>16人</span><span>24人</span></div></div>
+          <div class="room-card"><div class="room-illustration"><i class="shelf"></i><i class="desk one"></i><i class="desk two"></i><i class="seat-dot"></i><b class="illustration-count">4席</b></div><div class="room-info"><div class="room-meta"><span>OPEN ROOM · 01</span><span>自宅の学習コーナー</span></div><h3 class="room-name">机とソファの小さな学習角</h3><p class="room-description">壁沿いの机と、少し離れた休憩席。</p><div class="room-bottom"><span class="room-availability"><i></i>空席あり</span><button class="enter-button">部屋を見る →</button></div></div></div>
+          <div class="room-card secondary"><div class="room-illustration"><i class="shelf"></i><i class="desk one"></i><i class="desk two"></i><i class="seat-dot"></i><b class="illustration-count">4席</b></div><div class="room-info"><div class="room-meta"><span>OPEN ROOM · 02</span><span>図書館の閲覧テーブル</span></div><h3 class="room-name">長机をはさんで向かい合う</h3><p class="room-description">静かな閲覧スペース。</p><div class="room-bottom"><span class="room-availability"><i></i>空席あり</span><button class="enter-button">部屋を見る →</button></div></div></div>
+        </div></div>
+        <div class="concept-notes"><h2>この案の特徴</h2><p>小さな間取りイラストで、部屋ごとの構造や席のまとまりを比べやすくします。</p><ul><li>空間を見て選ぶ</li><li>部屋の違いが伝わる</li><li>現在の温かい配色を発展</li></ul></div>
+      </article>
+
+      <article class="concept screen-b">
+        <label class="concept-choice"><input type="radio" name="concept" value="B"><span><strong>B · 図書目録</strong><small>情報を整理して落ち着いて選ぶ</small></span></label>
+        <div class="device"><div class="device-top"><span class="device-brand"><i class="brand-mark"></i>STUDY GROVE</span><span>ROOMS / 01</span></div><div class="device-content">
+          <p class="screen-kicker">STUDY SPACE DIRECTORY</p><h2 class="screen-title">学ぶ場所を<br>選んでください。</h2><p class="screen-subtitle">人数と過ごし方から、ちょうどいい部屋を。</p>
+          <div class="room-tabs"><span class="active">みんなの部屋</span><span>友だちルーム</span><span>ひとり</span></div>
+          <div class="capacity-row"><b>利用人数</b><div class="capacity-options"><span class="active">4人</span><span>8人</span><span>12人</span><span>16人</span><span>24人</span></div></div>
+          <div class="room-card"><div class="room-illustration"><i class="shelf"></i><i class="desk one"></i><i class="desk two"></i><i class="seat-dot"></i><b class="illustration-count">定員 4</b></div><div class="room-info"><div class="room-meta"><span>01 / OPEN</span><span>自宅</span></div><h3 class="room-name">自宅の学習コーナー</h3><p class="room-description">壁沿いの机とソファを分けた小さな学習角。</p><div class="room-bottom"><span class="room-availability"><i></i>空席あり</span><button class="enter-button">詳細を見る　›</button></div></div></div>
+          <div class="room-card secondary"><div class="room-illustration"><i class="shelf"></i><i class="desk one"></i><i class="desk two"></i><i class="seat-dot"></i><b class="illustration-count">定員 4</b></div><div class="room-info"><div class="room-meta"><span>02 / OPEN</span><span>図書館</span></div><h3 class="room-name">図書館の閲覧テーブル</h3><p class="room-description">向かい合う長机。</p><div class="room-bottom"><span class="room-availability"><i></i>空席あり</span><button class="enter-button">詳細を見る　›</button></div></div></div>
+        </div></div>
+        <div class="concept-notes"><h2>この案の特徴</h2><p>図書館の目録のように、名前・定員・空席を整然と比較できる構成です。</p><ul><li>情報の見通し</li><li>装飾を抑える</li><li>文字中心</li></ul></div>
+      </article>
+
+      <article class="concept screen-c">
+        <label class="concept-choice"><input type="radio" name="concept" value="C"><span><strong>C · 学びの小径</strong><small>気分を選んで一歩ずつ進む</small></span></label>
+        <div class="device"><div class="device-top"><span class="device-brand"><i class="brand-mark"></i>まなびの森</span><span>こんにちは、ゆう</span></div><div class="device-content">
+          <p class="screen-kicker">YOUR NEXT STUDY SESSION</p><h2 class="screen-title">今日の気分に<br>合う部屋は？</h2><p class="screen-subtitle">一緒に、静かに、友だちと。過ごし方から選べます。</p>
+          <div class="room-tabs"><span class="active">みんなと</span><span>友だちと</span><span>ひとりで</span></div>
+          <div class="capacity-row"><b>何人の部屋？</b><div class="capacity-options"><span class="active">4人</span><span>8人</span><span>12人</span><span>16人</span><span>24人</span></div></div>
+          <div class="room-card"><div class="room-illustration"><i class="shelf"></i><i class="desk one"></i><i class="desk two"></i><i class="seat-dot"></i><b class="illustration-count">あと 3席</b></div><div class="room-info"><div class="room-meta"><span>SMALL & QUIET</span><span>4人まで</span></div><h3 class="room-name">自宅の学習コーナー</h3><p class="room-description">机とソファ。小さく落ち着いた部屋。</p><div class="room-bottom"><span class="room-availability"><i></i>いま入れます</span><button class="enter-button">この部屋へ　→</button></div></div></div>
+          <div class="room-card secondary"><div class="room-illustration"><i class="shelf"></i><i class="desk one"></i><i class="desk two"></i><i class="seat-dot"></i><b class="illustration-count">あと 2席</b></div><div class="room-info"><div class="room-meta"><span>READING TABLE</span><span>4人まで</span></div><h3 class="room-name">図書館の閲覧テーブル</h3><p class="room-description">長机でとなりに仲間がいる部屋。</p><div class="room-bottom"><span class="room-availability"><i></i>いま入れます</span><button class="enter-button">この部屋へ　→</button></div></div></div>
+        </div></div>
+        <div class="concept-notes"><h2>この案の特徴</h2><p>「今日はどう勉強する？」から始め、部屋選びをやわらかく案内します。</p><ul><li>気分から選ぶ</li><li>親しみやすい</li><li>案内の言葉を重視</li></ul></div>
+      </article>
+    </section>
+    <p class="board-foot">これは方向を選ぶための静止モックです。選択後に実画面へ反映し、部屋切替・定員選択・入室が正しく動くことを確認します。部屋名や空席の数値はレイアウト比較用の例です。</p>
+  </main>
+</body>
+</html>

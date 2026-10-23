@@ -5,8 +5,9 @@ import type { Dispatch, SetStateAction } from "react";
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { sanitizePresence, type RoomPresence } from "@/lib/supabase/presence";
+import type { AvatarAppearance } from "@manabi/study-core";
 
-export function useRoomPresence({ roomId, roomVisibility, subject, topic, seat, studying, elapsedSeconds, nickname, sharePresence, shareStudyDetails, enabled, onSeatRejected }: {
+export function useRoomPresence({ roomId, roomVisibility, subject, topic, seat, studying, elapsedSeconds, todayStudyMinutes, petLevel, avatarCosmetic, petCosmetic, avatarAppearance, nickname, sharePresence, shareStudyDetails, enabled, onSeatRejected }: {
   roomId: string;
   roomVisibility: "public" | "invite";
   subject: string;
@@ -14,6 +15,11 @@ export function useRoomPresence({ roomId, roomVisibility, subject, topic, seat, 
   seat: string;
   studying: boolean;
   elapsedSeconds: number;
+  todayStudyMinutes: number;
+  petLevel: number;
+  avatarCosmetic: string | null;
+  petCosmetic: string | null;
+  avatarAppearance: AvatarAppearance;
   nickname: string;
   sharePresence: boolean;
   shareStudyDetails: boolean;
@@ -32,11 +38,17 @@ export function useRoomPresence({ roomId, roomVisibility, subject, topic, seat, 
   const connectRef = useRef<(() => Promise<void>) | null>(null);
   const onSeatRejectedRef = useRef(onSeatRejected);
   onSeatRejectedRef.current = onSeatRejected;
-  const payloadRef = useRef({ subject, topic, seat, studying, elapsedMinutes: Math.floor(elapsedSeconds / 60), nickname, sharePresence, shareStudyDetails });
-  payloadRef.current = { subject, topic, seat, studying, elapsedMinutes: Math.floor(elapsedSeconds / 60), nickname, sharePresence, shareStudyDetails };
+  const payloadRef = useRef({ subject, topic, seat, studying, elapsedMinutes: Math.floor(elapsedSeconds / 60), todayStudyMinutes, petLevel, avatarCosmetic, petCosmetic, avatarAppearance, nickname, sharePresence, shareStudyDetails });
+  payloadRef.current = { subject, topic, seat, studying, elapsedMinutes: Math.floor(elapsedSeconds / 60), todayStudyMinutes, petLevel, avatarCosmetic, petCosmetic, avatarAppearance, nickname, sharePresence, shareStudyDetails };
 
-  const trackPayload = (channel: RealtimeChannel, _identity: { id: string }) => channel.track({
+  const trackPayload = (channel: RealtimeChannel, identity: { id: string }) => channel.track({
     revision: Date.now(),
+    user_id: identity.id,
+    today_study_minutes: payloadRef.current.shareStudyDetails ? payloadRef.current.todayStudyMinutes : null,
+    pet_level: payloadRef.current.petLevel,
+    avatar_cosmetic: payloadRef.current.avatarCosmetic,
+    pet_cosmetic: payloadRef.current.petCosmetic,
+    avatar_appearance: payloadRef.current.avatarAppearance,
   });
 
   const moveSeat = async (supabase: SupabaseClient, channel: RealtimeChannel, identity: { id: string }) => {
@@ -112,14 +124,14 @@ export function useRoomPresence({ roomId, roomVisibility, subject, topic, seat, 
         setError("");
         channel = supabase!.channel(`room:${roomId}`, { config: { private: true, presence: { key: crypto.randomUUID() } } });
         channel.on("presence", { event: "sync" }, () => {
-          void refreshRoomPresence(supabase!, user.id, roomId, roomVisibility, disposed, setMembers, setBusySeats, setError);
+          void refreshRoomPresence(supabase!, user.id, roomId, roomVisibility, channel, disposed, setMembers, setBusySeats, setError);
         });
         channel.subscribe((status) => {
           if (status === "SUBSCRIBED" && channel) {
             channelRef.current = channel;
             subscribedRef.current = true;
             void moveSeat(supabase!, channel, identity).then((joined) => {
-              if (joined) return refreshRoomPresence(supabase!, user.id, roomId, roomVisibility, disposed, setMembers, setBusySeats, setError);
+              if (joined) return refreshRoomPresence(supabase!, user.id, roomId, roomVisibility, channel, disposed, setMembers, setBusySeats, setError);
             });
             if (heartbeatRef.current === null) {
               heartbeatRef.current = window.setInterval(() => {
@@ -129,7 +141,7 @@ export function useRoomPresence({ roomId, roomVisibility, subject, topic, seat, 
                     setError("在室状態を更新できませんでした。データベースの更新と通信状態を確認してください。");
                     return;
                   }
-                  await refreshRoomPresence(supabase!, user.id, roomId, roomVisibility, disposed, setMembers, setBusySeats, setError);
+                  await refreshRoomPresence(supabase!, user.id, roomId, roomVisibility, channel, disposed, setMembers, setBusySeats, setError);
                 })();
               }, 60_000);
             }
@@ -182,7 +194,7 @@ export function useRoomPresence({ roomId, roomVisibility, subject, topic, seat, 
     const refresh = () => {
       const supabase = createClient();
       const identity = identityRef.current;
-      if (supabase && identity) void refreshRoomPresence(supabase, identity.id, roomId, roomVisibility, false, setMembers, setBusySeats, setError);
+      if (supabase && identity) void refreshRoomPresence(supabase, identity.id, roomId, roomVisibility, channelRef.current, false, setMembers, setBusySeats, setError);
     };
     window.addEventListener("room-presence-refresh", refresh);
     return () => window.removeEventListener("room-presence-refresh", refresh);
@@ -217,7 +229,7 @@ export function useRoomPresence({ roomId, roomVisibility, subject, topic, seat, 
         setError("");
       } catch { setError("参加者への更新通知を送れませんでした。通信状態を確認してください。"); }
     })();
-  }, [enabled, roomId, subject, topic, studying, Math.floor(elapsedSeconds / 60), nickname, sharePresence, shareStudyDetails]);
+  }, [enabled, roomId, subject, topic, studying, Math.floor(elapsedSeconds / 60), todayStudyMinutes, petLevel, avatarCosmetic, petCosmetic, avatarAppearance, nickname, sharePresence, shareStudyDetails]);
 
   return { members, busySeats, ownUserId, error };
 }
@@ -243,6 +255,7 @@ async function refreshRoomPresence(
   ownUserId: string,
   roomId: string,
   roomVisibility: "public" | "invite",
+  channel: RealtimeChannel | null,
   disposed: boolean,
   setMembers: (members: RoomPresence[]) => void,
   setBusySeats: (seats: string[]) => void,
@@ -255,8 +268,25 @@ async function refreshRoomPresence(
     ]);
     if (error) throw error;
     if (disposed) return;
+    const detailsByUser = new Map<string, { todayStudyMinutes: number | null; petLevel: number; avatarCosmetic: string | null; petCosmetic: string | null; avatarAppearance: unknown }>();
+    const presenceState = channel?.presenceState() ?? {};
+    const trackedPresence = Object.values(presenceState).flat() as Array<Record<string, unknown>>;
+    for (const item of trackedPresence) {
+      if (typeof item.user_id !== "string") continue;
+      detailsByUser.set(item.user_id, {
+        todayStudyMinutes: typeof item.today_study_minutes === "number" ? item.today_study_minutes : null,
+        petLevel: typeof item.pet_level === "number" ? item.pet_level : 1,
+        avatarCosmetic: typeof item.avatar_cosmetic === "string" ? item.avatar_cosmetic : null,
+        petCosmetic: typeof item.pet_cosmetic === "string" ? item.pet_cosmetic : null,
+        avatarAppearance: item.avatar_appearance,
+      });
+    }
     const currentMembers = ((data ?? []) as unknown[])
-      .map(sanitizePresence)
+      .map((value) => {
+        const row = value as Record<string, unknown>;
+        const details = detailsByUser.get(String(row.user_id));
+        return sanitizePresence({ ...row, today_study_minutes: details?.todayStudyMinutes ?? null, pet_level: details?.petLevel ?? 1, avatar_cosmetic: details?.avatarCosmetic ?? null, pet_cosmetic: details?.petCosmetic ?? null, avatar_appearance: details?.avatarAppearance ?? null });
+      })
       .filter((member): member is RoomPresence => member !== null);
     setMembers(currentMembers);
     if (!seatsError) setBusySeats(((seatsData ?? []) as Array<{ seat_id: string }>).map((row) => row.seat_id));

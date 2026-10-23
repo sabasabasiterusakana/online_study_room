@@ -1,0 +1,282 @@
+.character-maker .page-title-row{margin-bottom:20px}
+.character-maker-grid{grid-template-columns:minmax(300px,.9fr) minmax(360px,1.1fr);gap:18px;align-items:stretch}
+.avatar-preview-card,.appearance-controls{padding:20px;border-radius:12px;box-shadow:0 10px 30px rgba(42,57,44,.045)}
+.avatar-preview-card{display:flex;flex-direction:column}
+.avatar-preview-card .subcard-heading{align-items:center}
+.avatar-preview-card .subcard-heading h2{margin:4px 0 0;color:#3f5743;font-size:18px}
+.avatar-save-state{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid #dbe4d4;border-radius:99px;background:#f0f4eb;color:#5c7654;font-size:10px;font-weight:700}
+.avatar-save-state i{width:7px;height:7px;border-radius:50%;background:#7d9c70}
+.avatar-save-state.is-editing{border-color:#ecd7bd;background:#fbf1e6;color:#9b7045}
+.avatar-save-state.is-editing i{background:#d29a5e}
+.avatar-preview-stage{min-height:375px;margin-top:17px;border:1px solid #d9d9c9;border-radius:10px;background:linear-gradient(180deg,#e6ebdf 0%,#e9ebdf 70%,#d8cbb3 70%,#c7b697 100%);isolation:isolate}
+.avatar-preview-stage:before,.avatar-preview-stage:after{content:none}
+.avatar-preview-stage:after{display:none}
+.preview-window{position:absolute;top:28px;left:30px;z-index:1;width:144px;height:112px;border:8px solid #f8f4e9;border-radius:3px;background:linear-gradient(145deg,#c8dbca,#dce4d2);box-shadow:0 4px 0 #c6bea9,0 8px 18px #687b6330}
+.preview-window:before,.preview-window:after{content:"";position:absolute;background:#f8f4e9}
+.preview-window:before{top:0;bottom:0;left:50%;width:5px;transform:translateX(-50%)}
+.preview-window:after{left:0;right:0;top:48%;height:5px}
+.preview-window i{position:absolute;z-index:1;bottom:-8px;width:15px;height:28px;border-radius:90% 0 90% 0;background:#83977a;transform:rotate(-18deg)}
+.preview-window i:nth-child(1){left:9px;height:20px}.preview-window i:nth-child(2){left:24px;bottom:-7px;background:#9aaa83}.preview-window i:nth-child(3){right:13px;height:24px;background:#71896d}
+.preview-window b{position:absolute;top:15px;right:22px;width:18px;height:18px;border-radius:50%;background:#e4bd76;box-shadow:0 0 0 7px #f5e8bd55}
+.preview-book-stack{position:absolute;z-index:2;left:25px;bottom:83px;width:50px;height:34px}
+.preview-book-stack i{position:absolute;bottom:0;left:0;width:48px;height:9px;border:1px solid #806e58;border-radius:2px;background:#b98264;transform:rotate(-4deg)}
+.preview-book-stack i:nth-child(2){bottom:9px;left:3px;background:#859479;transform:rotate(3deg)}.preview-book-stack i:nth-child(3){bottom:18px;left:1px;width:39px;background:#d3b870;transform:rotate(-2deg)}
+.preview-desk{position:absolute;z-index:1;bottom:54px;left:50%;width:210px;height:15px;border-radius:3px;background:#9a7657;box-shadow:0 5px 0 #795b43;transform:translateX(-50%)}
+.preview-desk:before,.preview-desk:after{content:"";position:absolute;top:14px;width:9px;height:44px;background:#89684d}.preview-desk:before{left:18px}.preview-desk:after{right:18px}
+.preview-desk span{position:absolute;left:38px;top:-7px;width:28px;height:5px;border-radius:4px;background:#eee6d5;box-shadow:0 0 0 2px #8a7156}
+.preview-desk i{position:absolute;right:48px;top:-14px;width:8px;height:8px;border-radius:50%;background:#c89f63}.preview-desk i+i{right:39px;top:-11px;width:12px;height:4px;border-radius:2px;background:#6f8068}
+.avatar-preview{z-index:3;width:156px;height:244px;margin:24px 0 0;transform:translateY(10px);filter:drop-shadow(0 8px 4px #51462a20)}
+.avatar-preview>span{position:absolute;display:block}
+.preview-avatar-shadow{z-index:0;left:28px;bottom:3px;width:102px;height:13px;border-radius:50%;background:#594b3630;filter:blur(2px)}
+.preview-back-hair{z-index:1;top:24px;left:49px;width:58px;height:76px;border-radius:45% 45% 36% 36%;background:var(--avatar-hair)}
+.preview-back-hair-long:before,.preview-back-hair-long:after{content:"";position:absolute;top:27px;width:17px;height:55px;border-radius:7px 7px 12px 12px;background:var(--avatar-hair)}
+.preview-back-hair-long:before{left:0}.preview-back-hair-long:after{right:0}
+.preview-back-hair-curly{top:22px;left:45px;width:66px;height:54px;border-radius:50%;box-shadow:-7px 12px 0 -1px var(--avatar-hair),7px 10px 0 -1px var(--avatar-hair)}
+.preview-leg{z-index:2;top:178px;width:27px;height:47px;border-radius:5px 5px 8px 8px;background:#80644c}
+.preview-leg-left{left:55px}.preview-leg-right{right:55px}
+.preview-shoe{z-index:3;top:216px;width:34px;height:14px;border-radius:9px 6px 5px 5px;background:#f2ecdc;border-bottom:4px solid #9b7655}
+.preview-shoe-left{left:48px}.preview-shoe-right{right:48px}
+.preview-arm{z-index:3;top:104px;width:24px;height:68px;border-radius:12px;background:var(--avatar-shirt);border:2px solid #f4efdf}
+.preview-arm-left{left:27px;transform:rotate(7deg)}.preview-arm-right{right:27px;transform:rotate(-7deg)}
+.preview-arm i{position:absolute;bottom:-5px;left:4px;width:13px;height:16px;border-radius:6px 6px 8px 8px;background:var(--avatar-skin)}
+.preview-neck{z-index:4;top:77px;left:69px;width:18px;height:20px;border-radius:4px;background:var(--avatar-skin)}
+.preview-body{z-index:4;top:91px;left:39px;width:78px;height:91px;border:3px solid #f8f3e7;border-radius:18px 18px 9px 9px;background:var(--avatar-shirt);box-shadow:inset 0 -8px 0 #0000000a}
+.preview-collar{position:absolute;top:-2px;left:21px;width:29px;height:18px;clip-path:polygon(0 0,50% 48%,100% 0,77% 100%,50% 70%,23% 100%);background:#f5eddb}
+.preview-placket{position:absolute;top:17px;left:34px;width:5px;height:62px;border-radius:4px;background:#ffffff30}
+.preview-button{position:absolute;top:31px;left:33px;width:7px;height:7px;border-radius:50%;background:#f3ead6;box-shadow:0 15px 0 #f3ead6,0 30px 0 #f3ead6}
+.preview-pocket{position:absolute;top:33px;right:8px;width:17px;height:19px;border:1px solid #ffffff75;border-top:0;border-radius:0 0 4px 4px}
+.preview-ear{z-index:4;top:47px;width:11px;height:17px;border-radius:50%;background:var(--avatar-skin)}.preview-ear-left{left:43px}.preview-ear-right{right:43px}
+.preview-head{z-index:5;top:27px;left:50px;width:56px;height:61px;border-radius:43% 43% 47% 47%;background:var(--avatar-skin);box-shadow:inset 0 -5px 0 #0000000a}
+.preview-eye{position:absolute;top:29px;left:13px;width:4px;height:5px;border-radius:50%;background:#3e4940}.preview-eye-right{left:38px}
+.preview-nose{position:absolute;top:35px;left:27px;width:5px;height:7px;border-radius:50%;background:#00000010}
+.preview-mouth{position:absolute;top:45px;left:23px;width:11px;height:5px;border-bottom:1.5px solid #9e6557;border-radius:50%}
+.preview-hair{z-index:6;top:20px;left:47px;width:62px;height:31px;border-radius:54% 52% 31% 29%;background:var(--avatar-hair)}
+.preview-hair:after{content:"";position:absolute;top:15px;left:8px;width:17px;height:18px;border-radius:0 0 90% 10%;background:var(--avatar-hair);transform:rotate(12deg)}
+.preview-hair-long:before{content:"";position:absolute;top:20px;left:2px;width:14px;height:49px;border-radius:0 0 8px 8px;background:var(--avatar-hair)}
+.preview-hair-long:after{top:20px;left:auto;right:2px;width:14px;height:49px;border-radius:0 0 8px 8px;transform:none}
+.preview-hair-curly{top:17px;left:44px;width:68px;height:34px;border-radius:50%;box-shadow:-7px 5px 0 -1px var(--avatar-hair),7px 5px 0 -1px var(--avatar-hair)}
+.preview-hair-curly:before,.preview-hair-curly:after{content:"";position:absolute;top:5px;width:18px;height:18px;border-radius:50%;background:var(--avatar-hair)}.preview-hair-curly:before{left:-3px}.preview-hair-curly:after{right:-3px;left:auto;transform:none}
+.preview-fringe{position:absolute;z-index:1;top:17px;width:16px;height:13px;border-radius:0 0 85% 10%;background:var(--avatar-hair)}.preview-fringe-left{left:18px;transform:rotate(9deg)}.preview-fringe-right{left:30px;transform:rotate(-18deg)}
+.avatar-preview-caption{z-index:5;bottom:14px;font-size:10px}
+.avatar-preview-summary{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.avatar-preview-summary>span{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid #e7e3d7;border-radius:6px;background:#fffdf8;color:#92978d;font:8px var(--mono);letter-spacing:.06em}
+.avatar-preview-summary b{color:#657561;font:700 10px var(--sans);letter-spacing:0}
+.avatar-preview-summary i{width:12px;height:12px;border:1px solid #26352e20;border-radius:50%}
+.avatar-preview-note{margin-top:auto;padding-top:10px}
+.appearance-controls{gap:15px}
+.appearance-choice{padding:12px 13px 13px;border-radius:8px;background:#fffdf8}
+.appearance-choice legend{font-size:12px}
+.appearance-choice>small{margin:0 0 9px;font-size:9px}
+.appearance-swatches{gap:8px}
+.appearance-swatches button,.appearance-choice>div>button{min-height:39px;padding:5px 9px;border-radius:7px;font-size:10px;transition:transform .16s,border-color .16s,background .16s}
+.appearance-swatches button:hover,.appearance-choice>div>button:hover{transform:translateY(-1px);border-color:#aab99f}
+.appearance-swatches button i{width:20px;height:20px}
+.appearance-actions{position:sticky;bottom:8px;z-index:4;padding:10px;border:1px solid #e6e1d5;border-radius:9px;background:#fbf9f1ed;backdrop-filter:blur(8px)}
+.appearance-actions .quiet-button,.appearance-actions .start-button{min-height:42px;padding-inline:13px;border-radius:7px;font-size:11px}
+.appearance-privacy{font-size:10px}
+@media(max-width:850px){.character-maker-grid{grid-template-columns:minmax(260px,.9fr) minmax(300px,1.1fr);gap:12px}.avatar-preview-card,.appearance-controls{padding:14px}.avatar-preview-stage{min-height:330px}.preview-window{left:17px;transform:scale(.86);transform-origin:top left}.avatar-preview{transform:translateY(10px) scale(.9)}}
+@media(max-width:650px){.character-maker-grid{grid-template-columns:minmax(0,1fr);gap:10px}.avatar-preview-card,.appearance-controls{padding:13px}.avatar-preview-stage{min-height:310px;margin-top:12px}.preview-window{top:19px;left:15px;transform:scale(.72)}.preview-book-stack{left:12px;bottom:71px;transform:scale(.82);transform-origin:bottom left}.preview-desk{bottom:47px;width:188px}.avatar-preview{margin-top:5px;transform:translateY(9px) scale(.86)}.avatar-preview-caption{bottom:10px;padding:3px 7px;font-size:9px}.avatar-preview-summary{margin-top:9px}.appearance-controls{gap:10px}.appearance-choice{padding:10px}.appearance-swatches{gap:6px}.appearance-swatches button,.appearance-choice>div>button{min-height:38px;padding:4px 8px;font-size:9px}.appearance-actions{position:static;gap:6px;padding:8px}.appearance-actions .quiet-button,.appearance-actions .start-button{min-height:40px;padding-inline:9px;font-size:9px}.appearance-privacy,.avatar-preview-note{font-size:9px}}
+@media(max-width:360px){.avatar-preview-stage{min-height:285px}.preview-window{transform:scale(.62)}.avatar-preview{transform:translateY(7px) scale(.78)}.avatar-preview-summary{gap:5px}.appearance-actions .quiet-button,.appearance-actions .start-button{padding-inline:6px;font-size:8px}}
+@media(prefers-reduced-motion:no-preference){.avatar-preview{animation:avatar-breathe 3.6s ease-in-out infinite}.appearance-swatches button,.appearance-choice>div>button{transition-duration:.16s}}
+@keyframes avatar-breathe{0%,100%{translate:0 0}50%{translate:0 -3px}}
+.preview-hair{top:14px;height:24px;border-radius:55% 52% 38% 32%}
+.preview-hair:after{top:11px;left:9px;width:13px;height:10px;border-radius:0 0 80% 10%}
+.preview-hair-long:before,.preview-hair-long:after{top:17px;height:50px}
+.preview-hair-long:before{left:-1px;width:9px}.preview-hair-long:after{right:-1px;width:9px}
+.preview-hair-curly{top:12px;height:26px}
+.preview-hair-curly:before,.preview-hair-curly:after{top:3px;width:15px;height:15px}
+.preview-fringe{top:11px;height:8px}
+.preview-hair:after{content:none}
+.preview-hair-long:after,.preview-hair-curly:before,.preview-hair-curly:after{content:""}
+.preview-fringe{top:11px;height:11px;background:var(--avatar-hair);clip-path:polygon(0 0,100% 0,84% 78%,54% 100%,18% 72%)}
+.preview-fringe-left{left:11px;width:13px;transform:rotate(5deg)}
+.preview-fringe-center{left:25px;top:13px;width:15px;height:12px;transform:rotate(-2deg)}
+.preview-fringe-right{left:41px;width:12px;height:9px;transform:rotate(-10deg)}
+.preview-hair-curly{box-shadow:-8px 6px 0 -1px var(--avatar-hair),8px 4px 0 -1px var(--avatar-hair)}
+.preview-hair-curly:before,.preview-hair-curly:after{width:16px;height:15px;border-radius:55% 45% 40% 35%;box-shadow:inset -2px -2px 0 #0000000b}
+.preview-hair-curly:before{left:-4px}.preview-hair-curly:after{right:-3px;left:auto}
+.preview-back-hair{height:55px}
+.preview-back-hair-long{height:78px}
+.preview-head{top:24px;left:46px;width:64px;height:70px;border-radius:41% 41% 45% 45%}
+.preview-ear{top:52px;width:13px;height:18px}.preview-ear-left{left:39px}.preview-ear-right{right:39px}
+.preview-eye{top:34px;left:16px;width:4px;height:5px}.preview-eye-right{left:44px}
+.preview-nose{top:43px;left:31px;width:5px;height:6px}.preview-mouth{top:53px;left:27px;width:11px}
+.preview-neck{top:88px;left:69px;height:18px}
+.preview-body{top:97px;height:76px;border-radius:16px 16px 9px 9px}
+.preview-collar{left:20px;width:32px;height:18px}
+.preview-placket{height:49px}
+.preview-button{top:29px;box-shadow:0 13px 0 #f3ead6,0 26px 0 #f3ead6}
+.preview-pocket{top:30px}
+.preview-arm{top:105px;height:62px}
+.preview-leg{top:168px;height:43px}
+.preview-shoe{top:202px;height:15px;width:37px}
+.preview-shoe-left{left:46px}.preview-shoe-right{right:46px}
+@media(prefers-reduced-motion:reduce){.avatar-preview{animation:none;translate:0 0}.appearance-swatches button,.appearance-choice>div>button{transition:none}}
+
+
+/* Hair-only silhouette refinements for the flat character-maker preview. */
+.preview-hair{top:13px;height:26px;border-radius:58% 48% 35% 34%;box-shadow:-3px 3px 0 -1px var(--avatar-hair),4px 1px 0 -1px var(--avatar-hair)}
+.preview-hair:before{content:"";position:absolute;top:-3px;left:12px;width:28px;height:12px;border-radius:60% 55% 35% 25%;background:var(--avatar-hair);transform:rotate(-7deg)}
+.preview-fringe{top:11px;height:12px;clip-path:polygon(0 0,100% 0,84% 70%,56% 100%,17% 76%)}
+.preview-fringe-left{left:10px;width:15px;height:11px;transform:rotate(8deg)}
+.preview-fringe-center{left:25px;top:13px;width:15px;height:12px;transform:rotate(-4deg)}
+.preview-fringe-right{left:40px;width:13px;height:10px;transform:rotate(-12deg)}
+.preview-hair-short{border-radius:58% 48% 34% 31%}
+.preview-hair-short:after{content:"";top:18px;left:-2px;width:12px;height:18px;border-radius:3px 2px 9px 8px;transform:rotate(8deg);box-shadow:51px -2px 0 -1px var(--avatar-hair)}
+.preview-hair-long{border-radius:58% 48% 34% 31%}
+.preview-hair-long:before,.preview-hair-long:after{top:19px;width:11px;height:50px;border-radius:3px 3px 12px 10px}
+.preview-hair-long:before{left:-2px;transform:rotate(2deg)}
+.preview-hair-long:after{right:-2px;transform:rotate(-3deg)}
+.preview-hair-curly{top:12px;height:27px;border-radius:55% 48% 32% 30%;box-shadow:-8px 7px 0 -1px var(--avatar-hair),8px 5px 0 -1px var(--avatar-hair)}
+.preview-hair-curly:before,.preview-hair-curly:after{top:0;width:17px;height:16px;border-radius:55% 45% 40% 35%;box-shadow:inset -2px -2px 0 #0000000b}
+.preview-hair-curly:before{left:2px}.preview-hair-curly:after{right:1px;left:auto}
+.preview-hair-curly .preview-fringe-left{left:10px}.preview-hair-curly .preview-fringe-right{left:40px}
+.preview-back-hair{top:22px;height:57px;border-radius:45% 48% 30% 34%;clip-path:polygon(5% 0,95% 0,100% 72%,84% 87%,72% 78%,61% 100%,48% 83%,34% 100%,22% 81%,9% 91%,0 70%)}
+.preview-back-hair-long{height:71px}
+.preview-back-hair-long:before,.preview-back-hair-long:after{top:25px;width:14px;height:54px;border-radius:4px 4px 12px 10px}
+.preview-back-hair-long:before{left:1px;transform:rotate(2deg)}
+.preview-back-hair-long:after{right:1px;transform:rotate(-2deg)}
+.preview-back-hair-curly{top:21px;height:52px;clip-path:none;border-radius:50%;box-shadow:-8px 11px 0 -1px var(--avatar-hair),8px 9px 0 -1px var(--avatar-hair)}
+
+/* Match the preview figure to the low-poly avatar used in the 3D room. */
+.preview-head{top:22px;left:39px;width:78px;height:73px;border-radius:0;background:var(--avatar-skin);clip-path:polygon(23% 2%,41% 0,50% 4%,61% 0,79% 4%,95% 21%,100% 43%,95% 67%,83% 88%,66% 98%,49% 100%,31% 96%,13% 83%,3% 63%,0 40%,8% 19%);box-shadow:none}
+.preview-eye{top:35px;left:19px;width:5px;height:6px;background:#354039}
+.preview-eye-right{left:48px}
+.preview-nose{display:none}
+.preview-mouth{top:54px;left:33px;width:12px;height:3px;border-bottom:1.5px solid #8f5e52}
+.preview-ear{top:49px;width:12px;height:18px;clip-path:polygon(50% 0,85% 12%,100% 48%,81% 88%,43% 100%,9% 76%,0 40%,15% 13%)}
+.preview-ear-left{left:34px}.preview-ear-right{right:34px}
+.preview-neck{top:84px;left:69px;width:18px;height:19px;border-radius:2px;background:var(--avatar-skin)}
+.preview-body{top:99px;left:43px;width:70px;height:78px;border:0;border-radius:5px 5px 3px 3px;background:var(--avatar-shirt);box-shadow:inset 5px 0 0 #00000008,inset -5px 0 0 #ffffff0b}
+.preview-collar,.preview-placket,.preview-button,.preview-pocket{display:none}
+.preview-arm{top:103px;width:18px;height:54px;border:0;border-radius:3px 3px 6px 6px;background:var(--avatar-shirt);clip-path:polygon(14% 0,86% 0,100% 12%,91% 86%,74% 100%,22% 100%,6% 87%,0 12%)}
+.preview-arm-left{left:34px;transform:rotate(5deg)}.preview-arm-right{right:34px;transform:rotate(-5deg)}
+.preview-arm i{bottom:-2px;left:2px;width:14px;height:13px;border-radius:0;clip-path:polygon(20% 0,80% 0,100% 28%,88% 82%,64% 100%,25% 94%,0 60%,8% 20%)}
+.preview-leg{top:173px;width:23px;height:39px;border-radius:2px 2px 4px 4px;background:#80644c}
+.preview-leg-left{left:52px}.preview-leg-right{right:52px}
+.preview-shoe{top:207px;width:35px;height:12px;border:0;border-radius:3px 4px 2px 2px;background:#f1eadb;box-shadow:inset 0 -3px 0 #9b7655}
+.preview-shoe-left{left:43px}.preview-shoe-right{right:43px}
+.preview-brow{position:absolute;top:25px;left:17px;width:9px;height:2px;border-radius:3px;background:#51463f}
+.preview-brow-right{left:47px}
+.brows-straight .preview-brow{height:1.5px;border-radius:0}
+.brows-angled .preview-brow-left{transform:rotate(-12deg)}.brows-angled .preview-brow-right{transform:rotate(12deg)}
+.brows-none .preview-brow{display:none}
+.eyes-calm .preview-eye{width:5px;height:4px;border-radius:45%}
+.eyes-narrow .preview-eye{height:2px;border-radius:1px}
+.mouth-line .preview-mouth{height:0;border-radius:0}
+.mouth-open .preview-mouth{width:7px;height:8px;left:35px;border:0;border-radius:50%;background:#8f5e52}
+.mouth-none .preview-mouth{display:none}
+.face-round .preview-head{clip-path:polygon(22% 4%,43% 0,58% 2%,79% 5%,95% 22%,100% 45%,94% 70%,80% 90%,60% 99%,42% 100%,20% 91%,5% 72%,0 49%,5% 25%)}
+.face-square .preview-head{clip-path:polygon(18% 2%,39% 0,60% 0,83% 3%,97% 18%,100% 68%,90% 88%,70% 99%,30% 99%,10% 90%,0 68%,3% 20%)}
+.face-long .preview-head{clip-path:polygon(22% 1%,42% 0,58% 0,78% 2%,95% 20%,99% 45%,95% 68%,81% 91%,63% 100%,39% 100%,19% 91%,5% 69%,1% 44%,6% 20%)}
+.preview-hair-mash{height:29px;border-radius:55% 54% 43% 38%;box-shadow:-5px 4px 0 -1px var(--avatar-hair),5px 4px 0 -1px var(--avatar-hair)}
+.preview-hair-mash .preview-fringe{height:13px}
+.preview-hair-center .preview-fringe-left{left:8px;transform:rotate(-10deg)}
+.preview-hair-center .preview-fringe-center{left:26px;width:9px;height:6px;top:14px;clip-path:polygon(0 0,100% 0,70% 65%,50% 100%,24% 70%)}
+.preview-hair-center .preview-fringe-right{left:38px;width:15px;transform:rotate(12deg)}
+.fringe-none .preview-fringe{display:none}
+.fringe-straight .preview-fringe{top:11px;height:13px;transform:none}
+.fringe-split .preview-fringe-left{left:8px;transform:rotate(-10deg)}
+.fringe-split .preview-fringe-center{left:25px;width:9px;height:6px;top:14px}
+.fringe-split .preview-fringe-right{left:39px;width:15px;transform:rotate(10deg)}
+.fringe-side .preview-fringe-left{transform:rotate(16deg)}
+.fringe-side .preview-fringe-center{transform:rotate(12deg)}
+.fringe-side .preview-fringe-right{transform:rotate(8deg)}
+.preview-hair-bob{height:27px;border-radius:56% 49% 36% 36%;box-shadow:-5px 12px 0 -1px var(--avatar-hair),5px 13px 0 -1px var(--avatar-hair)}
+.preview-back-hair-bob{height:65px;clip-path:polygon(7% 0,93% 0,100% 68%,89% 83%,74% 78%,61% 92%,46% 83%,31% 94%,18% 80%,5% 88%,0 67%)}
+.preview-hair-fluffy{height:28px;border-radius:52% 48% 35% 34%;box-shadow:-8px 5px 0 -1px var(--avatar-hair),8px 5px 0 -1px var(--avatar-hair)}
+.preview-hair-fluffy:before{top:-4px;left:18px;width:27px;height:13px;border-radius:55%;box-shadow:-17px 5px 0 -1px var(--avatar-hair),15px 3px 0 -1px var(--avatar-hair)}
+.preview-accessory{position:absolute;z-index:8;display:block}
+.preview-accessory-none{display:none}
+.preview-accessory-glasses{top:57px;left:55px;width:16px;height:13px;border:2px solid #51463f;border-radius:45%}
+.preview-accessory-glasses:before,.preview-accessory-glasses:after{content:"";position:absolute;top:3px;width:16px;height:10px;border:2px solid #51463f;border-radius:45%}
+.preview-accessory-glasses:before{left:23px;top:-2px}.preview-accessory-glasses:after{left:15px;top:3px;width:9px;height:2px;border:0;border-radius:0;background:#51463f}
+.preview-accessory-beanie{top:13px;left:45px;width:66px;height:24px;border-radius:50% 50% 16% 16%;background:var(--avatar-hair);box-shadow:inset 0 -5px 0 #00000016}
+.preview-accessory-headband{top:32px;left:47px;width:63px;height:10px;border:4px solid var(--avatar-hair);border-bottom:0;border-radius:50% 50% 0 0}
+.preview-accessory-hairpin{top:42px;left:96px;width:15px;height:3px;border-radius:2px;background:#d1ad66;transform:rotate(-18deg);box-shadow:0 4px 0 #ad8791}
+.preview-accessory-cap{top:11px;left:44px;width:68px;height:23px;border-radius:55% 55% 8% 8%;background:var(--avatar-shirt)}
+.preview-accessory-cap:after{content:"";position:absolute;left:1px;top:17px;width:76px;height:6px;border-radius:6px 9px 5px 3px;background:var(--avatar-shirt);transform:rotate(-4deg)}
+.outfit-hoodie .preview-body:before{content:"";position:absolute;top:-8px;left:20px;width:25px;height:18px;border:4px solid var(--avatar-shirt);border-bottom:0;border-radius:16px 16px 0 0}
+.outfit-hoodie .preview-body:after{content:"";position:absolute;left:20px;bottom:11px;width:30px;height:13px;border:1px solid #00000018;border-radius:3px 3px 7px 7px}
+.outfit-sweater .preview-body:after{content:"";position:absolute;left:0;right:0;bottom:8px;height:6px;background:#0000000c}
+.outfit-shirt .preview-body:before,.outfit-shirt .preview-body:after{content:"";position:absolute;top:0;width:17px;height:18px;background:#ffffff55;clip-path:polygon(0 0,100% 0,64% 100%,50% 70%,34% 100%)}
+.outfit-shirt .preview-body:before{left:18px;transform:rotate(7deg)}.outfit-shirt .preview-body:after{right:18px;transform:scaleX(-1) rotate(7deg)}
+.outfit-vest .preview-body:before,.outfit-vest .preview-body:after{content:"";position:absolute;top:0;width:21px;height:100%;background:#00000012;clip-path:polygon(0 0,100% 0,82% 100%,15% 100%)}
+.outfit-vest .preview-body:before{left:0}.outfit-vest .preview-body:after{right:0;transform:scaleX(-1)}
+.appearance-controls{max-height:none}
+.appearance-choice>div{display:flex;flex-wrap:wrap;gap:6px}
+.appearance-choice>div>button{min-height:36px;padding:5px 10px;border:1px solid #e5e0d4;border-radius:7px;background:#fffdf8;color:#596258;font-size:11px}
+.appearance-choice>div>button.is-selected{border-color:#78906f;background:#eef3e9;color:#425c44;box-shadow:inset 0 0 0 1px #78906f}
+@media(max-width:650px){.appearance-choice>div>button{min-height:38px;padding:5px 9px;font-size:10px}}
+
+/* Keep the flat preview aligned with the softer, layered shapes in the 3D avatar. */
+.preview-eye{width:6px;height:5px;border-radius:45% 45% 48% 48%;transform:rotate(-4deg)}
+.preview-eye-right{transform:rotate(4deg)}
+.eyes-round .preview-eye{width:5px;height:5px}
+.eyes-calm .preview-eye{width:7px;height:4px;border-radius:45%}
+.eyes-narrow .preview-eye{width:8px;height:3px;border-radius:45%}
+.preview-brow{top:26px;width:10px;height:2.5px;border-radius:50%}
+.brows-straight .preview-brow{height:2px;border-radius:2px}
+.preview-hair:before{top:-5px;left:15px;width:30px;height:13px;border-radius:65% 35% 45% 15%;transform:rotate(-9deg)}
+.preview-hair-mash:after,.preview-hair-center:after,.preview-hair-bob:after,.preview-hair-fluffy:after{content:"";position:absolute;top:17px;right:2px;width:11px;height:18px;border-radius:2px 3px 8px 7px;background:var(--avatar-hair);transform:rotate(-5deg)}
+.preview-hair-center:before{left:27px;width:20px;height:12px;transform:rotate(8deg)}
+.preview-hair-center .preview-fringe-left{left:7px;transform:rotate(-12deg)}
+.preview-hair-center .preview-fringe-right{left:42px;transform:rotate(12deg)}
+.preview-hair-bob:after{top:20px;height:22px;right:0;border-radius:2px 2px 8px 8px;transform:rotate(-3deg)}
+.preview-hair-long:before,.preview-hair-long:after{width:12px}
+.preview-back-hair-bob{clip-path:polygon(7% 0,93% 0,100% 68%,89% 84%,74% 80%,61% 94%,46% 84%,31% 95%,18% 82%,5% 89%,0 67%)}
+.preview-back-hair-mash{clip-path:polygon(7% 0,92% 0,100% 65%,88% 80%,76% 76%,63% 94%,49% 82%,34% 92%,20% 79%,6% 88%,0 65%)}
+.preview-back-hair-semiLong{height:76px;background-color:var(--avatar-hair);background-image:linear-gradient(90deg,transparent 30%,#0000000b 48%,transparent 64%);clip-path:polygon(7% 0,93% 0,100% 68%,91% 78%,80% 76%,69% 91%,56% 84%,45% 96%,33% 84%,20% 93%,8% 80%,0 68%)}
+.preview-back-hair-semiLong:before,.preview-back-hair-semiLong:after{content:"";position:absolute;top:25px;width:13px;height:45px;border-radius:4px 4px 9px 9px;background:var(--avatar-hair)}
+.preview-back-hair-semiLong:before{left:2px;transform:rotate(2deg)}
+.preview-back-hair-semiLong:after{right:2px;transform:rotate(-2deg)}
+.preview-back-hair-long{height:91px;background-color:var(--avatar-hair);background-image:linear-gradient(90deg,transparent 26%,#00000009 49%,transparent 70%);clip-path:polygon(7% 0,93% 0,100% 78%,89% 86%,77% 81%,65% 94%,51% 86%,39% 97%,26% 84%,13% 94%,3% 81%,0 68%)}
+.preview-back-hair-long:before,.preview-back-hair-long:after{top:28px;width:14px;height:65px;border-radius:4px 4px 12px 10px;background:var(--avatar-hair)}
+.preview-back-hair-long:before{left:1px;transform:rotate(2deg)}
+.preview-back-hair-long:after{right:1px;transform:rotate(-2deg)}
+.preview-hair-semiLong:before,.preview-hair-semiLong:after{content:"";position:absolute;top:18px;width:11px;height:42px;border-radius:2px 2px 9px 8px;background:var(--avatar-hair)}
+.preview-hair-semiLong:before{left:0;transform:rotate(2deg)}
+.preview-hair-semiLong:after{right:0;transform:rotate(-2deg)}
+.preview-hair-long:before,.preview-hair-long:after{top:18px;width:13px;height:59px;border-radius:3px 3px 11px 10px;background:var(--avatar-hair)}
+.preview-hair-long:before{left:-1px;transform:rotate(2deg)}
+.preview-hair-long:after{right:-1px;transform:rotate(-2deg)}
+
+/* Category based editor: keep the preview visible while only showing the current group. */
+.character-maker .page-title-row{margin-bottom:14px}
+.character-maker-grid{align-items:start}
+.appearance-controls{align-content:start;gap:12px}
+.character-category-nav{position:sticky;top:10px;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border:1px solid #e3dfd4;border-radius:10px;background:#f4f0e5}
+.character-category-nav button{min-width:0;min-height:42px;padding:7px 5px;border:1px solid transparent;border-radius:7px;background:transparent;color:#657064;font:700 12px var(--sans);cursor:pointer}
+.character-category-nav button:hover{background:#ffffff80;color:#3f5743}
+.character-category-nav button.is-current{border-color:#d5dfce;background:#fbf9f1;color:#3f5b42;box-shadow:0 1px 2px #28372e12}
+.character-category-nav button:focus-visible{outline:3px solid var(--focus-ring,#365d43);outline-offset:2px}
+.character-category-content{display:grid;align-content:start;gap:10px;min-height:210px}
+.character-category-content>h2{margin:1px 0 0;color:#3f5743;font-size:17px;line-height:1.3}
+.character-category-content .appearance-choice{margin:0}
+.appearance-actions{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:8px}
+.appearance-actions .quiet-button,.appearance-actions .start-button{min-width:0;min-height:46px;padding-inline:10px;font-size:12px}
+.appearance-privacy{margin:0;line-height:1.55}
+@media(max-width:850px){
+  .character-maker-grid{grid-template-columns:minmax(260px,.9fr) minmax(300px,1.1fr)}
+  .character-category-content{min-height:230px}
+}
+@media(max-width:650px){
+  .character-maker .page-title-row{margin-bottom:10px}
+  .character-maker-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+  .avatar-preview-card,.appearance-controls{padding:12px}
+  .avatar-preview-stage{min-height:270px}
+  .character-category-nav{top:calc(8px + env(safe-area-inset-top));gap:3px;padding:3px}
+  .character-category-nav button{min-height:44px;padding-inline:3px;font-size:11px}
+  .character-category-content{gap:9px;min-height:0}
+  .character-category-content>h2{font-size:16px}
+  .appearance-actions{position:static;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:7px;padding:8px;border-radius:10px;background:#fbf9f1}
+  .appearance-actions .quiet-button,.appearance-actions .start-button{min-height:46px;padding-inline:7px;font-size:11px}
+  .appearance-privacy{font-size:10px}
+}
+@media(max-width:360px){
+  .character-category-nav button{font-size:10px}
+  .appearance-actions .quiet-button,.appearance-actions .start-button{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .character-category-nav button{scroll-behavior:auto;transition:none}
+}

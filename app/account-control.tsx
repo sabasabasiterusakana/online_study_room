@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/shared";
@@ -19,12 +19,15 @@ const defaultPreferences: AccountPreferences = {
   shareStudyDetails: true,
 };
 
-export default function AccountControl({ onPreferencesChange, onBeforeSignOut, activeRoomId }: {
+export default function AccountControl({ onPreferencesChange, onBeforeSignOut, activeRoomId, openRequest = 0 }: {
   onPreferencesChange: (preferences: AccountPreferences | null) => void;
   onBeforeSignOut?: () => Promise<boolean>;
   activeRoomId?: string | null;
+  openRequest?: number;
 }) {
   const [user, setUser] = useState<User | null>(null);
+  const handledOpenRequest = useRef(0);
+  const [authReady, setAuthReady] = useState(false);
   const [preferences, setPreferences] = useState(defaultPreferences);
   const [draft, setDraft] = useState(defaultPreferences);
   const [profileReady, setProfileReady] = useState(false);
@@ -41,15 +44,27 @@ export default function AccountControl({ onPreferencesChange, onBeforeSignOut, a
     let authStateChanged = false;
     void supabase.auth.getUser().then(({ data }) => {
       if (alive && !authStateChanged) setUser(data.user);
+      if (alive) setAuthReady(true);
     }).catch(() => {
       if (alive && !authStateChanged) setUser(null);
+      if (alive) setAuthReady(true);
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       authStateChanged = true;
       setUser(session?.user ?? null);
+      setAuthReady(true);
     });
     return () => { alive = false; subscription.unsubscribe(); };
   }, []);
+
+  useEffect(() => {
+    if (openRequest === 0 || openRequest <= handledOpenRequest.current || !authReady) return;
+    handledOpenRequest.current = openRequest;
+    if (!user) { window.location.href = "/login"; return; }
+    setDraft(preferences);
+    setMessage("");
+    setOpen(true);
+  }, [openRequest, authReady, user, preferences]);
 
   useEffect(() => {
     let alive = true;
@@ -223,15 +238,15 @@ export default function AccountControl({ onPreferencesChange, onBeforeSignOut, a
       <section className="profile-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-settings-title">
         <button className="modal-close" type="button" onClick={() => setOpen(false)} aria-label="閉じる">×</button>
         <span className="modal-flower">✿</span>
-        <p className="kicker">YOUR PRIVACY, YOUR PACE</p>
         <h2 id="profile-settings-title">アカウントと公開設定</h2>
+        <dl className="account-identity"><div><dt>ログイン方法</dt><dd>{user?.app_metadata.provider === "google" ? "Google" : "外部アカウント"}</dd></div><div><dt>メールアドレス</dt><dd>{user?.email || "取得できません"}</dd></div></dl>
         {profileError ? <p className="profile-settings-error" role="alert">{profileError}</p> : !profileReady ? <p className="profile-settings-loading" role="status">設定を読み込んでいます…</p> : <form onSubmit={savePreferences}>
           <label className="input-label" htmlFor="profile-nickname">自習室で使う表示名</label>
           <input id="profile-nickname" className="profile-nickname-input" value={draft.nickname} maxLength={16} onChange={(event) => setDraft((current) => ({ ...current, nickname: event.target.value }))} />
           <fieldset className="privacy-options">
             <legend>自習室で共有する情報</legend>
             <label><input type="checkbox" checked={draft.sharePresence} onChange={(event) => setDraft((current) => ({ ...current, sharePresence: event.target.checked }))} /><span><b>在室状態を表示する</b><small>オフにすると部屋には参加せず、個人学習として使います。</small></span></label>
-            <label className={!draft.sharePresence ? "is-disabled" : ""}><input type="checkbox" checked={draft.shareStudyDetails} disabled={!draft.sharePresence} onChange={(event) => setDraft((current) => ({ ...current, shareStudyDetails: event.target.checked }))} /><span><b>教科と学習内容を表示する</b><small>オフの場合、参加者には学習内容を表示しません。</small></span></label>
+            <label className={!draft.sharePresence ? "is-disabled" : ""}><input type="checkbox" checked={draft.shareStudyDetails} disabled={!draft.sharePresence} onChange={(event) => setDraft((current) => ({ ...current, shareStudyDetails: event.target.checked }))} /><span><b>教科・学習内容・今日の勉強時間を表示する</b><small>オフの場合、教科・内容・今日の合計時間を参加者に表示しません。</small></span></label>
           </fieldset>
           <p className="profile-settings-note">学習の振り返りと過去の記録は、他の参加者には共有されません。</p>
           <div className="profile-settings-actions"><button className="start-button" type="submit" disabled={saving}>{saving ? "保存中…" : "設定を保存"}</button></div>

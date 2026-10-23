@@ -5,8 +5,8 @@
 ## 1. プロジェクトとデータベース
 
 1. Supabaseでプロジェクトを作成します。
-2. Supabase DashboardのSQL Editorで、`supabase/migrations/` 内のSQLをファイル名順にすべて実行します。最後は [`20261018000001_study_log_feedback.sql`](../supabase/migrations/20261018000001_study_log_feedback.sql) です。
-3. migrationはプロフィール、本人専用の学習ログとペット状態、4席の公開ルーム、公開設定、検証付き座席予約、招待ルーム、ルーム単位のRealtime権限、通報・ブロック機能を作成します。
+2. Supabase DashboardのSQL Editorで、`supabase/migrations/` 内のSQLをファイル名順にすべて実行します。最新は [`20261023000000_avatar_semilong_hair.sql`](../supabase/migrations/20261023000000_avatar_semilong_hair.sql) です。
+3. migrationはプロフィール、本人専用の学習ログとペット状態、学習ポイントの台帳と装飾品、4席の公開ルーム、公開設定、検証付き座席予約、招待ルーム、ルーム単位のRealtime権限、通報・ブロック機能を作成します。
 
 学習ログは本人だけが読めます。在室情報は同じ公開ルームの参加者に限って共有し、学習本文はRealtimeへ送信しません。公開ルームへの参加、座席の重複防止、在室情報の更新時刻はDB関数で検証・管理します。
 
@@ -48,13 +48,22 @@ Supabaseの環境変数が無い場合は、これまで通りローカルデモ
 - **Supabaseプロジェクト設定後に実動作確認：** OAuth provider、RLS migration、RealtimeのPresence policies。
 - **コード実装済み・環境設定と実動作確認が必要：** 招待ルーム、通報・ブロック、管理者向け通報確認、アカウント削除API。公開運用前にmigration適用、サーバー専用キー・管理者ID設定、認証済みテストアカウントでの確認が必要です。
 - **未接続：** ネイティブアプリ認証と外部AI API。AIペットは現在デモ応答です。
+- **学習ポイントと装飾品：** 1分の学習記録につき1ポイントを付与します。重複付与を防ぐ台帳を使い、残高変更と購入をDB関数で処理します。装着中の見た目は同室の参加者へRealtimeで共有されます。利用前に最新migrationを適用してください。
 
 SupabaseのSSR clientは公式の[`@supabase/ssr`手順](https://supabase.com/docs/guides/auth/server-side/creating-a-client)に沿ってCookie sessionを使います。公開データはRLSで保護し、Secret keyをクライアント側で使いません。
 
 ## Additional public-release setup
 
-Apply migrations in filename order through `20261018000001_study_log_feedback.sql`. The invite-room migration adds invite room creation and joining, 4-person capacity, 7-day invite codes, room-scoped Realtime presence policies, and report/block support for invite rooms. The seat-cleanup migration clears expired participant rows when a user changes seats, so abandoned seats can be reused. The latest migration stores the pet's feedback with each study log so the learning conversation can be reviewed later. Only a digest of each invite code is stored. The code is shown once when created, so share it privately.
+Apply migrations in filename order through `20261023000000_avatar_semilong_hair.sql`. The invite-room migration adds invite room creation and joining, 4-person capacity, 7-day invite codes, room-scoped Realtime presence policies, and report/block support for invite rooms. The seat-cleanup migration clears expired participant rows when a user changes seats, so abandoned seats can be reused. The study-log-feedback migration stores the pet's feedback with each study log. The reward migrations add the wallet, cosmetic state, an owner-readable transaction history, and database functions for idempotent study rewards and atomic purchases. The avatar migrations add saved appearance choices and validate hair, face, clothing, and accessory options. The latest hair migration preserves users' previous long style as semi-long and enables the new long style. Only a digest of each invite code is stored. The code is shown once when created, so share it privately.
 
 The participant report body is not readable by authenticated clients. The moderator API requires the server-only `SUPABASE_SERVICE_ROLE_KEY` and `MODERATOR_USER_IDS` (comma-separated Supabase Auth UUIDs). The moderator page is at `/admin/reports`.
 
 Before launch, verify invite creation, joining, expiry, occupied seats, report submission and status updates, block/unblock behavior, account deletion, and privacy settings using authenticated test accounts. Do not put the service key in a `NEXT_PUBLIC_` variable.
+# 週間目標の保存
+
+ホームの週間目標をログインユーザーごとに保存するには、Supabase SQL Editorで次のmigrationを実行してください。
+
+`supabase/migrations/20261024000000_weekly_study_goals.sql`
+
+`study_preferences` は本人の行だけ読み書きできるRLSを有効にしています。migrationを適用するまでは、選んだ目標はブラウザーのユーザー別ローカル保存に残り、クラウド保存ができないことを画面で案内します。
+# まめの種類をクラウド保存するには、`supabase/migrations/20261025000000_pet_species.sql` をSQL Editorで実行してください。

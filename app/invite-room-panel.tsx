@@ -62,7 +62,6 @@ export default function InviteRoomPanel({ seats, enabled, onEnter }: Props) {
 
   return <article className="room-choice-card invite-room-card">
     <div className="room-choice-art invite-room-art" aria-hidden="true"><span>↗</span><i /><i /><b>＋</b></div>
-    <p className="kicker">INVITE STUDY ROOM</p>
     <h2>招待ルーム</h2>
     <p>コードを知っている人だけが入れる、4人までの学習部屋です。コードの有効期限は7日間です。</p>
     {!enabled ? <p className="room-choice-note">Googleログインと在室共有設定を有効にすると利用できます。</p> : <>

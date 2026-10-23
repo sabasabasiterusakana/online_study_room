@@ -27,8 +27,187 @@ export interface LessonReflection {
 }
 
 export interface PetProgress {
+  species: PetSpecies;
   level: number;
   experience: number;
+  points: number;
+  ownedCosmetics: string[];
+  equippedAvatarCosmetic: string | null;
+  equippedPetCosmetic: string | null;
+  transactions: StudyRewardTransaction[];
+  avatarAppearance: AvatarAppearance;
+}
+
+export type PetSpecies = "sprout" | "cloud" | "ember";
+export const petSpecies = [
+  { value: "sprout", label: "まめ", description: "葉っぱが育つ植物の子" },
+  { value: "cloud", label: "くも", description: "耳としっぽが育つ雲の子" },
+  { value: "ember", label: "ぽか", description: "炎のたてがみが育つ火の子" },
+] as const;
+
+export type AvatarHairStyle = "short" | "mash" | "center" | "bob" | "semiLong" | "long" | "curly" | "fluffy";
+export type AvatarFringeStyle = "natural" | "straight" | "split" | "side" | "none";
+export type AvatarEyeStyle = "round" | "calm" | "narrow";
+export type AvatarBrowStyle = "soft" | "straight" | "angled" | "none";
+export type AvatarMouthStyle = "smile" | "line" | "open" | "none";
+export type AvatarFaceShape = "soft" | "round" | "square" | "long";
+export type AvatarOutfitStyle = "tee" | "hoodie" | "sweater" | "shirt" | "vest";
+export type AvatarAccessoryStyle = "none" | "glasses" | "beanie" | "headband" | "hairpin" | "cap";
+export type AvatarAppearance = {
+  skinTone: string;
+  shirtColor: string;
+  hairColor: string;
+  hairStyle: AvatarHairStyle;
+  fringeStyle: AvatarFringeStyle;
+  eyeStyle: AvatarEyeStyle;
+  browStyle: AvatarBrowStyle;
+  mouthStyle: AvatarMouthStyle;
+  faceShape: AvatarFaceShape;
+  outfitStyle: AvatarOutfitStyle;
+  accessoryStyle: AvatarAccessoryStyle;
+};
+
+export const avatarSkinTones = [
+  { label: "明るい", value: "#f4d1b5" },
+  { label: "ナチュラル", value: "#e9b995" },
+  { label: "あたたかい", value: "#c98767" },
+  { label: "深みのある", value: "#875a46" },
+] as const;
+export const avatarShirtColors = [
+  { label: "テラコッタ", value: "#d49a78" },
+  { label: "セージ", value: "#8b9e83" },
+  { label: "マスタード", value: "#d1ad66" },
+  { label: "ブルーグレー", value: "#8498a1" },
+  { label: "ローズ", value: "#ad8791" },
+  { label: "ラベンダーグレー", value: "#756c89" },
+] as const;
+export const avatarHairColors = [
+  { label: "こげ茶", value: "#4e4137" },
+  { label: "栗色", value: "#78543b" },
+  { label: "ハニー", value: "#d2a45d" },
+  { label: "オリーブ", value: "#667b59" },
+] as const;
+export const avatarHairStyles: { label: string; value: AvatarHairStyle }[] = [
+  { label: "ショート", value: "short" },
+  { label: "マッシュ", value: "mash" },
+  { label: "センター分け", value: "center" },
+  { label: "ボブ", value: "bob" },
+  { label: "セミロング", value: "semiLong" },
+  { label: "ロング", value: "long" },
+  { label: "くせ毛", value: "curly" },
+  { label: "ふんわり", value: "fluffy" },
+];
+export const avatarFringeStyles: { label: string; value: AvatarFringeStyle }[] = [
+  { label: "自然", value: "natural" }, { label: "まっすぐ", value: "straight" },
+  { label: "分ける", value: "split" }, { label: "ななめ", value: "side" }, { label: "前髪なし", value: "none" },
+];
+export const avatarEyeStyles: { label: string; value: AvatarEyeStyle }[] = [
+  { label: "まるい", value: "round" }, { label: "やさしい", value: "calm" }, { label: "すっきり", value: "narrow" },
+];
+export const avatarBrowStyles: { label: string; value: AvatarBrowStyle }[] = [
+  { label: "やわらか", value: "soft" }, { label: "まっすぐ", value: "straight" }, { label: "きりっと", value: "angled" }, { label: "なし", value: "none" },
+];
+export const avatarMouthStyles: { label: string; value: AvatarMouthStyle }[] = [
+  { label: "にっこり", value: "smile" }, { label: "シンプル", value: "line" }, { label: "おしゃべり", value: "open" }, { label: "なし", value: "none" },
+];
+export const avatarFaceShapes: { label: string; value: AvatarFaceShape }[] = [
+  { label: "やわらか", value: "soft" }, { label: "まる", value: "round" }, { label: "しっかり", value: "square" }, { label: "すらり", value: "long" },
+];
+export const avatarOutfitStyles: { label: string; value: AvatarOutfitStyle }[] = [
+  { label: "Tシャツ", value: "tee" }, { label: "パーカー", value: "hoodie" }, { label: "セーター", value: "sweater" }, { label: "シャツ", value: "shirt" }, { label: "ベスト", value: "vest" },
+];
+export const avatarAccessoryStyles: { label: string; value: AvatarAccessoryStyle }[] = [
+  { label: "なし", value: "none" }, { label: "めがね", value: "glasses" }, { label: "ニット帽", value: "beanie" },
+  { label: "ヘアバンド", value: "headband" }, { label: "ヘアピン", value: "hairpin" }, { label: "キャップ", value: "cap" },
+];
+export const defaultAvatarAppearance: AvatarAppearance = {
+  skinTone: "#e9b995",
+  shirtColor: "#d49a78",
+  hairColor: "#4e4137",
+  hairStyle: "short",
+  fringeStyle: "natural",
+  eyeStyle: "round",
+  browStyle: "soft",
+  mouthStyle: "smile",
+  faceShape: "soft",
+  outfitStyle: "tee",
+  accessoryStyle: "none",
+};
+
+export function normalizeAvatarAppearance(value: unknown): AvatarAppearance {
+  const item = value && typeof value === "object" ? value as Record<string, unknown> : {};
+  return {
+    skinTone: avatarSkinTones.some((color) => color.value === item.skinTone) ? item.skinTone as string : defaultAvatarAppearance.skinTone,
+    shirtColor: avatarShirtColors.some((color) => color.value === item.shirtColor) ? item.shirtColor as string : defaultAvatarAppearance.shirtColor,
+    hairColor: avatarHairColors.some((color) => color.value === item.hairColor) ? item.hairColor as string : defaultAvatarAppearance.hairColor,
+    hairStyle: avatarHairStyles.some((style) => style.value === item.hairStyle) ? item.hairStyle as AvatarHairStyle : defaultAvatarAppearance.hairStyle,
+    fringeStyle: avatarFringeStyles.some((style) => style.value === item.fringeStyle) ? item.fringeStyle as AvatarFringeStyle : defaultAvatarAppearance.fringeStyle,
+    eyeStyle: avatarEyeStyles.some((style) => style.value === item.eyeStyle) ? item.eyeStyle as AvatarEyeStyle : defaultAvatarAppearance.eyeStyle,
+    browStyle: avatarBrowStyles.some((style) => style.value === item.browStyle) ? item.browStyle as AvatarBrowStyle : defaultAvatarAppearance.browStyle,
+    mouthStyle: avatarMouthStyles.some((style) => style.value === item.mouthStyle) ? item.mouthStyle as AvatarMouthStyle : defaultAvatarAppearance.mouthStyle,
+    faceShape: avatarFaceShapes.some((style) => style.value === item.faceShape) ? item.faceShape as AvatarFaceShape : defaultAvatarAppearance.faceShape,
+    outfitStyle: avatarOutfitStyles.some((style) => style.value === item.outfitStyle) ? item.outfitStyle as AvatarOutfitStyle : defaultAvatarAppearance.outfitStyle,
+    accessoryStyle: avatarAccessoryStyles.some((style) => style.value === item.accessoryStyle) ? item.accessoryStyle as AvatarAccessoryStyle : defaultAvatarAppearance.accessoryStyle,
+  };
+}
+
+export interface StudyRewardTransaction {
+  id: string;
+  kind: "study" | "purchase" | "opening";
+  amount: number;
+  detail: string;
+  createdAt: string;
+}
+
+export type CosmeticCategory = "avatar" | "pet";
+export interface StudyCosmetic {
+  id: string;
+  category: CosmeticCategory;
+  name: string;
+  description: string;
+  price: number;
+  icon: string;
+}
+
+export const studyCosmetics: StudyCosmetic[] = [
+  { id: "avatar-leaf-cap", category: "avatar", name: "わかばのぼうし", description: "小さな葉っぱをちょこんと飾る", price: 30, icon: "♧" },
+  { id: "avatar-round-glasses", category: "avatar", name: "まるめがね", description: "勉強のおともに、やさしい丸めがね", price: 45, icon: "◎" },
+  { id: "avatar-sun-pin", category: "avatar", name: "おひさまピン", description: "あたたかな色のヘアピン", price: 55, icon: "☼" },
+  { id: "pet-flower-crown", category: "pet", name: "花かんむり", description: "まめの頭に小さな花が咲く", price: 30, icon: "✿" },
+  { id: "pet-coral-scarf", category: "pet", name: "さんご色のスカーフ", description: "首もとを彩るやわらかなスカーフ", price: 45, icon: "〰" },
+  { id: "pet-golden-sprout", category: "pet", name: "金色の新芽", description: "育ったまめに似合う金色の芽", price: 55, icon: "✳" },
+];
+
+export function normalizePetProgress(value: Partial<PetProgress> | null | undefined): PetProgress {
+  const ownedCosmetics = Array.isArray(value?.ownedCosmetics)
+    ? [...new Set(value.ownedCosmetics.filter((id): id is string => typeof id === "string" && studyCosmetics.some((item) => item.id === id)))]
+    : [];
+  const equippedAvatarCosmetic = ownedCosmetics.includes(value?.equippedAvatarCosmetic ?? "") && studyCosmetics.some((item) => item.id === value?.equippedAvatarCosmetic && item.category === "avatar")
+    ? value!.equippedAvatarCosmetic!
+    : null;
+  const equippedPetCosmetic = ownedCosmetics.includes(value?.equippedPetCosmetic ?? "") && studyCosmetics.some((item) => item.id === value?.equippedPetCosmetic && item.category === "pet")
+    ? value!.equippedPetCosmetic!
+    : null;
+  return {
+    species: (["sprout", "cloud", "ember"] as const).includes(value?.species as PetSpecies) ? value!.species! : "sprout",
+    level: Math.max(1, Math.floor(value?.level ?? 2)),
+    experience: Math.max(0, Math.floor(value?.experience ?? 35)),
+    points: Math.max(0, Math.floor(value?.points ?? 0)),
+    ownedCosmetics,
+    equippedAvatarCosmetic,
+    equippedPetCosmetic,
+    avatarAppearance: normalizeAvatarAppearance(value?.avatarAppearance),
+    transactions: Array.isArray(value?.transactions) ? value.transactions.filter((entry): entry is StudyRewardTransaction =>
+      Boolean(entry) && typeof entry.id === "string" &&
+      (entry.kind === "study" || entry.kind === "purchase" || entry.kind === "opening") &&
+      typeof entry.amount === "number" && Number.isFinite(entry.amount) &&
+      typeof entry.detail === "string" && typeof entry.createdAt === "string",
+    ).slice(0, 50) : [],
+  };
+}
+
+export function getStudyPoints(studySeconds: number): number {
+  return Number.isFinite(studySeconds) ? Math.floor(Math.max(0, studySeconds) / 60) : 0;
 }
 
 export interface PetGrowthResult {
@@ -115,7 +294,7 @@ export function calculatePetGrowth(
   }
 
   return {
-    progress: { level, experience },
+    progress: { ...current, level, experience },
     experienceGained,
     levelsGained,
   };

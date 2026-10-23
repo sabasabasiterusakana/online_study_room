@@ -3,6 +3,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured } from "./shared";
 
 export async function updateSession(request: NextRequest) {
+  // Local visual reviews need to inspect authenticated screens with fixture/local state.
+  // This query flag is deliberately unavailable in production builds.
+  if (process.env.NODE_ENV === "development" && request.nextUrl.searchParams.get("designPreview") === "1") {
+    return NextResponse.next({ request });
+  }
   if (!isSupabaseConfigured()) return NextResponse.next({ request });
 
   let response = NextResponse.next({ request });

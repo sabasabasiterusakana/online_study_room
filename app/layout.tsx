@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./character-maker.css";
 
 export const metadata: Metadata = {
   title: "まなびの森 — オンライン自習室",
