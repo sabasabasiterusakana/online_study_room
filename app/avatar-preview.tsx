@@ -17,9 +17,7 @@ const views = [
 
 export default function AvatarPreview({ appearance, accessory }: { appearance: AvatarAppearance; accessory?: string | null }) {
   const [rotation, setRotation] = useState({ yaw: 0, pitch: 0 });
-  const [previewMode, setPreviewMode] = useState<"selected" | "mashTrial">("selected");
   const drag = useRef<{ id: number; x: number; y: number; rotation: { yaw: number; pitch: number } } | null>(null);
-  const previewAppearance = previewMode === "mashTrial" ? { ...appearance, hairStyle: "mash" as const } : appearance;
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
@@ -52,15 +50,10 @@ export default function AvatarPreview({ appearance, accessory }: { appearance: A
         <directionalLight position={[-2.5, 4, 4]} intensity={2.1} />
         <directionalLight position={[2, 2, -3]} intensity={0.65} />
         <group rotation={[rotation.pitch, rotation.yaw, 0]}>
-          <AvatarModel appearance={previewAppearance} accessory={accessory} hairVariant={previewMode === "mashTrial" ? "trial" : "current"} />
+          <AvatarModel appearance={appearance} accessory={accessory} />
         </group>
       </Canvas>
       <span className="shared-avatar-drag-hint" aria-hidden="true">ドラッグで回転</span>
-    </div>
-    <div className="shared-avatar-design-switch" role="group" aria-label="選択中の髪型とモデル試作の比較">
-      <span>プレビュー</span>
-      <button type="button" aria-pressed={previewMode === "selected"} onClick={() => setPreviewMode("selected")}>選択中</button>
-      <button type="button" aria-pressed={previewMode === "mashTrial"} onClick={() => setPreviewMode("mashTrial")}>モデル試作</button>
     </div>
     <div className="shared-avatar-views" role="group" aria-label="プレビューの向き">
       {views.map((view) => <button type="button" key={view.label} aria-pressed={Math.abs(rotation.yaw - view.yaw) < 0.04 && Math.abs(rotation.pitch - view.pitch) < 0.04} onClick={() => setRotation({ yaw: view.yaw, pitch: view.pitch })}>{view.label}</button>)}

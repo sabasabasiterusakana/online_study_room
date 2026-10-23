@@ -3,7 +3,23 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Color } from "three";
-import { AvatarReferenceModel } from "./avatar-reference-model";
+import { avatarHairStyles, type AvatarAppearance, type AvatarHairStyle } from "@manabi/study-core";
+import { LowPolyAvatar } from "./avatar-model";
+
+/** Colors from the reference image; they sit outside the saved palette, so LowPolyAvatar is used directly. */
+const referenceLook: AvatarAppearance = {
+  skinTone: "#f1d5b3",
+  shirtColor: "#f3f1ec",
+  hairColor: "#8b5f47",
+  hairStyle: "short",
+  fringeStyle: "natural",
+  eyeStyle: "round",
+  browStyle: "soft",
+  mouthStyle: "line",
+  faceShape: "soft",
+  outfitStyle: "shirt",
+  accessoryStyle: "none",
+};
 
 const views = [
   { label: "正面", yaw: 0 },
@@ -14,6 +30,7 @@ const views = [
 
 export default function AvatarReferencePreview() {
   const [yaw, setYaw] = useState(0);
+  const [hairStyle, setHairStyle] = useState<AvatarHairStyle>("short");
   const drag = useRef<{ pointerId: number; startX: number; startYaw: number } | null>(null);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -37,7 +54,7 @@ export default function AvatarReferencePreview() {
         <a href="/?designPreview=1" className="avatar-reference-back">← キャラメイクへ</a>
         <p className="avatar-reference-eyebrow">3Dモデル試作</p>
         <h1>ブロック調アバター</h1>
-        <p>添付画像の頭身・面取り・配色を参考にした、保存されない単体プレビューです。</p>
+        <p>参考画像の配色で表示する比較用プレビューです。造形は本番のアバターと同じコードを使い、保存はされません。</p>
       </header>
       <section className="avatar-reference-panel" aria-label="アバターモデルの確認">
         <div
@@ -59,11 +76,12 @@ export default function AvatarReferencePreview() {
               camera.lookAt(0, 1.1, 0);
             }}
           >
-            <ambientLight intensity={1.1} />
-            <directionalLight position={[-3, 5, 4]} intensity={2.1} castShadow shadow-mapSize-width={512} shadow-mapSize-height={512} />
-            <directionalLight position={[2, 3, -3]} intensity={0.55} />
+            <hemisphereLight args={["#fffaf0", "#b9a88f", 1.35]} />
+            <directionalLight position={[-2.5, 4.5, 4.5]} intensity={2.2} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-bias={-0.0006} shadow-normalBias={0.02} />
+            <directionalLight position={[2.5, 2, 3]} intensity={0.6} />
+            <directionalLight position={[2, 3, -3]} intensity={0.5} />
             <group rotation={[0, yaw, 0]}>
-              <AvatarReferenceModel />
+              <LowPolyAvatar look={{ ...referenceLook, hairStyle }} />
             </group>
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
               <planeGeometry args={[8, 8]} />
@@ -71,6 +89,16 @@ export default function AvatarReferencePreview() {
             </mesh>
           </Canvas>
           <span className="avatar-reference-drag-hint" aria-hidden="true">ドラッグで回転</span>
+        </div>
+        <div className="avatar-reference-hair" role="group" aria-labelledby="avatar-reference-hair-label">
+          <p id="avatar-reference-hair-label">髪型</p>
+          <div className="avatar-reference-views">
+            {avatarHairStyles.map((style) => (
+              <button type="button" key={style.value} aria-pressed={hairStyle === style.value} onClick={() => setHairStyle(style.value)}>
+                {style.label}
+              </button>
+            ))}
+          </div>
         </div>
         <nav className="avatar-reference-views" aria-label="アバターの向き">
           {views.map((view) => (
@@ -80,7 +108,7 @@ export default function AvatarReferencePreview() {
           ))}
         </nav>
       </section>
-      <p className="avatar-reference-note">確認用プレビュー · 既存アバター設定や自習室の表示には反映しません</p>
+      <p className="avatar-reference-note">確認用プレビュー · ここでの切り替えは保存されません</p>
     </main>
   );
 }

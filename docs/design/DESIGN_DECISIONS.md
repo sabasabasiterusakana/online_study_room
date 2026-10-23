@@ -1,5 +1,48 @@
 # デザイン判断記録
 
+### D-021 — ローポリ造形を本番のアバターに適用
+
+- 状態：実装済み（キャラメイク・自習室・比較用プレビュー）
+- 日付：2026-10-23
+- 利用者の意図：D-019・D-020で試作したローポリの見た目を、実際に使うアバターへ反映する。今後はプロジェクトをzipでCodexへ渡して開発を続けるため、直す場所が一か所になる構成にする。
+- 構成：`app/avatar-model.tsx` に造形本体 `LowPolyAvatar` を置き、`AvatarModel` は保存データの正規化・購入アクセサリーとの重なりの判定・`AVATAR_SCALE`（0.83）だけを受け持つ。比較用プレビューは `LowPolyAvatar` に参考画像の配色を直接渡す。試作専用の `app/avatar-reference-model.tsx` と、キャラメイクの「モデル試作」切り替え（`hairVariant="trial"`、`.shared-avatar-design-switch`）は削除した。props・保存データの形・`normalizeAvatarAppearance` は変えていない。
+- 大きさ：試作は背の高さ約2.05。`AVATAR_SCALE` で以前の約1.7にそろえたので、自習室の席・机とキャラメイクのカメラは変えていない。
+- 作り分け：
+  - 前髪：まっすぐ＝生え際を下げて毛先をそろえる、分ける＝額を出して分け目、ななめ＝片側を下げて反対側を上げる、前髪なし＝額を大きく出す。
+  - 輪郭：面取りの大きさと顎の細さで分ける（すらりは縦長）。
+  - 目：まるい＝縦長の四角、やさしい＝横長、すっきり＝細い線。眉：やわらか＝内側を少し上げる、きりっと＝内側を下げる。口：にっこり＝U字の3ブロック、シンプル＝横線、おしゃべり＝開いた四角。
+  - 服装：Tシャツ＝半袖と襟ぐり、パーカー＝長袖・フード・ポケット・ひも、セーター＝長袖と裾のリブ、シャツ＝襟・Vネック・まくった袖・サスペンダー（参考画像の服）、ベスト＝白いシャツの上に服の色のベスト。
+  - 小物：めがね＝四角いフレーム、ニット帽・キャップ・ヘアバンド＝髪の輪郭を大きくした形（服の色を少し暗くした色）、ヘアピン＝横の髪に留める。購入アクセサリーは髪の高さに合わせて付け直した。
+- 着席：太ももを座面と水平に前へ出し、すねを床へ下ろす。腕は肩から前へ振って机・膝の方向へ置く。
+- 確認結果：390×844pxで、キャラメイクの全選択肢を撮影した（髪型は正面・斜め・後ろ、服装は正面・後ろ）。帽子は、髪の量が多い髪型や長い髪型との組み合わせも確認した。自習室では、立ち姿、机の椅子、ソファへの着席を撮影した。丸い帽子から髪の四隅が突き抜ける問題は、帽子を髪と同じ箱型にして修正済み。`npm run typecheck` と `npm run build` が通ることを確認。
+- 残っている点：初期値の服の色（テラコッタ）は初期値の肌の色（ナチュラル）に近く、Tシャツだと服と肌の区別がつきにくい。色の選択肢と初期値を見直すかどうかは未決定。めがねのつるは、斜めから見ると顔の横に細く見える。
+- 撮影結果：[`lowpoly-app-1.png`](../../screenshots/avatar-reference/lowpoly-app-1.png)〜[`lowpoly-app-4.png`](../../screenshots/avatar-reference/lowpoly-app-4.png)（キャラメイクの全選択肢）、[`lowpoly-app-hats.png`](../../screenshots/avatar-reference/lowpoly-app-hats.png)（帽子と髪型）、[`lowpoly-room-desk.png`](../../screenshots/avatar-reference/lowpoly-room-desk.png)・[`lowpoly-room-sofa.png`](../../screenshots/avatar-reference/lowpoly-room-sofa.png)（着席）。
+- 影響する部品：`app/avatar-model.tsx`、`app/avatar-preview.tsx`、`app/avatar-reference-preview.tsx`、`app/globals.css`。
+
+### D-020 — ローポリ試作に8種類の髪型を追加
+
+- 状態：D-021で本番に適用
+- 日付：2026-10-23
+- 対象：`/avatar-reference-preview?designPreview=1`
+- 利用者の意図：D-019のローポリ造形で、ほかの髪型も見比べたい。
+- 採用した点：アプリの髪型の選択肢（`avatarHairStyles`：ショート・マッシュ・センター分け・ボブ・セミロング・ロング・くせ毛・ふんわり）をそのまま使い、プレビューに切り替えボタンを置いた。髪はD-019と同じ一続きのメッシュで、正面・45°・横・135°・後ろの5か所の生え際の高さ、前髪の先の下げ幅、頭頂の高さ、全体の大きさ、裾の広がり、房の凹凸、分け目の有無を髪型ごとの表（`hairShapes`）で変える。長い髪は上のほうの輪を詰めて、頭頂部が地肌から浮かないようにした。くせ毛・ふんわりは一部の頂点だけを外へ出して房を作る。
+- 確認結果：8種類を正面・斜め・後ろから撮影した。ロング・セミロングの頭頂部から地肌が透ける問題と、くせ毛が斜めの縞に見える問題は修正済み。ロングの後ろ髪は一枚の大きな面に見えるため、必要なら毛先を分ける。保存データと自習室のアバターは変更していない。
+- 撮影結果：[`lowpoly-hair-1.png`](../../screenshots/avatar-reference/lowpoly-hair-1.png)、[`lowpoly-hair-2.png`](../../screenshots/avatar-reference/lowpoly-hair-2.png)。
+- 影響する部品：`app/avatar-reference-model.tsx`、`app/avatar-reference-preview.tsx`、`app/globals.css`（`.avatar-reference-hair`）。
+
+### D-019 — 参考画像に合わせたローポリ学生アバターへの作り直し
+
+- 状態：D-021で本番に適用
+- 日付：2026-10-23
+- 対象：`/avatar-reference-preview?designPreview=1`
+- 利用者の意図：試作アバターの見た目が悪いため、ローポリで整った描画にする。
+- 参考資料：`Screenshot_2026-10-23_at_15.45.39.png`（茶髪・白シャツ・茶色のサスペンダー・裾を折り返した青ズボン・茶色の靴のローポリ人形）。
+- 採用した点：D-017・D-018のブロンド髪とピンクのトップスをやめ、参考画像の配色と構成に置き換えた。頭は面取りした箱の下側だけを細めて顎を作り、正面は平らに保って四角い目・傾いた眉・短い口を貼る。髪は16分割の箱型ドームを一つのメッシュにし、決まった揺らぎで面を不ぞろいにし、前髪の先を数か所下げ、縁を内側へ折り返して厚みを出した。胴は8角の段付き柱、腕は袖・折り返し・前腕・ミトン型の手、脚は8角柱と折り返しの裾で作る。素材は色ごとに共有する低光沢のFlat Shading。
+- 照明：比較用プレビューに半球光と正面の補助光を足し、影のバイアスで服の縞状の影を消した。
+- 確認結果：390×844pxで正面・斜め・横・後ろを撮影。首が見え、目鼻が横から飛び出さず、髪が顔や耳を貫通しないことを確認した。保存データと自習室のアバター（`app/avatar-model.tsx`）は変更していない。
+- 撮影結果：[`lowpoly-front.png`](../../screenshots/avatar-reference/lowpoly-front.png)、[`lowpoly-diagonal.png`](../../screenshots/avatar-reference/lowpoly-diagonal.png)、[`lowpoly-side.png`](../../screenshots/avatar-reference/lowpoly-side.png)、[`lowpoly-back.png`](../../screenshots/avatar-reference/lowpoly-back.png)。
+- 影響する部品：`app/avatar-reference-model.tsx`、`app/avatar-reference-preview.tsx`。
+
 ### D-017 — 添付画像を基準にした単体ブロックアバター試作
 - 状態：比較用プレビューとして実装
 - 日付：2026-10-23
