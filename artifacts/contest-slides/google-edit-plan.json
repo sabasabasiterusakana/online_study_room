@@ -1,0 +1,1562 @@
+{
+  "slides": [
+    {
+      "id": "p1",
+      "role": "課題と解決方法・学習から成長への流れ",
+      "exemplar": "p1",
+      "method": "edit in place",
+      "media": [
+        {
+          "id": "p1_i15",
+          "action": "replace",
+          "source": "07-study-room-timer-setup.png",
+          "fit": "full screenshot"
+        },
+        {
+          "action": "add",
+          "source": "11-pet.png",
+          "fit": "full screenshot"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "role": "正確性・具体性と経験値の配点",
+      "exemplar": "p2",
+      "method": "keep"
+    },
+    {
+      "id": "p3",
+      "role": "実装済みアーキテクチャ",
+      "exemplar": "p3",
+      "method": "keep"
+    }
+  ],
+  "requests": [
+    {
+      "updatePageElementTransform": {
+        "objectId": "p1_i7",
+        "applyMode": "ABSOLUTE",
+        "transform": {
+          "scaleX": 1.8796,
+          "scaleY": 0.6604,
+          "translateX": 304800,
+          "translateY": 1219200,
+          "unit": "EMU"
+        }
+      }
+    },
+    {
+      "updatePageElementTransform": {
+        "objectId": "p1_i8",
+        "applyMode": "ABSOLUTE",
+        "transform": {
+          "scaleX": 1.76276,
+          "scaleY": 0.1143,
+          "translateX": 487680,
+          "translateY": 1386840,
+          "unit": "EMU"
+        }
+      }
+    },
+    {
+      "deleteText": {
+        "objectId": "p1_i8",
+        "textRange": {
+          "type": "ALL"
+        }
+      }
+    },
+    {
+      "insertText": {
+        "objectId": "p1_i8",
+        "text": "1. 課題｜「勉強した」を「理解できた」へ",
+        "insertionIndex": 0
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "p1_i8",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "fontFamily": "Arial",
+          "fontSize": {
+            "magnitude": 15.6,
+            "unit": "PT"
+          },
+          "bold": true,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.14901960784313725,
+                "green": 0.21568627450980393,
+                "blue": 0.2823529411764706
+              }
+            }
+          }
+        },
+        "fields": "fontFamily,fontSize,bold,foregroundColor"
+      }
+    },
+    {
+      "updatePageElementTransform": {
+        "objectId": "p1_i9",
+        "applyMode": "ABSOLUTE",
+        "transform": {
+          "scaleX": 1.73736,
+          "scaleY": 0.4191,
+          "translateX": 518160,
+          "translateY": 1874520,
+          "unit": "EMU"
+        }
+      }
+    },
+    {
+      "deleteText": {
+        "objectId": "p1_i9",
+        "textRange": {
+          "type": "ALL"
+        }
+      }
+    },
+    {
+      "insertText": {
+        "objectId": "p1_i9",
+        "text": "正解しても、自分の言葉で説明できるほど\n理解したかは確認しにくい。\n時間や解いた量だけでは、理解の曖昧さが見えにくい。\n一人では集中や、学習への意欲を保ちにくい。",
+        "insertionIndex": 0
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "p1_i9",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "fontFamily": "Arial",
+          "fontSize": {
+            "magnitude": 13.799999999999999,
+            "unit": "PT"
+          },
+          "bold": false,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.14901960784313725,
+                "green": 0.21568627450980393,
+                "blue": 0.2823529411764706
+              }
+            }
+          }
+        },
+        "fields": "fontFamily,fontSize,bold,foregroundColor"
+      }
+    },
+    {
+      "createParagraphBullets": {
+        "objectId": "p1_i9",
+        "textRange": {
+          "type": "FIXED_RANGE",
+          "startIndex": 0,
+          "endIndex": 24
+        },
+        "bulletPreset": "BULLET_DISC_CIRCLE_SQUARE"
+      }
+    },
+    {
+      "updatePageElementTransform": {
+        "objectId": "p1_i10",
+        "applyMode": "ABSOLUTE",
+        "transform": {
+          "scaleX": 1.8796,
+          "scaleY": 0.9906,
+          "translateX": 304800,
+          "translateY": 3352800,
+          "unit": "EMU"
+        }
+      }
+    },
+    {
+      "updatePageElementTransform": {
+        "objectId": "p1_i11",
+        "applyMode": "ABSOLUTE",
+        "transform": {
+          "scaleX": 1.76276,
+          "scaleY": 0.1143,
+          "translateX": 487680,
+          "translateY": 3520440,
+          "unit": "EMU"
+        }
+      }
+    },
+    {
+      "deleteText": {
+        "objectId": "p1_i11",
+        "textRange": {
+          "type": "ALL"
+        }
+      }
+    },
+    {
+      "insertText": {
+        "objectId": "p1_i11",
+        "text": "2. 解決方法｜AIに教え、点数にして育てる",
+        "insertionIndex": 0
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "p1_i11",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "fontFamily": "Arial",
+          "fontSize": {
+            "magnitude": 15.6,
+            "unit": "PT"
+          },
+          "bold": true,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.14901960784313725,
+                "green": 0.21568627450980393,
+                "blue": 0.2823529411764706
+              }
+            }
+          }
+        },
+        "fields": "fontFamily,fontSize,bold,foregroundColor"
+      }
+    },
+    {
+      "updatePageElementTransform": {
+        "objectId": "p1_i12",
+        "applyMode": "ABSOLUTE",
+        "transform": {
+          "scaleX": 1.73736,
+          "scaleY": 0.60706,
+          "translateX": 518160,
+          "translateY": 4015740,
+          "unit": "EMU"
+        }
+      }
+    },
+    {
+      "deleteText": {
+        "objectId": "p1_i12",
+        "textRange": {
+          "type": "ALL"
+        }
+      }
+    },
+    {
+      "insertText": {
+        "objectId": "p1_i12",
+        "text": "AIペットに教える\n学習内容を説明し、質問で理解を確かめる。\n正確性・具体性をXPに換算\n理由付きの最大35 XPを、ペットの成長へ。\n仲間と学ぶ\n3D自習室で仲間の存在を感じ、学習を続ける。",
+        "insertionIndex": 0
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "p1_i12",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "fontFamily": "Arial",
+          "fontSize": {
+            "magnitude": 14.399999999999999,
+            "unit": "PT"
+          },
+          "bold": false,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.14901960784313725,
+                "green": 0.21568627450980393,
+                "blue": 0.2823529411764706
+              }
+            }
+          }
+        },
+        "fields": "fontFamily,fontSize,bold,foregroundColor"
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "p1_i12",
+        "textRange": {
+          "type": "FIXED_RANGE",
+          "startIndex": 0,
+          "endIndex": 9
+        },
+        "style": {
+          "bold": true,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.28627450980392155,
+                "green": 0.41568627450980394,
+                "blue": 0.3137254901960784
+              }
+            }
+          }
+        },
+        "fields": "bold,foregroundColor"
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "p1_i12",
+        "textRange": {
+          "type": "FIXED_RANGE",
+          "startIndex": 31,
+          "endIndex": 44
+        },
+        "style": {
+          "bold": true,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.28627450980392155,
+                "green": 0.41568627450980394,
+                "blue": 0.3137254901960784
+              }
+            }
+          }
+        },
+        "fields": "bold,foregroundColor"
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "p1_i12",
+        "textRange": {
+          "type": "FIXED_RANGE",
+          "startIndex": 50,
+          "endIndex": 57
+        },
+        "style": {
+          "bold": true,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.28627450980392155,
+                "green": 0.41568627450980394,
+                "blue": 0.3137254901960784
+              }
+            }
+          }
+        },
+        "fields": "bold,foregroundColor"
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "p1_i12",
+        "textRange": {
+          "type": "FIXED_RANGE",
+          "startIndex": 68,
+          "endIndex": 73
+        },
+        "style": {
+          "bold": true,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.28627450980392155,
+                "green": 0.41568627450980394,
+                "blue": 0.3137254901960784
+              }
+            }
+          }
+        },
+        "fields": "bold,foregroundColor"
+      }
+    },
+    {
+      "updatePageElementTransform": {
+        "objectId": "p1_i13",
+        "applyMode": "ABSOLUTE",
+        "transform": {
+          "scaleX": 1.9304,
+          "scaleY": 1.7018,
+          "translateX": 6096000,
+          "translateY": 1219200,
+          "unit": "EMU"
+        }
+      }
+    },
+    {
+      "updatePageElementTransform": {
+        "objectId": "p1_i14",
+        "applyMode": "ABSOLUTE",
+        "transform": {
+          "scaleX": 1.80848,
+          "scaleY": 0.1143,
+          "translateX": 6278880,
+          "translateY": 1386840,
+          "unit": "EMU"
+        }
+      }
+    },
+    {
+      "deleteText": {
+        "objectId": "p1_i14",
+        "textRange": {
+          "type": "ALL"
+        }
+      }
+    },
+    {
+      "insertText": {
+        "objectId": "p1_i14",
+        "text": "3. 作品の特徴｜学習・説明・成長がつながる",
+        "insertionIndex": 0
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "p1_i14",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "fontFamily": "Arial",
+          "fontSize": {
+            "magnitude": 15.6,
+            "unit": "PT"
+          },
+          "bold": true,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.14901960784313725,
+                "green": 0.21568627450980393,
+                "blue": 0.2823529411764706
+              }
+            }
+          }
+        },
+        "fields": "fontFamily,fontSize,bold,foregroundColor"
+      }
+    },
+    {
+      "updatePageElementTransform": {
+        "objectId": "p1_i16",
+        "applyMode": "ABSOLUTE",
+        "transform": {
+          "scaleX": 1.8034,
+          "scaleY": 0.3048,
+          "translateX": 6278880,
+          "translateY": 1866900,
+          "unit": "EMU"
+        }
+      }
+    },
+    {
+      "deleteText": {
+        "objectId": "p1_i16",
+        "textRange": {
+          "type": "ALL"
+        }
+      }
+    },
+    {
+      "insertText": {
+        "objectId": "p1_i16",
+        "text": "スマホのブラウザで勉強し、学んだことを説明。\n質問への回答やフィードバックを記録して、\n後から振り返れる学習Webアプリです。",
+        "insertionIndex": 0
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "p1_i16",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "fontFamily": "Arial",
+          "fontSize": {
+            "magnitude": 13.799999999999999,
+            "unit": "PT"
+          },
+          "bold": false,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.14901960784313725,
+                "green": 0.21568627450980393,
+                "blue": 0.2823529411764706
+              }
+            }
+          }
+        },
+        "fields": "fontFamily,fontSize,bold,foregroundColor"
+      }
+    },
+    {
+      "replaceImage": {
+        "imageObjectId": "p1_i15",
+        "url": "C:/Users/kuriy/Documents/online_study_room-main/docs/design/screenshots/2026-10-20/mobile/07-study-room-timer-setup.png",
+        "imageReplaceMethod": "CENTER_INSIDE"
+      }
+    },
+    {
+      "updatePageElementTransform": {
+        "objectId": "p1_i15",
+        "applyMode": "ABSOLUTE",
+        "transform": {
+          "scaleX": 66.43076923076923,
+          "scaleY": 66.43076923076923,
+          "translateX": 6370320,
+          "translateY": 3208020,
+          "unit": "EMU"
+        }
+      }
+    },
+    {
+      "updateImageProperties": {
+        "objectId": "p1_i15",
+        "imageProperties": {
+          "cropProperties": {
+            "leftOffset": 0,
+            "rightOffset": 0,
+            "topOffset": 0,
+            "bottomOffset": 0
+          }
+        },
+        "fields": "cropProperties"
+      }
+    },
+    {
+      "createShape": {
+        "objectId": "improved_step1",
+        "shapeType": "RECTANGLE",
+        "elementProperties": {
+          "pageObjectId": "p1",
+          "size": {
+            "width": {
+              "magnitude": 129,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 22.8,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1,
+            "scaleY": 1,
+            "translateX": 494.4,
+            "translateY": 225,
+            "unit": "PT"
+          }
+        }
+      }
+    },
+    {
+      "updateShapeProperties": {
+        "objectId": "improved_step1",
+        "shapeProperties": {
+          "shapeBackgroundFill": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "outline": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "contentAlignment": "TOP"
+        },
+        "fields": "shapeBackgroundFill,outline,contentAlignment"
+      }
+    },
+    {
+      "insertText": {
+        "objectId": "improved_step1",
+        "text": "① 自習室で勉強",
+        "insertionIndex": 0
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "improved_step1",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "fontFamily": "Arial",
+          "fontSize": {
+            "magnitude": 13.799999999999999,
+            "unit": "PT"
+          },
+          "bold": true,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.14901960784313725,
+                "green": 0.21568627450980393,
+                "blue": 0.2823529411764706
+              }
+            }
+          }
+        },
+        "fields": "fontFamily,fontSize,bold,foregroundColor"
+      }
+    },
+    {
+      "updateParagraphStyle": {
+        "objectId": "improved_step1",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "lineSpacing": 115,
+          "spaceAbove": {
+            "magnitude": 0,
+            "unit": "PT"
+          },
+          "spaceBelow": {
+            "magnitude": 0,
+            "unit": "PT"
+          }
+        },
+        "fields": "lineSpacing,spaceAbove,spaceBelow"
+      }
+    },
+    {
+      "createShape": {
+        "objectId": "improved_step2",
+        "shapeType": "RECTANGLE",
+        "elementProperties": {
+          "pageObjectId": "p1",
+          "size": {
+            "width": {
+              "magnitude": 129,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 22.8,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1,
+            "scaleY": 1,
+            "translateX": 648,
+            "translateY": 225,
+            "unit": "PT"
+          }
+        }
+      }
+    },
+    {
+      "updateShapeProperties": {
+        "objectId": "improved_step2",
+        "shapeProperties": {
+          "shapeBackgroundFill": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "outline": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "contentAlignment": "TOP"
+        },
+        "fields": "shapeBackgroundFill,outline,contentAlignment"
+      }
+    },
+    {
+      "insertText": {
+        "objectId": "improved_step2",
+        "text": "② 説明してXPへ",
+        "insertionIndex": 0
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "improved_step2",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "fontFamily": "Arial",
+          "fontSize": {
+            "magnitude": 13.799999999999999,
+            "unit": "PT"
+          },
+          "bold": true,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.14901960784313725,
+                "green": 0.21568627450980393,
+                "blue": 0.2823529411764706
+              }
+            }
+          }
+        },
+        "fields": "fontFamily,fontSize,bold,foregroundColor"
+      }
+    },
+    {
+      "updateParagraphStyle": {
+        "objectId": "improved_step2",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "lineSpacing": 115,
+          "spaceAbove": {
+            "magnitude": 0,
+            "unit": "PT"
+          },
+          "spaceBelow": {
+            "magnitude": 0,
+            "unit": "PT"
+          }
+        },
+        "fields": "lineSpacing,spaceAbove,spaceBelow"
+      }
+    },
+    {
+      "createShape": {
+        "objectId": "improved_step3",
+        "shapeType": "RECTANGLE",
+        "elementProperties": {
+          "pageObjectId": "p1",
+          "size": {
+            "width": {
+              "magnitude": 129,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 22.8,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1,
+            "scaleY": 1,
+            "translateX": 798,
+            "translateY": 225,
+            "unit": "PT"
+          }
+        }
+      }
+    },
+    {
+      "updateShapeProperties": {
+        "objectId": "improved_step3",
+        "shapeProperties": {
+          "shapeBackgroundFill": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "outline": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "contentAlignment": "TOP"
+        },
+        "fields": "shapeBackgroundFill,outline,contentAlignment"
+      }
+    },
+    {
+      "insertText": {
+        "objectId": "improved_step3",
+        "text": "③ ペットが育つ",
+        "insertionIndex": 0
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "improved_step3",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "fontFamily": "Arial",
+          "fontSize": {
+            "magnitude": 13.799999999999999,
+            "unit": "PT"
+          },
+          "bold": true,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.14901960784313725,
+                "green": 0.21568627450980393,
+                "blue": 0.2823529411764706
+              }
+            }
+          }
+        },
+        "fields": "fontFamily,fontSize,bold,foregroundColor"
+      }
+    },
+    {
+      "updateParagraphStyle": {
+        "objectId": "improved_step3",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "lineSpacing": 115,
+          "spaceAbove": {
+            "magnitude": 0,
+            "unit": "PT"
+          },
+          "spaceBelow": {
+            "magnitude": 0,
+            "unit": "PT"
+          }
+        },
+        "fields": "lineSpacing,spaceAbove,spaceBelow"
+      }
+    },
+    {
+      "createShape": {
+        "objectId": "improved_arrow1",
+        "shapeType": "RECTANGLE",
+        "elementProperties": {
+          "pageObjectId": "p1",
+          "size": {
+            "width": {
+              "magnitude": 31.2,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 36,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1,
+            "scaleY": 1,
+            "translateX": 612,
+            "translateY": 339,
+            "unit": "PT"
+          }
+        }
+      }
+    },
+    {
+      "updateShapeProperties": {
+        "objectId": "improved_arrow1",
+        "shapeProperties": {
+          "shapeBackgroundFill": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "outline": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "contentAlignment": "TOP"
+        },
+        "fields": "shapeBackgroundFill,outline,contentAlignment"
+      }
+    },
+    {
+      "insertText": {
+        "objectId": "improved_arrow1",
+        "text": "→",
+        "insertionIndex": 0
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "improved_arrow1",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "fontFamily": "Arial",
+          "fontSize": {
+            "magnitude": 21,
+            "unit": "PT"
+          },
+          "bold": true,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.14901960784313725,
+                "green": 0.21568627450980393,
+                "blue": 0.2823529411764706
+              }
+            }
+          }
+        },
+        "fields": "fontFamily,fontSize,bold,foregroundColor"
+      }
+    },
+    {
+      "updateParagraphStyle": {
+        "objectId": "improved_arrow1",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "lineSpacing": 115,
+          "spaceAbove": {
+            "magnitude": 0,
+            "unit": "PT"
+          },
+          "spaceBelow": {
+            "magnitude": 0,
+            "unit": "PT"
+          }
+        },
+        "fields": "lineSpacing,spaceAbove,spaceBelow"
+      }
+    },
+    {
+      "createShape": {
+        "objectId": "improved_arrow2",
+        "shapeType": "RECTANGLE",
+        "elementProperties": {
+          "pageObjectId": "p1",
+          "size": {
+            "width": {
+              "magnitude": 31.2,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 36,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1,
+            "scaleY": 1,
+            "translateX": 772.8,
+            "translateY": 339,
+            "unit": "PT"
+          }
+        }
+      }
+    },
+    {
+      "updateShapeProperties": {
+        "objectId": "improved_arrow2",
+        "shapeProperties": {
+          "shapeBackgroundFill": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "outline": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "contentAlignment": "TOP"
+        },
+        "fields": "shapeBackgroundFill,outline,contentAlignment"
+      }
+    },
+    {
+      "insertText": {
+        "objectId": "improved_arrow2",
+        "text": "→",
+        "insertionIndex": 0
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "improved_arrow2",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "fontFamily": "Arial",
+          "fontSize": {
+            "magnitude": 21,
+            "unit": "PT"
+          },
+          "bold": true,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.14901960784313725,
+                "green": 0.21568627450980393,
+                "blue": 0.2823529411764706
+              }
+            }
+          }
+        },
+        "fields": "fontFamily,fontSize,bold,foregroundColor"
+      }
+    },
+    {
+      "updateParagraphStyle": {
+        "objectId": "improved_arrow2",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "lineSpacing": 115,
+          "spaceAbove": {
+            "magnitude": 0,
+            "unit": "PT"
+          },
+          "spaceBelow": {
+            "magnitude": 0,
+            "unit": "PT"
+          }
+        },
+        "fields": "lineSpacing,spaceAbove,spaceBelow"
+      }
+    },
+    {
+      "createShape": {
+        "objectId": "improved_score_panel",
+        "shapeType": "RECTANGLE",
+        "elementProperties": {
+          "pageObjectId": "p1",
+          "size": {
+            "width": {
+              "magnitude": 120,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 157.79999999999998,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1,
+            "scaleY": 1,
+            "translateX": 651,
+            "translateY": 264,
+            "unit": "PT"
+          }
+        }
+      }
+    },
+    {
+      "updateShapeProperties": {
+        "objectId": "improved_score_panel",
+        "shapeProperties": {
+          "shapeBackgroundFill": {
+            "solidFill": {
+              "color": {
+                "rgbColor": {
+                  "red": 0.9176470588235294,
+                  "green": 0.9411764705882353,
+                  "blue": 0.9019607843137255
+                }
+              },
+              "alpha": 1
+            }
+          },
+          "outline": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "contentAlignment": "TOP"
+        },
+        "fields": "shapeBackgroundFill,outline,contentAlignment"
+      }
+    },
+    {
+      "createShape": {
+        "objectId": "improved_score_title",
+        "shapeType": "RECTANGLE",
+        "elementProperties": {
+          "pageObjectId": "p1",
+          "size": {
+            "width": {
+              "magnitude": 108,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 24,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1,
+            "scaleY": 1,
+            "translateX": 657,
+            "translateY": 271.8,
+            "unit": "PT"
+          }
+        }
+      }
+    },
+    {
+      "updateShapeProperties": {
+        "objectId": "improved_score_title",
+        "shapeProperties": {
+          "shapeBackgroundFill": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "outline": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "contentAlignment": "TOP"
+        },
+        "fields": "shapeBackgroundFill,outline,contentAlignment"
+      }
+    },
+    {
+      "insertText": {
+        "objectId": "improved_score_title",
+        "text": "説明内容を確認",
+        "insertionIndex": 0
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "improved_score_title",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "fontFamily": "Arial",
+          "fontSize": {
+            "magnitude": 13.2,
+            "unit": "PT"
+          },
+          "bold": true,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.14901960784313725,
+                "green": 0.21568627450980393,
+                "blue": 0.2823529411764706
+              }
+            }
+          }
+        },
+        "fields": "fontFamily,fontSize,bold,foregroundColor"
+      }
+    },
+    {
+      "updateParagraphStyle": {
+        "objectId": "improved_score_title",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "lineSpacing": 115,
+          "spaceAbove": {
+            "magnitude": 0,
+            "unit": "PT"
+          },
+          "spaceBelow": {
+            "magnitude": 0,
+            "unit": "PT"
+          }
+        },
+        "fields": "lineSpacing,spaceAbove,spaceBelow"
+      }
+    },
+    {
+      "createShape": {
+        "objectId": "improved_score_body",
+        "shapeType": "RECTANGLE",
+        "elementProperties": {
+          "pageObjectId": "p1",
+          "size": {
+            "width": {
+              "magnitude": 108,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 67.2,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1,
+            "scaleY": 1,
+            "translateX": 657,
+            "translateY": 306,
+            "unit": "PT"
+          }
+        }
+      }
+    },
+    {
+      "updateShapeProperties": {
+        "objectId": "improved_score_body",
+        "shapeProperties": {
+          "shapeBackgroundFill": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "outline": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "contentAlignment": "TOP"
+        },
+        "fields": "shapeBackgroundFill,outline,contentAlignment"
+      }
+    },
+    {
+      "insertText": {
+        "objectId": "improved_score_body",
+        "text": "正確性 ＋15\n具体性 ＋10\n基本点　 10",
+        "insertionIndex": 0
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "improved_score_body",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "fontFamily": "Arial",
+          "fontSize": {
+            "magnitude": 12.6,
+            "unit": "PT"
+          },
+          "bold": false,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.14901960784313725,
+                "green": 0.21568627450980393,
+                "blue": 0.2823529411764706
+              }
+            }
+          }
+        },
+        "fields": "fontFamily,fontSize,bold,foregroundColor"
+      }
+    },
+    {
+      "updateParagraphStyle": {
+        "objectId": "improved_score_body",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "lineSpacing": 115,
+          "spaceAbove": {
+            "magnitude": 0,
+            "unit": "PT"
+          },
+          "spaceBelow": {
+            "magnitude": 0,
+            "unit": "PT"
+          }
+        },
+        "fields": "lineSpacing,spaceAbove,spaceBelow"
+      }
+    },
+    {
+      "createShape": {
+        "objectId": "improved_score_total",
+        "shapeType": "RECTANGLE",
+        "elementProperties": {
+          "pageObjectId": "p1",
+          "size": {
+            "width": {
+              "magnitude": 108,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 28.2,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1,
+            "scaleY": 1,
+            "translateX": 657,
+            "translateY": 379.2,
+            "unit": "PT"
+          }
+        }
+      }
+    },
+    {
+      "updateShapeProperties": {
+        "objectId": "improved_score_total",
+        "shapeProperties": {
+          "shapeBackgroundFill": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "outline": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "contentAlignment": "TOP"
+        },
+        "fields": "shapeBackgroundFill,outline,contentAlignment"
+      }
+    },
+    {
+      "insertText": {
+        "objectId": "improved_score_total",
+        "text": "最大35 XP",
+        "insertionIndex": 0
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "improved_score_total",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "fontFamily": "Arial",
+          "fontSize": {
+            "magnitude": 16.8,
+            "unit": "PT"
+          },
+          "bold": true,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.14901960784313725,
+                "green": 0.21568627450980393,
+                "blue": 0.2823529411764706
+              }
+            }
+          }
+        },
+        "fields": "fontFamily,fontSize,bold,foregroundColor"
+      }
+    },
+    {
+      "updateParagraphStyle": {
+        "objectId": "improved_score_total",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "lineSpacing": 115,
+          "spaceAbove": {
+            "magnitude": 0,
+            "unit": "PT"
+          },
+          "spaceBelow": {
+            "magnitude": 0,
+            "unit": "PT"
+          }
+        },
+        "fields": "lineSpacing,spaceAbove,spaceBelow"
+      }
+    },
+    {
+      "createShape": {
+        "objectId": "improved_score_caption",
+        "shapeType": "RECTANGLE",
+        "elementProperties": {
+          "pageObjectId": "p1",
+          "size": {
+            "width": {
+              "magnitude": 132,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 39,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1,
+            "scaleY": 1,
+            "translateX": 645,
+            "translateY": 433.2,
+            "unit": "PT"
+          }
+        }
+      }
+    },
+    {
+      "updateShapeProperties": {
+        "objectId": "improved_score_caption",
+        "shapeProperties": {
+          "shapeBackgroundFill": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "outline": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "contentAlignment": "TOP"
+        },
+        "fields": "shapeBackgroundFill,outline,contentAlignment"
+      }
+    },
+    {
+      "insertText": {
+        "objectId": "improved_score_caption",
+        "text": "質問・理由付きで\n振り返りを支援",
+        "insertionIndex": 0
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "improved_score_caption",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "fontFamily": "Arial",
+          "fontSize": {
+            "magnitude": 12.6,
+            "unit": "PT"
+          },
+          "bold": false,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.14901960784313725,
+                "green": 0.21568627450980393,
+                "blue": 0.2823529411764706
+              }
+            }
+          }
+        },
+        "fields": "fontFamily,fontSize,bold,foregroundColor"
+      }
+    },
+    {
+      "updateParagraphStyle": {
+        "objectId": "improved_score_caption",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "lineSpacing": 115,
+          "spaceAbove": {
+            "magnitude": 0,
+            "unit": "PT"
+          },
+          "spaceBelow": {
+            "magnitude": 0,
+            "unit": "PT"
+          }
+        },
+        "fields": "lineSpacing,spaceAbove,spaceBelow"
+      }
+    },
+    {
+      "createImage": {
+        "objectId": "improved_pet_image",
+        "url": "C:/Users/kuriy/Documents/online_study_room-main/docs/design/screenshots/2026-10-20/mobile/11-pet.png",
+        "elementProperties": {
+          "pageObjectId": "p1",
+          "size": {
+            "width": {
+              "magnitude": 63,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 219.5307692307692,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1,
+            "scaleY": 1,
+            "translateX": 832.8,
+            "translateY": 252.6,
+            "unit": "PT"
+          }
+        }
+      }
+    },
+    {
+      "createShape": {
+        "objectId": "improved_xp_note",
+        "shapeType": "RECTANGLE",
+        "elementProperties": {
+          "pageObjectId": "p1",
+          "size": {
+            "width": {
+              "magnitude": 414,
+              "unit": "PT"
+            },
+            "height": {
+              "magnitude": 20.4,
+              "unit": "PT"
+            }
+          },
+          "transform": {
+            "scaleX": 1,
+            "scaleY": 1,
+            "translateX": 38.4,
+            "translateY": 468.59999999999997,
+            "unit": "PT"
+          }
+        }
+      }
+    },
+    {
+      "updateShapeProperties": {
+        "objectId": "improved_xp_note",
+        "shapeProperties": {
+          "shapeBackgroundFill": {
+            "solidFill": {
+              "color": {
+                "rgbColor": {
+                  "red": 0.9176470588235294,
+                  "green": 0.9411764705882353,
+                  "blue": 0.9019607843137255
+                }
+              },
+              "alpha": 1
+            }
+          },
+          "outline": {
+            "propertyState": "NOT_RENDERED"
+          },
+          "contentAlignment": "TOP"
+        },
+        "fields": "shapeBackgroundFill,outline,contentAlignment"
+      }
+    },
+    {
+      "insertText": {
+        "objectId": "improved_xp_note",
+        "text": "配点と評価の理由は、次ページで詳しく紹介。",
+        "insertionIndex": 0
+      }
+    },
+    {
+      "updateTextStyle": {
+        "objectId": "improved_xp_note",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "fontFamily": "Arial",
+          "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+          },
+          "bold": false,
+          "foregroundColor": {
+            "opaqueColor": {
+              "rgbColor": {
+                "red": 0.14901960784313725,
+                "green": 0.21568627450980393,
+                "blue": 0.2823529411764706
+              }
+            }
+          }
+        },
+        "fields": "fontFamily,fontSize,bold,foregroundColor"
+      }
+    },
+    {
+      "updateParagraphStyle": {
+        "objectId": "improved_xp_note",
+        "textRange": {
+          "type": "ALL"
+        },
+        "style": {
+          "lineSpacing": 115,
+          "spaceAbove": {
+            "magnitude": 0,
+            "unit": "PT"
+          },
+          "spaceBelow": {
+            "magnitude": 0,
+            "unit": "PT"
+          }
+        },
+        "fields": "lineSpacing,spaceAbove,spaceBelow"
+      }
+    }
+  ]
+}

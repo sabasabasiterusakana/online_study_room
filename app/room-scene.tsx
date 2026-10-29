@@ -13,6 +13,8 @@ type Props = {
   seats: string[];
   selectedSeat: string | null;
   busySeats: string[];
+  ownAppearance: AvatarAppearance;
+  ownAvatarCosmetic: string | null;
   pets: { seat: string; level: number; species?: "sprout" | "cloud" | "ember"; avatarCosmetic: string | null; petCosmetic: string | null; appearance: AvatarAppearance }[];
   theme: RoomTheme;
   onSelectSeat: (seat: string) => void;
@@ -460,7 +462,7 @@ const themeColors: Record<RoomTheme, { background: string; floor: string; wall: 
   cafe: { background: "#eee5d8", floor: "#c7ad8c", wall: "#f3e9da", desk: "#916746", chair: "#798773", rug: "#d9c7ad", shelf: "#76523d" },
 };
 
-export default function RoomScene({ seats, selectedSeat, busySeats, pets, theme, onSelectSeat }: Props) {
+export default function RoomScene({ seats, selectedSeat, busySeats, ownAppearance, ownAvatarCosmetic, pets, theme, onSelectSeat }: Props) {
   const colors = themeColors[theme];
   const baseLayout = useMemo(() => createRoomLayout(theme, seats.length), [theme, seats.length]);
   const layoutKey = `study-room-layout:real-layout-v12:${theme}:${seats.length}`;
@@ -551,7 +553,7 @@ export default function RoomScene({ seats, selectedSeat, busySeats, pets, theme,
         {positions.map((position, index) => busySeats.includes(seats[index]) && seats[index] !== selectedSeat
           ? <Avatar key={`member-${seats[index]}`} position={position} rotation={layout.rotations[index]} sitting seatStyle={layout.seatStyles[index]} color={index % 2 ? "#d0a66f" : "#8b9e83"} accessory={pets.find((pet) => pet.seat === seats[index])?.avatarCosmetic} appearance={pets.find((pet) => pet.seat === seats[index])?.appearance} />
           : null)}
-        <Avatar position={selectedSeat ? positions[Math.max(0, seats.indexOf(selectedSeat))] : waitingPosition} rotation={selectedSeat ? layout.rotations[Math.max(0, seats.indexOf(selectedSeat))] : 0} sitting={selectedSeat !== null} seatStyle={selectedSeat ? layout.seatStyles[Math.max(0, seats.indexOf(selectedSeat))] : "desk"} color="#d49a78" accessory={pets.find((pet) => pet.seat === selectedSeat)?.avatarCosmetic} appearance={pets.find((pet) => pet.seat === selectedSeat)?.appearance} />
+        <Avatar position={selectedSeat ? positions[Math.max(0, seats.indexOf(selectedSeat))] : waitingPosition} rotation={selectedSeat ? layout.rotations[Math.max(0, seats.indexOf(selectedSeat))] : 0} sitting={selectedSeat !== null} seatStyle={selectedSeat ? layout.seatStyles[Math.max(0, seats.indexOf(selectedSeat))] : "desk"} color="#d49a78" accessory={ownAvatarCosmetic} appearance={ownAppearance} />
         {pets.map((pet) => {
           const index = seats.indexOf(pet.seat);
           if (index < 0) return null;

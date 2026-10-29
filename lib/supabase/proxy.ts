@@ -29,7 +29,7 @@ export async function updateSession(request: NextRequest) {
   const { data, error } = await supabase.auth.getClaims();
   const claims = error ? null : data?.claims;
   const path = request.nextUrl.pathname;
-  const isPublicAuthRoute = path === "/login" || path.startsWith("/auth/");
+  const isPublicAuthRoute = path === "/login" || path === "/privacy" || path.startsWith("/auth/");
   const isApiRoute = path.startsWith("/api/");
   if (!claims && !isPublicAuthRoute && !isApiRoute) {
     const loginUrl = request.nextUrl.clone();

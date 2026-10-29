@@ -1,0 +1,3427 @@
+{
+  "version": 1,
+  "kind": "slides-derived-design-system",
+  "pageSizePt": {
+    "width": 960,
+    "height": 540
+  },
+  "multiMaster": false,
+  "masters": [
+    {
+      "masterId": "p4",
+      "displayName": "Manabi",
+      "effectivePageProperties": {
+        "pageBackgroundFill": {
+          "propertyState": "NOT_RENDERED",
+          "solidFill": {
+            "color": {
+              "rgbColor": {
+                "red": 1,
+                "green": 1,
+                "blue": 1
+              }
+            },
+            "alpha": 1
+          }
+        },
+        "colorScheme": {
+          "colors": [
+            {
+              "type": "DARK1",
+              "color": {
+                "red": 0.14901961,
+                "green": 0.21568628,
+                "blue": 0.28235295
+              }
+            },
+            {
+              "type": "LIGHT1",
+              "color": {
+                "red": 1,
+                "green": 1,
+                "blue": 1
+              }
+            },
+            {
+              "type": "DARK2",
+              "color": {
+                "red": 0.28627452,
+                "green": 0.41568628,
+                "blue": 0.3137255
+              }
+            },
+            {
+              "type": "LIGHT2",
+              "color": {
+                "red": 0.96862745,
+                "green": 0.972549,
+                "blue": 0.98039216
+              }
+            },
+            {
+              "type": "ACCENT1",
+              "color": {
+                "red": 0.45490196,
+                "green": 0.5529412,
+                "blue": 0.70980394
+              }
+            },
+            {
+              "type": "ACCENT2",
+              "color": {
+                "red": 0.28627452,
+                "green": 0.41568628,
+                "blue": 0.3137255
+              }
+            },
+            {
+              "type": "ACCENT3",
+              "color": {
+                "red": 0.7921569,
+                "green": 0.6509804,
+                "blue": 0.3764706
+              }
+            },
+            {
+              "type": "ACCENT4",
+              "color": {
+                "red": 0.64705884,
+                "green": 0.46666667,
+                "blue": 0.4
+              }
+            },
+            {
+              "type": "ACCENT5",
+              "color": {
+                "red": 0.54509807,
+                "green": 0.6,
+                "blue": 0.6784314
+              }
+            },
+            {
+              "type": "ACCENT6",
+              "color": {
+                "red": 0.7137255,
+                "green": 0.7411765,
+                "blue": 0.6313726
+              }
+            },
+            {
+              "type": "HYPERLINK",
+              "color": {
+                "red": 0.27058825,
+                "green": 0.41568628,
+                "blue": 0.627451
+              }
+            },
+            {
+              "type": "FOLLOWED_HYPERLINK",
+              "color": {
+                "red": 0.45490196,
+                "green": 0.3764706,
+                "blue": 0.5019608
+              }
+            },
+            {
+              "type": "TEXT1",
+              "color": {
+                "red": 0.14901961,
+                "green": 0.21568628,
+                "blue": 0.28235295
+              }
+            },
+            {
+              "type": "BACKGROUND1",
+              "color": {
+                "red": 1,
+                "green": 1,
+                "blue": 1
+              }
+            },
+            {
+              "type": "TEXT2",
+              "color": {
+                "red": 0.96862745,
+                "green": 0.972549,
+                "blue": 0.98039216
+              }
+            },
+            {
+              "type": "BACKGROUND2",
+              "color": {
+                "red": 0.28627452,
+                "green": 0.41568628,
+                "blue": 0.3137255
+              }
+            }
+          ]
+        }
+      },
+      "themeColors": {
+        "DARK1": {
+          "red": 0.14901961,
+          "green": 0.21568628,
+          "blue": 0.28235295
+        },
+        "LIGHT1": {
+          "red": 1,
+          "green": 1,
+          "blue": 1
+        },
+        "DARK2": {
+          "red": 0.28627452,
+          "green": 0.41568628,
+          "blue": 0.3137255
+        },
+        "LIGHT2": {
+          "red": 0.96862745,
+          "green": 0.972549,
+          "blue": 0.98039216
+        },
+        "ACCENT1": {
+          "red": 0.45490196,
+          "green": 0.5529412,
+          "blue": 0.70980394
+        },
+        "ACCENT2": {
+          "red": 0.28627452,
+          "green": 0.41568628,
+          "blue": 0.3137255
+        },
+        "ACCENT3": {
+          "red": 0.7921569,
+          "green": 0.6509804,
+          "blue": 0.3764706
+        },
+        "ACCENT4": {
+          "red": 0.64705884,
+          "green": 0.46666667,
+          "blue": 0.4
+        },
+        "ACCENT5": {
+          "red": 0.54509807,
+          "green": 0.6,
+          "blue": 0.6784314
+        },
+        "ACCENT6": {
+          "red": 0.7137255,
+          "green": 0.7411765,
+          "blue": 0.6313726
+        },
+        "HYPERLINK": {
+          "red": 0.27058825,
+          "green": 0.41568628,
+          "blue": 0.627451
+        },
+        "FOLLOWED_HYPERLINK": {
+          "red": 0.45490196,
+          "green": 0.3764706,
+          "blue": 0.5019608
+        },
+        "TEXT1": {
+          "red": 0.14901961,
+          "green": 0.21568628,
+          "blue": 0.28235295
+        },
+        "BACKGROUND1": {
+          "red": 1,
+          "green": 1,
+          "blue": 1
+        },
+        "TEXT2": {
+          "red": 0.96862745,
+          "green": 0.972549,
+          "blue": 0.98039216
+        },
+        "BACKGROUND2": {
+          "red": 0.28627452,
+          "green": 0.41568628,
+          "blue": 0.3137255
+        }
+      },
+      "elementKinds": {},
+      "placeholderObjectIds": [],
+      "protectedRegions": []
+    }
+  ],
+  "layouts": [
+    {
+      "layoutId": "p5",
+      "masterId": "p4",
+      "name": "BLANK",
+      "displayName": "Blank",
+      "effectivePageProperties": {
+        "pageBackgroundFill": {
+          "propertyState": "NOT_RENDERED",
+          "solidFill": {
+            "color": {
+              "rgbColor": {
+                "red": 1,
+                "green": 1,
+                "blue": 1
+              }
+            },
+            "alpha": 1
+          }
+        },
+        "colorScheme": {
+          "colors": [
+            {
+              "type": "DARK1",
+              "color": {
+                "red": 0.14901961,
+                "green": 0.21568628,
+                "blue": 0.28235295
+              }
+            },
+            {
+              "type": "LIGHT1",
+              "color": {
+                "red": 1,
+                "green": 1,
+                "blue": 1
+              }
+            },
+            {
+              "type": "DARK2",
+              "color": {
+                "red": 0.28627452,
+                "green": 0.41568628,
+                "blue": 0.3137255
+              }
+            },
+            {
+              "type": "LIGHT2",
+              "color": {
+                "red": 0.96862745,
+                "green": 0.972549,
+                "blue": 0.98039216
+              }
+            },
+            {
+              "type": "ACCENT1",
+              "color": {
+                "red": 0.45490196,
+                "green": 0.5529412,
+                "blue": 0.70980394
+              }
+            },
+            {
+              "type": "ACCENT2",
+              "color": {
+                "red": 0.28627452,
+                "green": 0.41568628,
+                "blue": 0.3137255
+              }
+            },
+            {
+              "type": "ACCENT3",
+              "color": {
+                "red": 0.7921569,
+                "green": 0.6509804,
+                "blue": 0.3764706
+              }
+            },
+            {
+              "type": "ACCENT4",
+              "color": {
+                "red": 0.64705884,
+                "green": 0.46666667,
+                "blue": 0.4
+              }
+            },
+            {
+              "type": "ACCENT5",
+              "color": {
+                "red": 0.54509807,
+                "green": 0.6,
+                "blue": 0.6784314
+              }
+            },
+            {
+              "type": "ACCENT6",
+              "color": {
+                "red": 0.7137255,
+                "green": 0.7411765,
+                "blue": 0.6313726
+              }
+            },
+            {
+              "type": "HYPERLINK",
+              "color": {
+                "red": 0.27058825,
+                "green": 0.41568628,
+                "blue": 0.627451
+              }
+            },
+            {
+              "type": "FOLLOWED_HYPERLINK",
+              "color": {
+                "red": 0.45490196,
+                "green": 0.3764706,
+                "blue": 0.5019608
+              }
+            },
+            {
+              "type": "TEXT1",
+              "color": {
+                "red": 0.14901961,
+                "green": 0.21568628,
+                "blue": 0.28235295
+              }
+            },
+            {
+              "type": "BACKGROUND1",
+              "color": {
+                "red": 1,
+                "green": 1,
+                "blue": 1
+              }
+            },
+            {
+              "type": "TEXT2",
+              "color": {
+                "red": 0.96862745,
+                "green": 0.972549,
+                "blue": 0.98039216
+              }
+            },
+            {
+              "type": "BACKGROUND2",
+              "color": {
+                "red": 0.28627452,
+                "green": 0.41568628,
+                "blue": 0.3137255
+              }
+            }
+          ]
+        }
+      },
+      "themeColors": {
+        "DARK1": {
+          "red": 0.14901961,
+          "green": 0.21568628,
+          "blue": 0.28235295
+        },
+        "LIGHT1": {
+          "red": 1,
+          "green": 1,
+          "blue": 1
+        },
+        "DARK2": {
+          "red": 0.28627452,
+          "green": 0.41568628,
+          "blue": 0.3137255
+        },
+        "LIGHT2": {
+          "red": 0.96862745,
+          "green": 0.972549,
+          "blue": 0.98039216
+        },
+        "ACCENT1": {
+          "red": 0.45490196,
+          "green": 0.5529412,
+          "blue": 0.70980394
+        },
+        "ACCENT2": {
+          "red": 0.28627452,
+          "green": 0.41568628,
+          "blue": 0.3137255
+        },
+        "ACCENT3": {
+          "red": 0.7921569,
+          "green": 0.6509804,
+          "blue": 0.3764706
+        },
+        "ACCENT4": {
+          "red": 0.64705884,
+          "green": 0.46666667,
+          "blue": 0.4
+        },
+        "ACCENT5": {
+          "red": 0.54509807,
+          "green": 0.6,
+          "blue": 0.6784314
+        },
+        "ACCENT6": {
+          "red": 0.7137255,
+          "green": 0.7411765,
+          "blue": 0.6313726
+        },
+        "HYPERLINK": {
+          "red": 0.27058825,
+          "green": 0.41568628,
+          "blue": 0.627451
+        },
+        "FOLLOWED_HYPERLINK": {
+          "red": 0.45490196,
+          "green": 0.3764706,
+          "blue": 0.5019608
+        },
+        "TEXT1": {
+          "red": 0.14901961,
+          "green": 0.21568628,
+          "blue": 0.28235295
+        },
+        "BACKGROUND1": {
+          "red": 1,
+          "green": 1,
+          "blue": 1
+        },
+        "TEXT2": {
+          "red": 0.96862745,
+          "green": 0.972549,
+          "blue": 0.98039216
+        },
+        "BACKGROUND2": {
+          "red": 0.28627452,
+          "green": 0.41568628,
+          "blue": 0.3137255
+        }
+      },
+      "elementKinds": {},
+      "placeholderSlots": [],
+      "signature": {
+        "placeholderCounts": {},
+        "placeholderTypes": [],
+        "textSlotCount": 0,
+        "mediaSlotCount": 0,
+        "textAreaRatio": 0,
+        "mediaAreaRatio": 0,
+        "dominantMediaAspectRatio": null,
+        "dominantMediaAreaRatio": null,
+        "dominantMediaPanel": null
+      },
+      "previewSlideIds": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "usageCount": 3,
+      "protectedRegions": []
+    }
+  ],
+  "slides": [
+    {
+      "slideId": "p1",
+      "index": 0,
+      "layoutId": "p5",
+      "masterId": "p4",
+      "isSkipped": false,
+      "titlePreview": "3. 課題解決策と作品説明",
+      "effectivePageProperties": {
+        "pageBackgroundFill": {
+          "propertyState": "NOT_RENDERED",
+          "solidFill": {
+            "color": {
+              "rgbColor": {
+                "red": 1,
+                "green": 1,
+                "blue": 1
+              }
+            },
+            "alpha": 1
+          }
+        },
+        "colorScheme": {
+          "colors": [
+            {
+              "type": "DARK1",
+              "color": {
+                "red": 0.14901961,
+                "green": 0.21568628,
+                "blue": 0.28235295
+              }
+            },
+            {
+              "type": "LIGHT1",
+              "color": {
+                "red": 1,
+                "green": 1,
+                "blue": 1
+              }
+            },
+            {
+              "type": "DARK2",
+              "color": {
+                "red": 0.28627452,
+                "green": 0.41568628,
+                "blue": 0.3137255
+              }
+            },
+            {
+              "type": "LIGHT2",
+              "color": {
+                "red": 0.96862745,
+                "green": 0.972549,
+                "blue": 0.98039216
+              }
+            },
+            {
+              "type": "ACCENT1",
+              "color": {
+                "red": 0.45490196,
+                "green": 0.5529412,
+                "blue": 0.70980394
+              }
+            },
+            {
+              "type": "ACCENT2",
+              "color": {
+                "red": 0.28627452,
+                "green": 0.41568628,
+                "blue": 0.3137255
+              }
+            },
+            {
+              "type": "ACCENT3",
+              "color": {
+                "red": 0.7921569,
+                "green": 0.6509804,
+                "blue": 0.3764706
+              }
+            },
+            {
+              "type": "ACCENT4",
+              "color": {
+                "red": 0.64705884,
+                "green": 0.46666667,
+                "blue": 0.4
+              }
+            },
+            {
+              "type": "ACCENT5",
+              "color": {
+                "red": 0.54509807,
+                "green": 0.6,
+                "blue": 0.6784314
+              }
+            },
+            {
+              "type": "ACCENT6",
+              "color": {
+                "red": 0.7137255,
+                "green": 0.7411765,
+                "blue": 0.6313726
+              }
+            },
+            {
+              "type": "HYPERLINK",
+              "color": {
+                "red": 0.27058825,
+                "green": 0.41568628,
+                "blue": 0.627451
+              }
+            },
+            {
+              "type": "FOLLOWED_HYPERLINK",
+              "color": {
+                "red": 0.45490196,
+                "green": 0.3764706,
+                "blue": 0.5019608
+              }
+            },
+            {
+              "type": "TEXT1",
+              "color": {
+                "red": 0.14901961,
+                "green": 0.21568628,
+                "blue": 0.28235295
+              }
+            },
+            {
+              "type": "BACKGROUND1",
+              "color": {
+                "red": 1,
+                "green": 1,
+                "blue": 1
+              }
+            },
+            {
+              "type": "TEXT2",
+              "color": {
+                "red": 0.96862745,
+                "green": 0.972549,
+                "blue": 0.98039216
+              }
+            },
+            {
+              "type": "BACKGROUND2",
+              "color": {
+                "red": 0.28627452,
+                "green": 0.41568628,
+                "blue": 0.3137255
+              }
+            }
+          ]
+        }
+      },
+      "placeholderLineage": [],
+      "effectiveContent": {
+        "directContentObjectIds": [
+          "p1_i3",
+          "p1_i4",
+          "p1_i5",
+          "p1_i6",
+          "p1_i8",
+          "p1_i9",
+          "p1_i11",
+          "p1_i12",
+          "p1_i14",
+          "p1_i15",
+          "p1_i16"
+        ],
+        "inheritedVisualObjectIds": [],
+        "hasDirectContent": true,
+        "hasInheritedVisual": false
+      },
+      "localComposition": {
+        "objects": [
+          {
+            "objectId": "p1_i2",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 0,
+              "y": 0,
+              "width": 960,
+              "height": 540,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 1,
+            "aspectRatio": 1.7777777777777777,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "middle",
+              "classification": "full-canvas",
+              "areaRatio": 1
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p1_i3",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 26.4,
+              "y": 14.4,
+              "width": 900,
+              "height": 38.400000000000006,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.06666666666666668,
+            "aspectRatio": 23.437499999999996,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "top",
+              "classification": "horizontal-band",
+              "areaRatio": 0.06666666666666668
+            },
+            "mediaGeometry": null,
+            "textPreview": "3. 課題解決策と作品説明",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p1_i4",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 28.8,
+              "y": 58.8,
+              "width": 870,
+              "height": 24,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.04027777777777778,
+            "aspectRatio": 36.25,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "top",
+              "classification": "horizontal-band",
+              "areaRatio": 0.04027777777777778
+            },
+            "mediaGeometry": null,
+            "textPreview": "「勉強した」から、「自分の言葉で説明できる」へ。",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p1_i5",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 28.8,
+              "y": 514.8,
+              "width": 840,
+              "height": 15,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.024305555555555556,
+            "aspectRatio": 56,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "bottom",
+              "classification": "center-bottom",
+              "areaRatio": 0.024305555555555556
+            },
+            "mediaGeometry": null,
+            "textPreview": "まなびの森 | AIに教えて、学びを育てる",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p1_i6",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 876,
+              "y": 512.4,
+              "width": 60,
+              "height": 18,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.0020833333333333333,
+            "aspectRatio": 3.3333333333333335,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "bottom",
+              "classification": "right-bottom",
+              "areaRatio": 0.0020833333333333333
+            },
+            "mediaGeometry": null,
+            "textPreview": "1 / 3",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p1_i7",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 24,
+              "y": 96,
+              "width": 624,
+              "height": 162,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.195,
+            "aspectRatio": 3.8518518518518516,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "top",
+              "classification": "left-top",
+              "areaRatio": 0.195
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p1_i8",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 38.4,
+              "y": 108,
+              "width": 588,
+              "height": 27,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.030625,
+            "aspectRatio": 21.77777777777778,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "top",
+              "classification": "left-top",
+              "areaRatio": 0.030625
+            },
+            "mediaGeometry": null,
+            "textPreview": "1. 課題｜理解の確認と、学習の継続が難しい",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p1_i9",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 40.800000000000004,
+              "y": 147.6,
+              "width": 582,
+              "height": 102,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.11451388888888889,
+            "aspectRatio": 5.705882352941177,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "top",
+              "classification": "left-top",
+              "areaRatio": 0.11451388888888889
+            },
+            "mediaGeometry": null,
+            "textPreview": "・正解しただけで、理解したつもりになりやすい。 ・時間や解いた量だけでは、理解の曖昧さが見えにくい。 ・一人では集中や、勉強を続ける意欲を保ちにくい。",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p1_i10",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 24,
+              "y": 268.8,
+              "width": 624,
+              "height": 229.2,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.27588888888888885,
+            "aspectRatio": 2.722513089005236,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "bottom",
+              "classification": "left-bottom",
+              "areaRatio": 0.27588888888888885
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p1_i11",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 38.4,
+              "y": 282,
+              "width": 588,
+              "height": 27,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.030625,
+            "aspectRatio": 21.77777777777778,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "middle",
+              "classification": "left-middle",
+              "areaRatio": 0.030625
+            },
+            "mediaGeometry": null,
+            "textPreview": "2. 解決方法｜説明を点数にし、成長につなげる",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p1_i12",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 40.800000000000004,
+              "y": 321,
+              "width": 582,
+              "height": 150,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.1684027777777778,
+            "aspectRatio": 3.88,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "bottom",
+              "classification": "left-bottom",
+              "areaRatio": 0.1684027777777778
+            },
+            "mediaGeometry": null,
+            "textPreview": "① AIペットに教える 学習内容を説明し、質問に答えて理解を確かめる。 ② 正確性・具体性を経験値にする 説明の内容を確認し、最大35 XPをペットの成長へ。 ③ 仲間と学ぶ 3D自習室で仲間の学習状態を感じ、継続を支える。",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p1_i13",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 660,
+              "y": 96,
+              "width": 276,
+              "height": 402,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.2140277777777778,
+            "aspectRatio": 0.6865671641791045,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "middle",
+              "classification": "right-middle",
+              "areaRatio": 0.2140277777777778
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p1_i14",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 674.4,
+              "y": 108,
+              "width": 247.20000000000005,
+              "height": 26.400000000000006,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.012588888888888894,
+            "aspectRatio": 9.363636363636363,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "top",
+              "classification": "right-top",
+              "areaRatio": 0.012588888888888894
+            },
+            "mediaGeometry": null,
+            "textPreview": "3D自習室の実画面",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p1_i15",
+            "kind": "image",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 701.4,
+              "y": 142.79999999999998,
+              "width": 193.20000000000005,
+              "height": 303,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.11292361111111114,
+            "aspectRatio": 0.6376237623762377,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "middle",
+              "classification": "right-middle",
+              "areaRatio": 0.11292361111111114
+            },
+            "mediaGeometry": {
+              "mediaType": "image",
+              "boundsPt": {
+                "x": 701.4,
+                "y": 142.79999999999998,
+                "width": 193.20000000000005,
+                "height": 303,
+                "rotatedOrSkewed": false
+              },
+              "frameAspectRatio": 0.6376237623762377,
+              "contentAspectRatioEstimate": 0.4622772404752476,
+              "occupiedAreaRatio": 0.11292361111111114,
+              "panel": {
+                "horizontal": "right",
+                "vertical": "middle",
+                "classification": "right-middle",
+                "areaRatio": 0.11292361111111114
+              },
+              "crop": {
+                "left": 0,
+                "right": 0,
+                "top": 0,
+                "bottom": 0.27499998,
+                "visibleWidthFraction": 1,
+                "visibleHeightFraction": 0.72500002,
+                "visibleAreaFraction": 0.72500002
+              }
+            },
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p1_i16",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 676.8,
+              "y": 456,
+              "width": 240,
+              "height": 34.80000000000001,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.016111111111111118,
+            "aspectRatio": 6.896551724137929,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "bottom",
+              "classification": "right-bottom",
+              "areaRatio": 0.016111111111111118
+            },
+            "mediaGeometry": null,
+            "textPreview": "空いている席を選び、 仲間のいる空間で勉強する。",
+            "mediaIdentity": null
+          }
+        ],
+        "contentBearingObjectIds": [
+          "p1_i3",
+          "p1_i4",
+          "p1_i5",
+          "p1_i6",
+          "p1_i8",
+          "p1_i9",
+          "p1_i11",
+          "p1_i12",
+          "p1_i14",
+          "p1_i15",
+          "p1_i16"
+        ],
+        "slideLocalContentObjectIds": [
+          "p1_i3",
+          "p1_i4",
+          "p1_i5",
+          "p1_i6",
+          "p1_i8",
+          "p1_i9",
+          "p1_i11",
+          "p1_i12",
+          "p1_i14",
+          "p1_i15",
+          "p1_i16"
+        ],
+        "slideLocalDecorationObjectIds": [
+          "p1_i2",
+          "p1_i7",
+          "p1_i10",
+          "p1_i13"
+        ]
+      },
+      "mediaSignature": {
+        "mediaObjectCount": 1,
+        "occupiedAreaRatio": 0.11292361111111114,
+        "dominantObjectId": "p1_i15",
+        "dominantAspectRatio": 0.4622772404752476,
+        "dominantAreaRatio": 0.11292361111111114,
+        "dominantPanel": {
+          "horizontal": "right",
+          "vertical": "middle",
+          "classification": "right-middle",
+          "areaRatio": 0.11292361111111114
+        }
+      },
+      "protectedRegions": [],
+      "attentionReasons": [
+        "MEDIA_OR_EVIDENCE"
+      ]
+    },
+    {
+      "slideId": "p2",
+      "index": 1,
+      "layoutId": "p5",
+      "masterId": "p4",
+      "isSkipped": false,
+      "titlePreview": "3. 課題解決策と作品説明",
+      "effectivePageProperties": {
+        "pageBackgroundFill": {
+          "propertyState": "NOT_RENDERED",
+          "solidFill": {
+            "color": {
+              "rgbColor": {
+                "red": 1,
+                "green": 1,
+                "blue": 1
+              }
+            },
+            "alpha": 1
+          }
+        },
+        "colorScheme": {
+          "colors": [
+            {
+              "type": "DARK1",
+              "color": {
+                "red": 0.14901961,
+                "green": 0.21568628,
+                "blue": 0.28235295
+              }
+            },
+            {
+              "type": "LIGHT1",
+              "color": {
+                "red": 1,
+                "green": 1,
+                "blue": 1
+              }
+            },
+            {
+              "type": "DARK2",
+              "color": {
+                "red": 0.28627452,
+                "green": 0.41568628,
+                "blue": 0.3137255
+              }
+            },
+            {
+              "type": "LIGHT2",
+              "color": {
+                "red": 0.96862745,
+                "green": 0.972549,
+                "blue": 0.98039216
+              }
+            },
+            {
+              "type": "ACCENT1",
+              "color": {
+                "red": 0.45490196,
+                "green": 0.5529412,
+                "blue": 0.70980394
+              }
+            },
+            {
+              "type": "ACCENT2",
+              "color": {
+                "red": 0.28627452,
+                "green": 0.41568628,
+                "blue": 0.3137255
+              }
+            },
+            {
+              "type": "ACCENT3",
+              "color": {
+                "red": 0.7921569,
+                "green": 0.6509804,
+                "blue": 0.3764706
+              }
+            },
+            {
+              "type": "ACCENT4",
+              "color": {
+                "red": 0.64705884,
+                "green": 0.46666667,
+                "blue": 0.4
+              }
+            },
+            {
+              "type": "ACCENT5",
+              "color": {
+                "red": 0.54509807,
+                "green": 0.6,
+                "blue": 0.6784314
+              }
+            },
+            {
+              "type": "ACCENT6",
+              "color": {
+                "red": 0.7137255,
+                "green": 0.7411765,
+                "blue": 0.6313726
+              }
+            },
+            {
+              "type": "HYPERLINK",
+              "color": {
+                "red": 0.27058825,
+                "green": 0.41568628,
+                "blue": 0.627451
+              }
+            },
+            {
+              "type": "FOLLOWED_HYPERLINK",
+              "color": {
+                "red": 0.45490196,
+                "green": 0.3764706,
+                "blue": 0.5019608
+              }
+            },
+            {
+              "type": "TEXT1",
+              "color": {
+                "red": 0.14901961,
+                "green": 0.21568628,
+                "blue": 0.28235295
+              }
+            },
+            {
+              "type": "BACKGROUND1",
+              "color": {
+                "red": 1,
+                "green": 1,
+                "blue": 1
+              }
+            },
+            {
+              "type": "TEXT2",
+              "color": {
+                "red": 0.96862745,
+                "green": 0.972549,
+                "blue": 0.98039216
+              }
+            },
+            {
+              "type": "BACKGROUND2",
+              "color": {
+                "red": 0.28627452,
+                "green": 0.41568628,
+                "blue": 0.3137255
+              }
+            }
+          ]
+        }
+      },
+      "placeholderLineage": [],
+      "effectiveContent": {
+        "directContentObjectIds": [
+          "p2_i3",
+          "p2_i4",
+          "p2_i5",
+          "p2_i6",
+          "p2_i8",
+          "p2_i10",
+          "p2_i12",
+          "p2_i13",
+          "p2_i14",
+          "p2_i16",
+          "p2_i17",
+          "p2_i18",
+          "p2_i20",
+          "p2_i21",
+          "p2_i22",
+          "p2_i24",
+          "p2_i25",
+          "p2_i26",
+          "p2_i27",
+          "p2_i29",
+          "p2_i30",
+          "p2_i32",
+          "p2_i33",
+          "p2_i34",
+          "p2_i35"
+        ],
+        "inheritedVisualObjectIds": [],
+        "hasDirectContent": true,
+        "hasInheritedVisual": false
+      },
+      "localComposition": {
+        "objects": [
+          {
+            "objectId": "p2_i2",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 0,
+              "y": 0,
+              "width": 960,
+              "height": 540,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 1,
+            "aspectRatio": 1.7777777777777777,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "middle",
+              "classification": "full-canvas",
+              "areaRatio": 1
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i3",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 26.4,
+              "y": 14.4,
+              "width": 900,
+              "height": 38.400000000000006,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.06666666666666668,
+            "aspectRatio": 23.437499999999996,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "top",
+              "classification": "horizontal-band",
+              "areaRatio": 0.06666666666666668
+            },
+            "mediaGeometry": null,
+            "textPreview": "3. 課題解決策と作品説明",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i4",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 28.8,
+              "y": 58.8,
+              "width": 870,
+              "height": 24,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.04027777777777778,
+            "aspectRatio": 36.25,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "top",
+              "classification": "horizontal-band",
+              "areaRatio": 0.04027777777777778
+            },
+            "mediaGeometry": null,
+            "textPreview": "作品の核：AIに話して、説明から伝わる学びを点数にする。",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i5",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 28.8,
+              "y": 514.8,
+              "width": 840,
+              "height": 15,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.024305555555555556,
+            "aspectRatio": 56,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "bottom",
+              "classification": "center-bottom",
+              "areaRatio": 0.024305555555555556
+            },
+            "mediaGeometry": null,
+            "textPreview": "まなびの森 | AIに教えて、学びを育てる",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i6",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 876,
+              "y": 512.4,
+              "width": 60,
+              "height": 18,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.0020833333333333333,
+            "aspectRatio": 3.3333333333333335,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "bottom",
+              "classification": "right-bottom",
+              "areaRatio": 0.0020833333333333333
+            },
+            "mediaGeometry": null,
+            "textPreview": "2 / 3",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i7",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 24,
+              "y": 96,
+              "width": 912,
+              "height": 62.400000000000006,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.10977777777777778,
+            "aspectRatio": 14.615384615384613,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "top",
+              "classification": "horizontal-band",
+              "areaRatio": 0.10977777777777778
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i8",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 40.800000000000004,
+              "y": 109.8,
+              "width": 876.0000000000001,
+              "height": 36.000000000000014,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.06083333333333337,
+            "aspectRatio": 24.33333333333333,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "top",
+              "classification": "horizontal-band",
+              "areaRatio": 0.06083333333333337
+            },
+            "mediaGeometry": null,
+            "textPreview": "学習内容を説明 → AIが内容を確認 → XPに換算 → ペットが成長",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i9",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 24,
+              "y": 169.2,
+              "width": 594,
+              "height": 243,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.2784375,
+            "aspectRatio": 2.4444444444444446,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "middle",
+              "classification": "left-middle",
+              "areaRatio": 0.2784375
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i10",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 38.4,
+              "y": 181.2,
+              "width": 564,
+              "height": 27,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.029375,
+            "aspectRatio": 20.88888888888889,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "top",
+              "classification": "left-top",
+              "areaRatio": 0.029375
+            },
+            "mediaGeometry": null,
+            "textPreview": "何を点数にする？｜正確性と具体性の2観点",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i11",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 38.4,
+              "y": 219,
+              "width": 565.2,
+              "height": 34.19999999999999,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.037287499999999994,
+            "aspectRatio": 16.526315789473692,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "middle",
+              "classification": "left-middle",
+              "areaRatio": 0.037287499999999994
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i12",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 48,
+              "y": 224.4,
+              "width": 105,
+              "height": 25.80000000000001,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.005225694444444447,
+            "aspectRatio": 4.0697674418604635,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "middle",
+              "classification": "left-middle",
+              "areaRatio": 0.005225694444444447
+            },
+            "mediaGeometry": null,
+            "textPreview": "基本点",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i13",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 154.79999999999998,
+              "y": 225,
+              "width": 357.6,
+              "height": 25.80000000000001,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.01779722222222223,
+            "aspectRatio": 13.860465116279064,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "middle",
+              "classification": "left-middle",
+              "areaRatio": 0.01779722222222223
+            },
+            "mediaGeometry": null,
+            "textPreview": "説明を保存する",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i14",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 518.4,
+              "y": 223.8,
+              "width": 84,
+              "height": 25.80000000000001,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.004180555555555557,
+            "aspectRatio": 3.2558139534883708,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "middle",
+              "classification": "center-middle",
+              "areaRatio": 0.004180555555555557
+            },
+            "mediaGeometry": null,
+            "textPreview": "10 XP",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i15",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 38.4,
+              "y": 258,
+              "width": 565.2,
+              "height": 34.19999999999999,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.037287499999999994,
+            "aspectRatio": 16.526315789473692,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "middle",
+              "classification": "left-middle",
+              "areaRatio": 0.037287499999999994
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i16",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 48,
+              "y": 263.40000000000003,
+              "width": 105,
+              "height": 25.80000000000001,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.005225694444444447,
+            "aspectRatio": 4.0697674418604635,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "middle",
+              "classification": "left-middle",
+              "areaRatio": 0.005225694444444447
+            },
+            "mediaGeometry": null,
+            "textPreview": "正確性",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i17",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 154.79999999999998,
+              "y": 264,
+              "width": 357.6,
+              "height": 25.80000000000001,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.01779722222222223,
+            "aspectRatio": 13.860465116279064,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "middle",
+              "classification": "left-middle",
+              "areaRatio": 0.01779722222222223
+            },
+            "mediaGeometry": null,
+            "textPreview": "主要な主張がおおむね正確",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i18",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 518.4,
+              "y": 262.8,
+              "width": 84,
+              "height": 25.80000000000001,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.004180555555555557,
+            "aspectRatio": 3.2558139534883708,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "middle",
+              "classification": "center-middle",
+              "areaRatio": 0.004180555555555557
+            },
+            "mediaGeometry": null,
+            "textPreview": "＋15 XP",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i19",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 38.4,
+              "y": 297,
+              "width": 565.2,
+              "height": 34.19999999999999,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.037287499999999994,
+            "aspectRatio": 16.526315789473692,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "middle",
+              "classification": "left-middle",
+              "areaRatio": 0.037287499999999994
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i20",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 48,
+              "y": 302.40000000000003,
+              "width": 105,
+              "height": 25.80000000000001,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.005225694444444447,
+            "aspectRatio": 4.0697674418604635,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "middle",
+              "classification": "left-middle",
+              "areaRatio": 0.005225694444444447
+            },
+            "mediaGeometry": null,
+            "textPreview": "十分具体的",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i21",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 154.79999999999998,
+              "y": 303,
+              "width": 357.6,
+              "height": 25.80000000000001,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.01779722222222223,
+            "aspectRatio": 13.860465116279064,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "middle",
+              "classification": "left-middle",
+              "areaRatio": 0.01779722222222223
+            },
+            "mediaGeometry": null,
+            "textPreview": "具体的な事実・数値・手順・因果関係",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i22",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 518.4,
+              "y": 301.8,
+              "width": 84,
+              "height": 25.80000000000001,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.004180555555555557,
+            "aspectRatio": 3.2558139534883708,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "middle",
+              "classification": "center-middle",
+              "areaRatio": 0.004180555555555557
+            },
+            "mediaGeometry": null,
+            "textPreview": "＋10 XP",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i23",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 38.4,
+              "y": 336,
+              "width": 565.2,
+              "height": 34.19999999999999,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.037287499999999994,
+            "aspectRatio": 16.526315789473692,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "bottom",
+              "classification": "left-bottom",
+              "areaRatio": 0.037287499999999994
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i24",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 48,
+              "y": 341.4,
+              "width": 105,
+              "height": 25.80000000000001,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.005225694444444447,
+            "aspectRatio": 4.0697674418604635,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "bottom",
+              "classification": "left-bottom",
+              "areaRatio": 0.005225694444444447
+            },
+            "mediaGeometry": null,
+            "textPreview": "一部具体的",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i25",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 154.79999999999998,
+              "y": 342,
+              "width": 357.6,
+              "height": 25.80000000000001,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.01779722222222223,
+            "aspectRatio": 13.860465116279064,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "bottom",
+              "classification": "left-bottom",
+              "areaRatio": 0.01779722222222223
+            },
+            "mediaGeometry": null,
+            "textPreview": "内容はあるが、対象や条件の説明が不足",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i26",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 518.4,
+              "y": 340.8,
+              "width": 84,
+              "height": 25.80000000000001,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.004180555555555557,
+            "aspectRatio": 3.2558139534883708,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "bottom",
+              "classification": "center-bottom",
+              "areaRatio": 0.004180555555555557
+            },
+            "mediaGeometry": null,
+            "textPreview": "＋5 XP",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i27",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 42,
+              "y": 381.6,
+              "width": 555,
+              "height": 22.80000000000001,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.024409722222222232,
+            "aspectRatio": 24.342105263157883,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "bottom",
+              "classification": "left-bottom",
+              "areaRatio": 0.024409722222222232
+            },
+            "mediaGeometry": null,
+            "textPreview": "※具体性の加点は、正確性を確認できた場合のみ。",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i28",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 24,
+              "y": 423,
+              "width": 594,
+              "height": 75,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.0859375,
+            "aspectRatio": 7.92,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "bottom",
+              "classification": "left-bottom",
+              "areaRatio": 0.0859375
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i29",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 38.4,
+              "y": 432,
+              "width": 564,
+              "height": 21.600000000000023,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.023500000000000024,
+            "aspectRatio": 26.111111111111082,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "bottom",
+              "classification": "left-bottom",
+              "areaRatio": 0.023500000000000024
+            },
+            "mediaGeometry": null,
+            "textPreview": "成長への換算例：10 ＋ 15 ＋ 10 ＝ 35 XP",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i30",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 39.6,
+              "y": 459.6,
+              "width": 562.8000000000001,
+              "height": 27,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.029312500000000005,
+            "aspectRatio": 20.84444444444445,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "bottom",
+              "classification": "left-bottom",
+              "areaRatio": 0.029312500000000005
+            },
+            "mediaGeometry": null,
+            "textPreview": "文字数やキーワードの数では加点しない。確認が必要な場合も基本10 XP。",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i31",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 630,
+              "y": 169.2,
+              "width": 306,
+              "height": 328.8,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.19408333333333333,
+            "aspectRatio": 0.9306569343065693,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "bottom",
+              "classification": "right-bottom",
+              "areaRatio": 0.19408333333333333
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i32",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 645,
+              "y": 181.8,
+              "width": 276,
+              "height": 24,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.012777777777777779,
+            "aspectRatio": 11.5,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "top",
+              "classification": "right-top",
+              "areaRatio": 0.012777777777777779
+            },
+            "mediaGeometry": null,
+            "textPreview": "点数と、その理由を表示",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i33",
+            "kind": "image",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 655.8000000000001,
+              "y": 216,
+              "width": 254.39999999999998,
+              "height": 202.2,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.09922777777777776,
+            "aspectRatio": 1.258160237388724,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "middle",
+              "classification": "right-middle",
+              "areaRatio": 0.09922777777777776
+            },
+            "mediaGeometry": {
+              "mediaType": "image",
+              "boundsPt": {
+                "x": 655.8000000000001,
+                "y": 216,
+                "width": 254.39999999999998,
+                "height": 202.2,
+                "rotatedOrSkewed": false
+              },
+              "frameAspectRatio": 1.258160237388724,
+              "contentAspectRatioEstimate": 0.16076483748807463,
+              "occupiedAreaRatio": 0.09922777777777776,
+              "panel": {
+                "horizontal": "right",
+                "vertical": "middle",
+                "classification": "right-middle",
+                "areaRatio": 0.09922777777777776
+              },
+              "crop": {
+                "left": 0.05,
+                "right": 0.050000012,
+                "top": 0.438,
+                "bottom": 0.44700006,
+                "visibleWidthFraction": 0.8999999879999999,
+                "visibleHeightFraction": 0.11499994000000008,
+                "visibleAreaFraction": 0.10349994462000078
+              }
+            },
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i34",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 646.8000000000001,
+              "y": 426,
+              "width": 273,
+              "height": 25.19999999999999,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.013270833333333327,
+            "aspectRatio": 10.833333333333337,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "bottom",
+              "classification": "right-bottom",
+              "areaRatio": 0.013270833333333327
+            },
+            "mediaGeometry": null,
+            "textPreview": "画面確認用の固定応答による表示例",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p2_i35",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 646.8000000000001,
+              "y": 451.8,
+              "width": 273,
+              "height": 34.80000000000001,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.018326388888888896,
+            "aspectRatio": 7.844827586206894,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "bottom",
+              "classification": "right-bottom",
+              "areaRatio": 0.018326388888888896
+            },
+            "mediaGeometry": null,
+            "textPreview": "AIの判断には誤りがあり得るため、 成績・能力の判定には使わない。",
+            "mediaIdentity": null
+          }
+        ],
+        "contentBearingObjectIds": [
+          "p2_i3",
+          "p2_i4",
+          "p2_i5",
+          "p2_i6",
+          "p2_i8",
+          "p2_i10",
+          "p2_i12",
+          "p2_i13",
+          "p2_i14",
+          "p2_i16",
+          "p2_i17",
+          "p2_i18",
+          "p2_i20",
+          "p2_i21",
+          "p2_i22",
+          "p2_i24",
+          "p2_i25",
+          "p2_i26",
+          "p2_i27",
+          "p2_i29",
+          "p2_i30",
+          "p2_i32",
+          "p2_i33",
+          "p2_i34",
+          "p2_i35"
+        ],
+        "slideLocalContentObjectIds": [
+          "p2_i3",
+          "p2_i4",
+          "p2_i5",
+          "p2_i6",
+          "p2_i8",
+          "p2_i10",
+          "p2_i12",
+          "p2_i13",
+          "p2_i14",
+          "p2_i16",
+          "p2_i17",
+          "p2_i18",
+          "p2_i20",
+          "p2_i21",
+          "p2_i22",
+          "p2_i24",
+          "p2_i25",
+          "p2_i26",
+          "p2_i27",
+          "p2_i29",
+          "p2_i30",
+          "p2_i32",
+          "p2_i33",
+          "p2_i34",
+          "p2_i35"
+        ],
+        "slideLocalDecorationObjectIds": [
+          "p2_i2",
+          "p2_i7",
+          "p2_i9",
+          "p2_i11",
+          "p2_i15",
+          "p2_i19",
+          "p2_i23",
+          "p2_i28",
+          "p2_i31"
+        ]
+      },
+      "mediaSignature": {
+        "mediaObjectCount": 1,
+        "occupiedAreaRatio": 0.09922777777777776,
+        "dominantObjectId": "p2_i33",
+        "dominantAspectRatio": 0.16076483748807463,
+        "dominantAreaRatio": 0.09922777777777776,
+        "dominantPanel": {
+          "horizontal": "right",
+          "vertical": "middle",
+          "classification": "right-middle",
+          "areaRatio": 0.09922777777777776
+        }
+      },
+      "protectedRegions": [],
+      "attentionReasons": [
+        "MEDIA_OR_EVIDENCE"
+      ]
+    },
+    {
+      "slideId": "p3",
+      "index": 2,
+      "layoutId": "p5",
+      "masterId": "p4",
+      "isSkipped": false,
+      "titlePreview": "3. 課題解決策と作品説明",
+      "effectivePageProperties": {
+        "pageBackgroundFill": {
+          "propertyState": "NOT_RENDERED",
+          "solidFill": {
+            "color": {
+              "rgbColor": {
+                "red": 1,
+                "green": 1,
+                "blue": 1
+              }
+            },
+            "alpha": 1
+          }
+        },
+        "colorScheme": {
+          "colors": [
+            {
+              "type": "DARK1",
+              "color": {
+                "red": 0.14901961,
+                "green": 0.21568628,
+                "blue": 0.28235295
+              }
+            },
+            {
+              "type": "LIGHT1",
+              "color": {
+                "red": 1,
+                "green": 1,
+                "blue": 1
+              }
+            },
+            {
+              "type": "DARK2",
+              "color": {
+                "red": 0.28627452,
+                "green": 0.41568628,
+                "blue": 0.3137255
+              }
+            },
+            {
+              "type": "LIGHT2",
+              "color": {
+                "red": 0.96862745,
+                "green": 0.972549,
+                "blue": 0.98039216
+              }
+            },
+            {
+              "type": "ACCENT1",
+              "color": {
+                "red": 0.45490196,
+                "green": 0.5529412,
+                "blue": 0.70980394
+              }
+            },
+            {
+              "type": "ACCENT2",
+              "color": {
+                "red": 0.28627452,
+                "green": 0.41568628,
+                "blue": 0.3137255
+              }
+            },
+            {
+              "type": "ACCENT3",
+              "color": {
+                "red": 0.7921569,
+                "green": 0.6509804,
+                "blue": 0.3764706
+              }
+            },
+            {
+              "type": "ACCENT4",
+              "color": {
+                "red": 0.64705884,
+                "green": 0.46666667,
+                "blue": 0.4
+              }
+            },
+            {
+              "type": "ACCENT5",
+              "color": {
+                "red": 0.54509807,
+                "green": 0.6,
+                "blue": 0.6784314
+              }
+            },
+            {
+              "type": "ACCENT6",
+              "color": {
+                "red": 0.7137255,
+                "green": 0.7411765,
+                "blue": 0.6313726
+              }
+            },
+            {
+              "type": "HYPERLINK",
+              "color": {
+                "red": 0.27058825,
+                "green": 0.41568628,
+                "blue": 0.627451
+              }
+            },
+            {
+              "type": "FOLLOWED_HYPERLINK",
+              "color": {
+                "red": 0.45490196,
+                "green": 0.3764706,
+                "blue": 0.5019608
+              }
+            },
+            {
+              "type": "TEXT1",
+              "color": {
+                "red": 0.14901961,
+                "green": 0.21568628,
+                "blue": 0.28235295
+              }
+            },
+            {
+              "type": "BACKGROUND1",
+              "color": {
+                "red": 1,
+                "green": 1,
+                "blue": 1
+              }
+            },
+            {
+              "type": "TEXT2",
+              "color": {
+                "red": 0.96862745,
+                "green": 0.972549,
+                "blue": 0.98039216
+              }
+            },
+            {
+              "type": "BACKGROUND2",
+              "color": {
+                "red": 0.28627452,
+                "green": 0.41568628,
+                "blue": 0.3137255
+              }
+            }
+          ]
+        }
+      },
+      "placeholderLineage": [],
+      "effectiveContent": {
+        "directContentObjectIds": [
+          "p3_i3",
+          "p3_i4",
+          "p3_i5",
+          "p3_i6",
+          "p3_i8",
+          "p3_i9",
+          "p3_i10",
+          "p3_i12",
+          "p3_i13",
+          "p3_i15",
+          "p3_i16",
+          "p3_i17",
+          "p3_i18",
+          "p3_i19",
+          "p3_i20",
+          "p3_i22",
+          "p3_i23",
+          "p3_i24",
+          "p3_i25",
+          "p3_i26",
+          "p3_i27",
+          "p3_i28",
+          "p3_i30",
+          "p3_i31",
+          "p3_i32",
+          "p3_i33",
+          "p3_i35"
+        ],
+        "inheritedVisualObjectIds": [],
+        "hasDirectContent": true,
+        "hasInheritedVisual": false
+      },
+      "localComposition": {
+        "objects": [
+          {
+            "objectId": "p3_i2",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 0,
+              "y": 0,
+              "width": 960,
+              "height": 540,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 1,
+            "aspectRatio": 1.7777777777777777,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "middle",
+              "classification": "full-canvas",
+              "areaRatio": 1
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i3",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 26.4,
+              "y": 14.4,
+              "width": 900,
+              "height": 38.400000000000006,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.06666666666666668,
+            "aspectRatio": 23.437499999999996,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "top",
+              "classification": "horizontal-band",
+              "areaRatio": 0.06666666666666668
+            },
+            "mediaGeometry": null,
+            "textPreview": "3. 課題解決策と作品説明",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i4",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 28.8,
+              "y": 58.8,
+              "width": 870,
+              "height": 24,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.04027777777777778,
+            "aspectRatio": 36.25,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "top",
+              "classification": "horizontal-band",
+              "areaRatio": 0.04027777777777778
+            },
+            "mediaGeometry": null,
+            "textPreview": "アーキテクチャ｜画面・AI処理・データ保存の役割と、データの流れ",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i5",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 28.8,
+              "y": 514.8,
+              "width": 840,
+              "height": 15,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.024305555555555556,
+            "aspectRatio": 56,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "bottom",
+              "classification": "center-bottom",
+              "areaRatio": 0.024305555555555556
+            },
+            "mediaGeometry": null,
+            "textPreview": "まなびの森 | AIに教えて、学びを育てる",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i6",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 876,
+              "y": 512.4,
+              "width": 60,
+              "height": 18,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.0020833333333333333,
+            "aspectRatio": 3.3333333333333335,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "bottom",
+              "classification": "right-bottom",
+              "areaRatio": 0.0020833333333333333
+            },
+            "mediaGeometry": null,
+            "textPreview": "3 / 3",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i7",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 24,
+              "y": 102,
+              "width": 252,
+              "height": 336.00000000000006,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.16333333333333336,
+            "aspectRatio": 0.7499999999999999,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "middle",
+              "classification": "left-middle",
+              "areaRatio": 0.16333333333333336
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i8",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 38.4,
+              "y": 115.2,
+              "width": 219.00000000000003,
+              "height": 26.39999999999999,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.011152777777777775,
+            "aspectRatio": 8.295454545454549,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "top",
+              "classification": "left-top",
+              "areaRatio": 0.011152777777777775
+            },
+            "mediaGeometry": null,
+            "textPreview": "利用者のブラウザ",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i9",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 38.4,
+              "y": 152.4,
+              "width": 219.00000000000003,
+              "height": 36,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.015208333333333336,
+            "aspectRatio": 6.083333333333334,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "top",
+              "classification": "left-top",
+              "areaRatio": 0.015208333333333336
+            },
+            "mediaGeometry": null,
+            "textPreview": "Next.js / React TypeScript",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i10",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 38.4,
+              "y": 204,
+              "width": 219.00000000000003,
+              "height": 78,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.0329513888888889,
+            "aspectRatio": 2.807692307692308,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "middle",
+              "classification": "left-middle",
+              "areaRatio": 0.0329513888888889
+            },
+            "mediaGeometry": null,
+            "textPreview": "・席選択・学習タイマー ・説明や回答の入力 ・評価と成長の表示",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i11",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 38.4,
+              "y": 295.2,
+              "width": 217.20000000000002,
+              "height": 63,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.026395833333333334,
+            "aspectRatio": 3.447619047619048,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "bottom",
+              "classification": "left-bottom",
+              "areaRatio": 0.026395833333333334
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i12",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 49.2,
+              "y": 303.59999999999997,
+              "width": 198,
+              "height": 46.19999999999999,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.01764583333333333,
+            "aspectRatio": 4.2857142857142865,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "bottom",
+              "classification": "left-bottom",
+              "areaRatio": 0.01764583333333333
+            },
+            "mediaGeometry": null,
+            "textPreview": "Three.js 3D空間・アバターの描画",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i13",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 38.4,
+              "y": 376.2,
+              "width": 217.20000000000002,
+              "height": 45,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.01885416666666667,
+            "aspectRatio": 4.826666666666667,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "bottom",
+              "classification": "left-bottom",
+              "areaRatio": 0.01885416666666667
+            },
+            "mediaGeometry": null,
+            "textPreview": "study-core（共有ロジック） データ型・成長計算など",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i14",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 372,
+              "y": 102,
+              "width": 264,
+              "height": 180,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.09166666666666666,
+            "aspectRatio": 1.4666666666666666,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "top",
+              "classification": "center-top",
+              "areaRatio": 0.09166666666666666
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i15",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 386.4,
+              "y": 115.2,
+              "width": 235.20000000000005,
+              "height": 26.39999999999999,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.011977777777777775,
+            "aspectRatio": 8.909090909090914,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "top",
+              "classification": "center-top",
+              "areaRatio": 0.011977777777777775
+            },
+            "mediaGeometry": null,
+            "textPreview": "Next.js サーバー",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i16",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 386.4,
+              "y": 152.4,
+              "width": 235.20000000000005,
+              "height": 24,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.01088888888888889,
+            "aspectRatio": 9.800000000000002,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "top",
+              "classification": "center-top",
+              "areaRatio": 0.01088888888888889
+            },
+            "mediaGeometry": null,
+            "textPreview": "API：/api/reflection",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i17",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 386.4,
+              "y": 187.8,
+              "width": 235.20000000000005,
+              "height": 78,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.03538888888888889,
+            "aspectRatio": 3.0153846153846158,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "middle",
+              "classification": "center-middle",
+              "areaRatio": 0.03538888888888889
+            },
+            "mediaGeometry": null,
+            "textPreview": "・ログイン・入力の検証 ・AI利用回数の制限 ・APIキーを管理して呼び出し",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i18",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 278.40000000000003,
+              "y": 156,
+              "width": 90,
+              "height": 38.400000000000006,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.006666666666666668,
+            "aspectRatio": 2.3437499999999996,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "top",
+              "classification": "left-top",
+              "areaRatio": 0.006666666666666668
+            },
+            "mediaGeometry": null,
+            "textPreview": "説明・回答 を送信",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i19",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 291.59999999999997,
+              "y": 191.4,
+              "width": 60,
+              "height": 39,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.0045138888888888885,
+            "aspectRatio": 1.5384615384615385,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "top",
+              "classification": "left-top",
+              "areaRatio": 0.0045138888888888885
+            },
+            "mediaGeometry": null,
+            "textPreview": "⇄",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i20",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 278.40000000000003,
+              "y": 237,
+              "width": 90,
+              "height": 33,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.005729166666666666,
+            "aspectRatio": 2.727272727272727,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "middle",
+              "classification": "left-middle",
+              "areaRatio": 0.005729166666666666
+            },
+            "mediaGeometry": null,
+            "textPreview": "評価・質問 を返す",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i21",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 732,
+              "y": 102,
+              "width": 204,
+              "height": 180,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.07083333333333333,
+            "aspectRatio": 1.1333333333333333,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "top",
+              "classification": "right-top",
+              "areaRatio": 0.07083333333333333
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i22",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 746.4,
+              "y": 115.2,
+              "width": 175.20000000000005,
+              "height": 26.39999999999999,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.008922222222222222,
+            "aspectRatio": 6.63636363636364,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "top",
+              "classification": "right-top",
+              "areaRatio": 0.008922222222222222
+            },
+            "mediaGeometry": null,
+            "textPreview": "OpenAI API",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i23",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 746.4,
+              "y": 160.79999999999998,
+              "width": 175.20000000000005,
+              "height": 95.99999999999997,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.03244444444444444,
+            "aspectRatio": 1.825000000000001,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "top",
+              "classification": "right-top",
+              "areaRatio": 0.03244444444444444
+            },
+            "mediaGeometry": null,
+            "textPreview": "・正確性・具体性の判断 ・判断理由を返す ・質問・反応を生成",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i24",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 646.8000000000001,
+              "y": 156,
+              "width": 81.60000000000002,
+              "height": 32.400000000000006,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.005100000000000002,
+            "aspectRatio": 2.5185185185185186,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "top",
+              "classification": "right-top",
+              "areaRatio": 0.005100000000000002
+            },
+            "mediaGeometry": null,
+            "textPreview": "内容を送信",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i25",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 655.1999999999999,
+              "y": 191.4,
+              "width": 66,
+              "height": 39,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.004965277777777778,
+            "aspectRatio": 1.6923076923076923,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "top",
+              "classification": "right-top",
+              "areaRatio": 0.004965277777777778
+            },
+            "mediaGeometry": null,
+            "textPreview": "⇄",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i26",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 646.8000000000001,
+              "y": 237,
+              "width": 81.60000000000002,
+              "height": 33,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.005194444444444446,
+            "aspectRatio": 2.4727272727272736,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "middle",
+              "classification": "right-middle",
+              "areaRatio": 0.005194444444444446
+            },
+            "mediaGeometry": null,
+            "textPreview": "判断結果を 返す",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i27",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 466.2,
+              "y": 289.8,
+              "width": 60.00000000000006,
+              "height": 37.19999999999999,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.004305555555555558,
+            "aspectRatio": 1.6129032258064537,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "middle",
+              "classification": "center-middle",
+              "areaRatio": 0.004305555555555558
+            },
+            "mediaGeometry": null,
+            "textPreview": "⇅",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i28",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 527.4,
+              "y": 294.59999999999997,
+              "width": 300,
+              "height": 33,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.019097222222222224,
+            "aspectRatio": 9.090909090909092,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "middle",
+              "classification": "right-middle",
+              "areaRatio": 0.019097222222222224
+            },
+            "mediaGeometry": null,
+            "textPreview": "認証確認・AI利用枠の予約",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i29",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 372,
+              "y": 336,
+              "width": 564,
+              "height": 102,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.11097222222222222,
+            "aspectRatio": 5.529411764705882,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "bottom",
+              "classification": "right-bottom",
+              "areaRatio": 0.11097222222222222
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i30",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 386.4,
+              "y": 346.2,
+              "width": 528,
+              "height": 25.19999999999999,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.025666666666666657,
+            "aspectRatio": 20.952380952380963,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "bottom",
+              "classification": "right-bottom",
+              "areaRatio": 0.025666666666666657
+            },
+            "mediaGeometry": null,
+            "textPreview": "Supabase｜認証・保存・リアルタイム同期",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i31",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 386.4,
+              "y": 380.4,
+              "width": 528,
+              "height": 48,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.04888888888888889,
+            "aspectRatio": 11,
+            "panel": {
+              "horizontal": "right",
+              "vertical": "bottom",
+              "classification": "right-bottom",
+              "areaRatio": 0.04888888888888889
+            },
+            "mediaGeometry": null,
+            "textPreview": "Auth：ログイン Postgres：学習記録・ペット・XP Realtime：在室・学習状態 RLS：本人／同じ部屋の情報だけ参照",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i32",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 274.8,
+              "y": 335.4,
+              "width": 94.80000000000001,
+              "height": 33,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.0060347222222222234,
+            "aspectRatio": 2.872727272727273,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "bottom",
+              "classification": "left-bottom",
+              "areaRatio": 0.0060347222222222234
+            },
+            "mediaGeometry": null,
+            "textPreview": "認証・保存 在室同期",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i33",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 291,
+              "y": 369.6,
+              "width": 63,
+              "height": 39,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.0047395833333333335,
+            "aspectRatio": 1.6153846153846154,
+            "panel": {
+              "horizontal": "left",
+              "vertical": "bottom",
+              "classification": "left-bottom",
+              "areaRatio": 0.0047395833333333335
+            },
+            "mediaGeometry": null,
+            "textPreview": "⇄",
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i34",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-decoration",
+            "contentBearing": false,
+            "boundsPt": {
+              "x": 24,
+              "y": 452.4,
+              "width": 912,
+              "height": 45.60000000000002,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.08022222222222226,
+            "aspectRatio": 19.99999999999999,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "bottom",
+              "classification": "horizontal-band",
+              "areaRatio": 0.08022222222222226
+            },
+            "mediaGeometry": null,
+            "textPreview": null,
+            "mediaIdentity": null
+          },
+          {
+            "objectId": "p3_i35",
+            "kind": "shape",
+            "placeholder": null,
+            "classification": "slide-local-content",
+            "contentBearing": true,
+            "boundsPt": {
+              "x": 38.4,
+              "y": 463.2,
+              "width": 882,
+              "height": 25.19999999999999,
+              "rotatedOrSkewed": false
+            },
+            "areaRatio": 0.04287499999999998,
+            "aspectRatio": 35.000000000000014,
+            "panel": {
+              "horizontal": "center",
+              "vertical": "bottom",
+              "classification": "horizontal-band",
+              "areaRatio": 0.04287499999999998
+            },
+            "mediaGeometry": null,
+            "textPreview": "設計の要点：AIキーはサーバー内で管理。学習本文は部屋に共有せず、AIが使えないときも記録を継続。",
+            "mediaIdentity": null
+          }
+        ],
+        "contentBearingObjectIds": [
+          "p3_i3",
+          "p3_i4",
+          "p3_i5",
+          "p3_i6",
+          "p3_i8",
+          "p3_i9",
+          "p3_i10",
+          "p3_i12",
+          "p3_i13",
+          "p3_i15",
+          "p3_i16",
+          "p3_i17",
+          "p3_i18",
+          "p3_i19",
+          "p3_i20",
+          "p3_i22",
+          "p3_i23",
+          "p3_i24",
+          "p3_i25",
+          "p3_i26",
+          "p3_i27",
+          "p3_i28",
+          "p3_i30",
+          "p3_i31",
+          "p3_i32",
+          "p3_i33",
+          "p3_i35"
+        ],
+        "slideLocalContentObjectIds": [
+          "p3_i3",
+          "p3_i4",
+          "p3_i5",
+          "p3_i6",
+          "p3_i8",
+          "p3_i9",
+          "p3_i10",
+          "p3_i12",
+          "p3_i13",
+          "p3_i15",
+          "p3_i16",
+          "p3_i17",
+          "p3_i18",
+          "p3_i19",
+          "p3_i20",
+          "p3_i22",
+          "p3_i23",
+          "p3_i24",
+          "p3_i25",
+          "p3_i26",
+          "p3_i27",
+          "p3_i28",
+          "p3_i30",
+          "p3_i31",
+          "p3_i32",
+          "p3_i33",
+          "p3_i35"
+        ],
+        "slideLocalDecorationObjectIds": [
+          "p3_i2",
+          "p3_i7",
+          "p3_i11",
+          "p3_i14",
+          "p3_i21",
+          "p3_i29",
+          "p3_i34"
+        ]
+      },
+      "mediaSignature": {
+        "mediaObjectCount": 0,
+        "occupiedAreaRatio": 0,
+        "dominantObjectId": null,
+        "dominantAspectRatio": null,
+        "dominantAreaRatio": null,
+        "dominantPanel": null
+      },
+      "protectedRegions": [],
+      "attentionReasons": []
+    }
+  ],
+  "placeholders": {},
+  "source": {
+    "presentation": {
+      "id": "1KFMhOph_IXU2UqvVP-WOxMQgfLzbv2nUmqeDU-dTR2Q",
+      "title": "まなびの森｜課題解決策と作品説明",
+      "revisionId": "nWwOCrv69pJR2Q",
+      "locale": "ja-JP",
+      "pageSizePt": {
+        "width": 960,
+        "height": 540
+      },
+      "slideCount": 3,
+      "slideIds": [
+        "p1",
+        "p2",
+        "p3"
+      ]
+    },
+    "snapshotSha256": "25c7151ff3d2a3a08556345239b8b7a3f632d6241722ff183c836f1be7c161c8"
+  }
+}

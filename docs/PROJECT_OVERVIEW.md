@@ -52,7 +52,7 @@ flowchart LR
 | 認証・プロフィール | Googleログイン、表示名、アバター、設定 | Supabase AuthのPKCE callbackと表示名・公開設定を実装済み。公開設定は追加migrationの適用後に実動作を再確認 |
 | ルーム同期 | ルーム参加、席、在室・学習状態の同期 | Supabase Realtime Presenceと公開ルーム座席予約を実装。公開範囲migrationの適用後に再確認 |
 | 学習データ | セッション、振り返り、ペット状態の永続化 | Supabase読み書きとRLS migrationを実装・保存確認済み。未接続時は `localStorage` デモ |
-| AIペット | 学習への質問、応答、説明を助けるフィードバック | 現在はデモ応答。外部AI未接続 |
+| AIペット | 学習への質問、応答、説明を助けるフィードバック | OpenAI接続・DB利用枠・任意の回答・会話保存を実装済み。AI migrationの実DB適用と認証済み動作確認が必要 |
 | 安全運用 | 通報・ブロック・管理者対応、データ削除 | 接続コードとmigrationを実装済み。Supabaseへのmigration適用、管理者ID・Secret key設定、実動作確認が必要 |
 | ネイティブアプリ | iOS・Android向け画面、通知等の端末機能 | 後続段階。Expo + React Nativeを想定 |
 
@@ -145,4 +145,4 @@ Implemented: Next.js and TypeScript web app, mobile-oriented study room, seat se
 
 Required before public use: apply all migrations through 20261018000001 in order; configure moderator server environment; verify invite room access, reporting, and blocking with authenticated users. The privacy page is a prototype notice and still needs operator identity, contact information, retention periods, and the moderation response process.
 
-Not yet implemented: a production external AI integration with usage limits. The AI reflection screen currently uses a demo response and does not send reflection text to an external AI. Invite rooms support 4 participants and codes expire after 7 days; user testing and database migration application are still required.
+2026-10-26: External AI reflection code is implemented using the server-side OpenAI Responses API with gpt-6-luna, authentication, database-backed limits, an optional answer to one question, and atomic conversation/XP saving. Apply `20261026000000_ai_reflection.sql` before use. Model access was confirmed without inference; authenticated end-to-end use remains unverified until the migration is applied. Manual recording remains available without AI. Invite rooms support 4 participants and codes expire after 7 days; user testing and database migration application are still required.

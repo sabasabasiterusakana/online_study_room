@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import dynamic from "next/dynamic";
 import AccountControl, { type AccountPreferences } from "./account-control";
 import InviteRoomPanel from "./invite-room-panel";
+import ReflectionForm, { type ReflectionDraft } from "./reflection-form";
+import ReflectionAssessmentSummary from "./reflection-assessment";
 import { useRoomPresence } from "./use-room-presence";
 import { createClient as createSupabaseClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/shared";
 import { PUBLIC_ROOM_ID } from "@/lib/supabase/rooms";
-import { deleteStudyLog, loadStudyData, loadStudyRewards, saveStudyData } from "@/lib/supabase/study-data";
+import { deleteStudyLog, loadStudyData, loadStudyRewards, saveStudyData, saveLessonReflection } from "@/lib/supabase/study-data";
 import {
   calculatePetGrowth,
   getStudyPoints,
@@ -194,15 +196,21 @@ function getStudyStreak(logs: StudyLog[], today = new Date()) {
   return streak;
 }
 
-function getFeedback(reflection: string, topic: string) {
-  const hasExample = /(たとえば|例えば|具体例|例をあげ)/.test(reflection);
-  if (reflection.trim().length < 24) return `教えてくれてありがとう。「${topic}」はどんなときに使える考え方なのかな？ ひとつ例を思い出せる？`;
-  if (hasExample) return `具体例もつけて説明してくれたから、まめにもイメージできたよ。${topic}の考え方、別の問題でも使えそうかな？`;
-  return `自分の言葉で順番に整理できているね。${topic}でいちばん大事だと思ったところを、もう一度教えてくれる？`;
-}
-
 export default function StudyApp() {
   const [state, setState] = useState<AppState>(initialState);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const reflectionSavingRef = useRef(false);
+  const [reflectionSaving, setReflectionSaving] = useState(false);
+  const reflectionFormSnapshotRef = useRef("");
+  const reflectionDraftIdRef = useRef<{ target: string; id: string; createdAt: string } | null>(null);
+  const cloudSaveQueueRef = useRef<Promise<unknown>>(Promise.resolve());
+  const cloudPersistedLogsRef = useRef(new Map<string, string>());
+  function queueCloudSave<T,>(operation: () => Promise<T>): Promise<T> {
+    const task = cloudSaveQueueRef.current.catch(() => {}).then(operation);
+    cloudSaveQueueRef.current = task.catch(() => {});
+    return task;
+  }
   const finishingSessionRef = useRef(false);
   const rewardSyncInFlightRef = useRef(new Set<string>());
   const [selectedCapacity, setSelectedCapacity] = useState<PublicRoomOption["capacity"]>(4);
@@ -217,7 +225,6 @@ export default function StudyApp() {
   const [reflectionLogId, setReflectionLogId] = useState<string | null>(null);
   const [editingLogId, setEditingLogId] = useState<string | null>(null);
   const [editingLogBody, setEditingLogBody] = useState("");
-  const [feedback, setFeedback] = useState("");
   const [notice, setNotice] = useState("");
   const [noticeKey, setNoticeKey] = useState(0);
   const [now, setNow] = useState(new Date());
@@ -295,6 +302,7 @@ export default function StudyApp() {
             setNotice("週間目標をクラウドから読み込めません。最新の目標設定migrationを適用してください。");
             setNoticeKey((key) => key + 1);
           }
+          cloudPersistedLogsRef.current = new Map(cloud.logs.map((log) => [log.id, JSON.stringify(log)]));
           setState((current) => ({ ...current, logs: cloud.logs, pet: cloud.pet, capacity: 4, timerSeconds: 0, timerRunning: false, timerStartedAt: null }));
           setCloudReady(true);
         } catch {
@@ -318,11 +326,16 @@ export default function StudyApp() {
   }, [mounted, state]);
 
   useEffect(() => {
-    if (!cloudReady || !cloudUserId) return;
+    if (!cloudReady || !cloudUserId || reflectionSavingRef.current) return;
     const supabase = createSupabaseClient();
     if (!supabase) return;
-    void (async () => {
-      await saveStudyData(supabase, cloudUserId, state.logs, state.pet);
+    void queueCloudSave(async () => {
+      if (reflectionSavingRef.current) return;
+      // Do not overwrite an unchanged log or XP after an uncertain RPC reply.
+      // Only the explicit reflection transaction writes reflection growth.
+      const changedLogs = state.logs.filter((log) => cloudPersistedLogsRef.current.get(log.id) !== JSON.stringify(log));
+      await saveStudyData(supabase, cloudUserId, changedLogs, state.pet, { preserveGrowth: true });
+      changedLogs.forEach((log) => cloudPersistedLogsRef.current.set(log.id, JSON.stringify(log)));
       const pendingRewards = state.logs.filter((log) => log.rewardPending && log.minutes > 0 && !rewardSyncInFlightRef.current.has(log.id));
       pendingRewards.forEach((log) => rewardSyncInFlightRef.current.add(log.id));
       try {
@@ -344,7 +357,7 @@ export default function StudyApp() {
       } finally {
         pendingRewards.forEach((log) => rewardSyncInFlightRef.current.delete(log.id));
       }
-    })().catch(() => {
+    }).catch(() => {
       setNotice("学習記録かポイントをクラウドに保存できません。通信と最新の報酬migrationを確認してください。");
       setNoticeKey((key) => key + 1);
     });
@@ -383,11 +396,12 @@ export default function StudyApp() {
   const savedLogs = state.logs.filter((log) => log.saved).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const filteredSavedLogs = savedLogs.filter((log) => {
     const query = recordQuery.trim().toLocaleLowerCase("ja-JP");
-    const matchesQuery = !query || `${log.subject} ${log.topic} ${log.body} ${log.feedback ?? ""}`.toLocaleLowerCase("ja-JP").includes(query);
+    const matchesQuery = !query || `${log.subject} ${log.topic} ${log.body} ${log.reaction ?? ""} ${log.question ?? ""} ${log.answer ?? ""} ${log.feedback ?? ""}`.toLocaleLowerCase("ja-JP").includes(query);
     return matchesQuery && (recordSubject === "すべて" || log.subject === recordSubject);
   });
   const pendingReflectionLogs = state.logs.filter((log) => !log.saved && log.minutes > 0).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const activeReflectionLog = pendingReflectionLogs.find((log) => log.id === reflectionLogId) ?? pendingReflectionLogs[0] ?? null;
+  reflectionFormSnapshotRef.current = JSON.stringify([view, activeReflectionLog?.id, activeReflectionLog?.subject ?? state.subject, activeReflectionLog?.topic ?? state.topic, reflection]);
   const timerSeconds = state.timerSeconds + (state.timerRunning && state.timerStartedAt
     ? Math.max(0, Math.floor((clockNow - state.timerStartedAt) / 1000))
     : 0);
@@ -486,7 +500,6 @@ export default function StudyApp() {
 
   function changeView(nextView: View) {
     setView(nextView);
-    setFeedback("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -614,36 +627,54 @@ export default function StudyApp() {
     setTimerPanelOpen(true);
   }
 
-  function submitReflection(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const text = reflection.trim();
-    if (!text) { toast("今日わかったことを、ひとこと書いてみよう。"); return; }
-    setFeedback(getFeedback(text, activeReflectionLog?.topic ?? state.topic));
-  }
-
-  function saveReflection() {
-    if (!reflection.trim()) return;
-    const growth = calculatePetGrowth(state.pet, reflection);
+  async function saveReflection(draft: ReflectionDraft) {
+    if (reflectionSavingRef.current) throw new Error("Save in progress");
+    reflectionSavingRef.current = true;
+    setReflectionSaving(true);
+    const formSnapshot = reflectionFormSnapshotRef.current;
     const existing = activeReflectionLog;
+    const target = existing?.id ?? `${state.subject}:${state.topic}`;
+    if (reflectionDraftIdRef.current?.target !== target) reflectionDraftIdRef.current = { target, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
+    const identity = reflectionDraftIdRef.current;
     const log: StudyLog = existing
-      ? { ...existing, body: reflection.trim(), saved: true }
-      : { id: crypto.randomUUID(), subject: state.subject, topic: state.topic || "今日の学び", body: reflection.trim(), createdAt: new Date().toISOString(), minutes: 0, saved: true };
-    setState((current) => ({
-      ...current,
-      pet: {
-        ...growth.progress,
-        points: current.pet.points,
-        ownedCosmetics: current.pet.ownedCosmetics,
-        equippedAvatarCosmetic: current.pet.equippedAvatarCosmetic,
-        equippedPetCosmetic: current.pet.equippedPetCosmetic,
-      },
-      logs: existing ? current.logs.map((item) => item.id === existing.id ? log : item) : [log, ...current.logs],
-    }));
-    setFeedback("");
-    setReflection("");
-    setReflectionLogId(null);
-    if (growth.levelsGained) toast(`まめが成長したよ！ +${growth.experienceGained} XP`);
-    else toast(`ふりかえりを保存したよ。まめに +${growth.experienceGained} XP`);
+      ? { ...existing, ...draft, saved: true }
+      : { id: identity.id, subject: state.subject, topic: state.topic || "今日の学び", ...draft, createdAt: identity.createdAt, minutes: 0, saved: true };
+    try {
+      await cloudSaveQueueRef.current;
+      const base = stateRef.current;
+      const growth = calculatePetGrowth(base.pet, `${draft.body}\n${draft.answer}`, draft.assessment);
+      let result = { level: growth.progress.level, experience: growth.progress.experience, experienceGained: growth.experienceGained, levelsGained: growth.levelsGained };
+      if (isSupabaseConfigured()) {
+        const supabase = createSupabaseClient();
+        if (!supabase || !cloudReady || !cloudUserId) throw new Error("Not signed in");
+        result = await queueCloudSave(async () => {
+          try { return await saveLessonReflection(supabase, log); }
+          catch (error) {
+            const code = error && typeof error === "object" && "code" in error ? error.code : "";
+            if (!["PGRST202", "42883"].includes(String(code)) || draft.assessment) throw error;
+            // Old databases still support manual records. The stable log ID and
+            // absolute pet snapshot make a retry of this same draft idempotent.
+            await saveStudyData(supabase, cloudUserId, existing ? base.logs.map((item) => item.id === log.id ? log : item) : [log, ...base.logs], growth.progress);
+            return result;
+          }
+        });
+        cloudPersistedLogsRef.current.set(log.id, JSON.stringify(log));
+      } else {
+        const next = { ...base, logs: existing ? base.logs.map((item) => item.id === log.id ? log : item) : [log, ...base.logs], pet: growth.progress };
+        localStorage.setItem(STORE_KEY, JSON.stringify(next));
+      }
+      setState((current) => ({
+        ...current,
+        pet: { ...current.pet, level: result.level, experience: result.experience },
+        logs: current.logs.some((item) => item.id === log.id) ? current.logs.map((item) => item.id === log.id ? log : item) : [log, ...current.logs],
+      }));
+      if (reflectionFormSnapshotRef.current === formSnapshot) {
+        setReflection("");
+        setReflectionLogId(null);
+      }
+      if (reflectionDraftIdRef.current === identity) reflectionDraftIdRef.current = null;
+      toast(result.levelsGained ? `まめが成長したよ！ +${result.experienceGained} XP` : `ふりかえりを保存したよ。まめに +${result.experienceGained} XP`);
+    } finally { reflectionSavingRef.current = false; setReflectionSaving(false); }
   }
 
   async function removeLog(logId: string) {
@@ -662,15 +693,15 @@ export default function StudyApp() {
   }
 
   function saveLogEdit(logId: string) {
-    setState((current) => ({ ...current, logs: current.logs.map((log) => log.id === logId ? { ...log, body: editingLogBody.trim() } : log) }));
+    setState((current) => ({ ...current, logs: current.logs.map((log) => log.id === logId ? { ...log, body: editingLogBody.trim(), reaction: "", question: "", answer: "", feedback: "", responseSource: "manual", assessment: null } : log) }));
     setEditingLogId(null);
     setEditingLogBody("");
     toast("振り返りを保存しました。");
   }
 
   function exportRecords() {
-    const csv = ["日付,教科,内容,学習時間(分),ふりかえり", ...savedLogs.map((log) => [
-      new Date(log.createdAt).toLocaleDateString("ja-JP"), log.subject, log.topic, log.minutes, log.body,
+    const csv = ["日付,教科,内容,学習時間(分),ふりかえり,まめの反応,質問,回答,フィードバック,応答元", ...savedLogs.map((log) => [
+      new Date(log.createdAt).toLocaleDateString("ja-JP"), log.subject, log.topic, log.minutes, log.body, log.reaction, log.question, log.answer, log.feedback, log.responseSource, log.assessment?.accuracy, log.assessment?.accuracyReason, log.assessment?.specificity, log.assessment?.specificityReason,
     ].map((cell) => `"${String(cell ?? "").replaceAll('"', '""')}"`).join(","))].join("\n");
     const href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
@@ -820,7 +851,7 @@ export default function StudyApp() {
 
         {view === "room" && <section className="immersive-room" aria-label={state.roomName}>
           <div className="immersive-room-top"><button type="button" className="room-exit-button" onClick={leaveRoom} aria-label="部屋を出る">← <span>部屋一覧</span></button>{state.roomKind === "solo" ? <div className="room-status"><i />ひとりの集中室</div> : <details className="room-members-menu"><summary className="room-status"><i />{roomCount} / {state.capacity}人 <span>参加者</span></summary><div className="room-members-popover"><b>部屋のみんな · 今日の勉強時間</b>{otherRoomMembers.length ? <ul>{otherRoomMembers.map((member) => <li key={member.user_id}><div><strong>{member.nickname}</strong><small>{member.seat_id}</small></div><p>{member.is_studying ? "勉強中" : "在室中"}</p><span>{member.today_study_minutes === null ? "今日の勉強時間は非公開" : `今日 ${durationLabel(member.today_study_minutes)}`}</span></li>)}</ul> : <p className="room-members-empty">ほかの参加者はいません。</p>}</div></details>}<button type="button" className="room-top-help" onClick={() => { setRoomPanelTab("help"); setTimerPanelOpen(true); }} aria-label="操作方法">?</button></div>
-          <div className="immersive-room-scene"><RoomScene seats={seatOptions} selectedSeat={seatChosen ? state.seat : null} busySeats={busySeats} pets={roomPets} theme={state.roomTheme} onSelectSeat={selectRoomSeat} /></div>
+          <div className="immersive-room-scene"><RoomScene seats={seatOptions} selectedSeat={seatChosen ? state.seat : null} busySeats={busySeats} ownAppearance={state.pet.avatarAppearance} ownAvatarCosmetic={state.pet.equippedAvatarCosmetic} pets={roomPets} theme={state.roomTheme} onSelectSeat={selectRoomSeat} /></div>
           {!seatChosen && <div className="room-seat-prompt"><span>緑の「空席」札が座れる場所だよ</span><small>札か家具をタップするか、一覧から席を選べます。</small><button type="button" aria-expanded={seatPickerOpen} aria-controls="room-seat-picker" onClick={() => setSeatPickerOpen((open) => !open)}>{seatPickerOpen ? "席一覧を閉じる" : "席を一覧から選ぶ"}</button></div>}
           <section className="room-seat-picker" id="room-seat-picker" aria-label="席を選ぶ" hidden={!seatPickerOpen || seatChosen}><div className="room-seat-picker-heading"><strong>座る席を選んでね</strong><span>{busySeats.length}席 使用中</span></div><div className="room-seat-picker-list">{seatOptions.map((seat) => { const occupied = busySeats.includes(seat); return <button type="button" key={seat} disabled={occupied} aria-label={occupied ? `${seat}、使用中` : `${seat}を選ぶ`} onClick={() => selectRoomSeat(seat)}><span>{seat}</span><small>{occupied ? "使用中" : "空席"}</small></button>; })}</div></section>
           {seatChosen && !timerPanelOpen && !state.timerRunning && !manualBreakNow && <div className="room-selected-seat" role="status">席についたよ · {state.seat}</div>}
@@ -909,9 +940,11 @@ export default function StudyApp() {
 
         {view === "records" && <section className="content-view" aria-labelledby="records-title">
           <div className="page-title-row"><div><h1 id="records-title">ふりかえる</h1></div></div>
-          {pendingReflectionLogs.length > 0 && <section className="pending-reflections" aria-labelledby="pending-reflections-title"><div><h2 id="pending-reflections-title">学習したことを振り返ろう</h2><p>記録したセッションを選ぶと、その教科と内容に結びつけて保存できます。</p></div><div className="pending-reflection-list">{pendingReflectionLogs.map((log) => <button type="button" key={log.id} aria-pressed={activeReflectionLog?.id === log.id} className={activeReflectionLog?.id === log.id ? "is-active" : ""} onClick={() => { if (reflection.trim() && !window.confirm("入力中の文章を消して、別の学習記録に切り替えますか？")) return; setReflectionLogId(log.id); setReflection(""); setFeedback(""); }}><span><b>{log.subject}</b><small>{log.topic}</small></span><strong>{durationLabel(log.minutes)}</strong></button>)}</div></section>}
+          {pendingReflectionLogs.length > 0 && <section className="pending-reflections" aria-labelledby="pending-reflections-title"><div><h2 id="pending-reflections-title">学習したことを振り返ろう</h2><p>記録したセッションを選ぶと、その教科と内容に結びつけて保存できます。</p></div><div className="pending-reflection-list">{pendingReflectionLogs.map((log) => <button type="button" key={log.id} disabled={reflectionSaving} aria-pressed={activeReflectionLog?.id === log.id} className={activeReflectionLog?.id === log.id ? "is-active" : ""} onClick={() => { if (reflection.trim() && !window.confirm("入力中の文章を消して、別の学習記録に切り替えますか？")) return; setReflectionLogId(log.id); setReflection(""); }}><span><b>{log.subject}</b><small>{log.topic}</small></span><strong>{durationLabel(log.minutes)}</strong></button>)}</div></section>}
 
-          <section className="reflection-card"><div className="reflection-title"><div><h2>今日の学びを教える</h2></div><small>STEP 01 — 03</small></div><div className="reflection-context"><span>∑</span><b>{activeReflectionLog?.subject ?? state.subject}</b><small>{activeReflectionLog?.topic ?? (state.topic || "今日の学び")}</small><button onClick={() => changeView("room")}>変更</button></div><form onSubmit={submitReflection}><label className="input-label" htmlFor="reflection">まめへのおはなし</label><textarea id="reflection" value={reflection} maxLength={700} onChange={(event) => setReflection(event.target.value)} placeholder="今日わかったことを、自分の言葉で書いてみよう。" /><div className="reflection-meta"><span>{reflection.length} / 700</span></div><button className="start-button reflect-button" type="submit">✳　まめに教える <b>→</b></button></form><p className="ai-disclosure">✳　この試作では入力内容を外部AIへ送信せず、デモの質問を表示します。</p>{feedback && <div className="feedback-card" role="status"><span className="feedback-face">ま</span><div><small>まめからのひとこと</small><p>{feedback}</p><button onClick={saveReflection}>ふりかえりを保存する →</button></div></div>}</section>
+          <section className="reflection-card"><div className="reflection-title"><div><h2>今日の学びを教える</h2></div><small>説明 → 質問 → 保存</small></div><div className="reflection-context"><span>∑</span><b>{activeReflectionLog?.subject ?? state.subject}</b><small>{activeReflectionLog?.topic ?? (state.topic || "今日の学び")}</small><button disabled={reflectionSaving} onClick={() => changeView("room")}>変更</button></div>
+            <ReflectionForm key={`${activeReflectionLog?.id ?? "standalone"}:${activeReflectionLog?.subject ?? state.subject}:${activeReflectionLog?.topic ?? state.topic}`} body={reflection} onBodyChange={setReflection} subject={activeReflectionLog?.subject ?? state.subject} topic={activeReflectionLog?.topic ?? (state.topic || "今日の学び")} onSave={saveReflection} />
+          </section>
           <div className="stat-grid"><StatCard label="今週の学習" value={weekMinutes} unit="分" tone="green" symbol="✿" /><StatCard label="学習した日" value={loggedDays} unit="日" tone="peach" symbol="☼" /><StatCard label="まめに教えたこと" value={savedLogs.filter((log) => !!log.body).length} unit="回" tone="lilac" symbol="✳" /></div>
           <div className="record-grid"><section className="chart-card"><div className="subcard-heading"><div><h2>学習のリズム</h2></div><span>今週</span></div><div className="chart-total">{durationLabel(weekMinutes)} <small>の学習を記録</small></div><div className="weekly-chart" role="img" aria-label="今週の曜日ごとの学習時間"><div className="chart-grid-lines"><span>90分</span><i /><span>60分</span><i /><span>30分</span><i /><span>0</span></div><div className="chart-column-list">{weekData.map((day) => <div className={`chart-column ${day.date.toDateString() === new Date().toDateString() ? "is-today" : ""}`} key={day.label} title={`${day.label}曜日：${day.minutes}分`}><span className="chart-value">{day.minutes ? `${day.minutes}分` : ""}</span><div className="column-track"><i style={{ height: `${Math.min(100, day.minutes / Math.max(30, ...weekData.map((entry) => entry.minutes)) * 100)}%` }} /></div><small>{day.label}</small></div>)}</div></div><div className="chart-legend"><i />勉強した時間</div></section>
             <section className="subject-chart-card"><div className="subcard-heading"><div><h2>教科のバランス</h2></div><span>今週</span></div><div className="donut-wrap"><div className="donut-graph" style={{ background: donutGradient(subjectMinutes, totalSubjectMinutes) }}><div><b>{totalSubjectMinutes}</b><small>MIN</small></div></div><div className="subject-list">{subjectMinutes.length ? subjectMinutes.slice(0, 5).map(({ subject, minutes }) => <div key={subject}><i style={{ background: subjectAccent[subject] }} /><span>{subject}</span><b>{Math.round(minutes / totalSubjectMinutes * 100)}%</b></div>) : <p>学習記録はありません。</p>}</div></div></section></div>
@@ -926,7 +959,7 @@ export default function StudyApp() {
                 <div className="history-edit-actions"><button type="button" onClick={() => saveLogEdit(log.id)}>保存</button><button type="button" onClick={() => { setEditingLogId(null); setEditingLogBody(""); }}>キャンセル</button></div>
               </> : <>
                 <b>{log.topic}</b><span>{log.subject}{log.body ? ` · ${log.body.slice(0, 72)}${log.body.length > 72 ? "…" : ""}` : " · 学習セッション"}</span>
-                {log.body && <details className="history-reflection-detail"><summary>振り返り全文</summary><p>{log.body}</p>{log.feedback && <><b>まめからの返事</b><p>{log.feedback}</p></>}</details>}
+                {log.body && <details className="history-reflection-detail"><summary>振り返り全文</summary><p>{log.body}</p>{log.reaction && <p>{log.reaction}</p>}{log.question && <><b>まめからの質問</b><p>{log.question}</p></>}{log.answer && <><b>質問へのお返事</b><p>{log.answer}</p></>}{log.feedback && <><b>まめからの返事</b><p>{log.feedback}</p></>}{log.assessment && <ReflectionAssessmentSummary assessment={log.assessment} historical />}{log.responseSource && <small>{log.responseSource === "openai" ? "OpenAIの返事を含む記録" : "AIを使わない記録"}</small>}</details>}
                 <button type="button" className="edit-log" aria-label="振り返りを編集" onClick={() => { setEditingLogId(log.id); setEditingLogBody(log.body); }}>振り返りを編集</button>
               </>}</div>
               <span className="history-duration">{log.minutes ? durationLabel(log.minutes) : "ふりかえり"}</span><button className="delete-log" onClick={() => removeLog(log.id)} aria-label={`${log.topic}の記録を削除`}>×</button>

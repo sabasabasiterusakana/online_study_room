@@ -32,6 +32,8 @@ Webアプリは Next.js + TypeScript で、ルーム、タイマー、ペット�
 
 ネイティブ版はExpo + React Nativeを想定します。画面UIは各プラットフォームに合わせて作り、学習ロジック・データ型・APIクライアントを共有します。PWA化は初期範囲に含めません。
 
-SupabaseのGoogle OAuth、学習データ保存、公開ルームのPresence同期を実装しています。現在のローカル環境にはSupabase Project URLとPublishable keyが設定されています。公開設定用の追加migrationはSupabase側への適用後に動作確認が必要です。環境変数がないときは試作用データをブラウザの `localStorage` に保存します。招待ルーム、通報・ブロック、外部AIは未接続です。アカウント削除APIは実装済みですが、動作にはサーバー専用キーが必要です。詳細は [Supabase接続手順](docs/SUPABASE_SETUP.md) を参照してください。
+SupabaseのGoogle OAuth、学習データ保存、公開ルームのPresence同期を実装しています。環境変数がないときは試作用データをブラウザの `localStorage` に保存します。招待ルーム、通報・ブロックはmigrationと環境設定後の動作確認が必要です。AIペットはOpenAIへのサーバー接続、任意の回答と最終フィードバック、会話保存、DBでの利用上限を実装済みです。利用には `OPENAI_API_KEY` と `20261026000000_ai_reflection.sql` の適用が必要です。アカウント削除APIにはサーバー専用キーが必要です。詳細は [Supabase接続手順](docs/SUPABASE_SETUP.md) を参照してください。
 
 一般公開前には、認証・永続データベース・アクセス制御・未成年者向けプライバシー説明・管理者用通報対応・運用費上限を接続し、`AGENTS.md` の受け入れ基準を満たしてください。
+
+ペットの成長は、AIが説明の正確性・具体性を確認した結果を使います。キーワードや文の数では加点しません。利用前に `20261026000001_reflection_quality.sql` も適用してください。手動記録や判断保留の場合も基本10 XPを受け取れます。

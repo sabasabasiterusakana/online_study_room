@@ -559,3 +559,22 @@
 .avatar-reference-note{width:min(100%,620px);margin:0;color:#7c8578;font-size:12px;line-height:1.5;text-align:center}
 @media(max-width:480px){.avatar-reference-page{gap:13px;padding:14px 12px calc(18px + env(safe-area-inset-bottom))}.avatar-reference-canvas{height:62svh;min-height:350px}.avatar-reference-views{gap:6px;padding:10px}.avatar-reference-views button{min-height:46px;font-size:13px}.avatar-reference-heading>p:last-child{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.avatar-reference-views button{scroll-behavior:auto;transition:none}}
+.reflection-conversation { margin-top: 20px; }
+.reflection-conversation .feedback-card { margin-bottom: 20px; }
+.reflection-conversation .feedback-card > div { min-width: 0; }
+.reflection-conversation p, .reflection-error, .history-reflection-detail p { overflow-wrap: anywhere; white-space: pre-wrap; }
+.reflection-save-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.reflection-save-actions button { min-height: 44px; max-width: 100%; }
+.reflection-error { margin-top: 16px; padding: 12px; border: 1px solid var(--peach); border-radius: 8px; color: var(--ink); background: var(--paper); }
+.reflection-progress { color: var(--text-secondary); font-size: 13px; }
+.ai-disclosure a { display: inline-block; text-decoration: underline; text-underline-offset: 3px; margin-left: 4px; }
+.reflection-card button:disabled { opacity: .55; cursor: default; }
+.reflection-card .ai-disclosure { font-size: 13px; line-height: 1.7; color: var(--text-secondary); }
+.reflection-card .feedback-card p { font-size: 14px; line-height: 1.7; }
+.reflection-card .feedback-card small { font-size: 12px; }
+.reflection-card .ai-disclosure a { color: var(--green); }
+.reflection-assessment { margin-top: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.reflection-assessment p { margin: 0 0 10px; font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
+.reflection-assessment p:last-child { margin-bottom: 0; }
+.reflection-assessment span { display: block; margin-top: 4px; }
+.reflection-assessment small { display: block; color: var(--text-secondary); font-size: 12px; line-height: 1.7; }

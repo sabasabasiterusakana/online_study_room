@@ -24,6 +24,34 @@ export interface LessonReflection {
   body: string;
   createdAt: string;
   feedback?: string;
+  reaction?: string;
+  question?: string;
+  answer?: string;
+  responseSource?: "openai" | "manual";
+  assessment?: ReflectionAssessment | null;
+}
+
+export type ReflectionAssessment = {
+  accuracy: "supported" | "needs_review" | "uncertain";
+  specificity: "concrete" | "partial" | "vague";
+  accuracyReason: string;
+  specificityReason: string;
+};
+
+export function parseReflectionAssessment(value: unknown): ReflectionAssessment | null {
+  if (!value || typeof value !== "object") return null;
+  const item = value as Record<string, unknown>;
+  if (!["supported", "needs_review", "uncertain"].includes(String(item.accuracy))
+    || !["concrete", "partial", "vague"].includes(String(item.specificity))
+    || typeof item.accuracyReason !== "string" || !item.accuracyReason.trim() || item.accuracyReason.length > 120
+    || typeof item.specificityReason !== "string" || !item.specificityReason.trim() || item.specificityReason.length > 120) return null;
+  return { accuracy: item.accuracy as ReflectionAssessment["accuracy"], specificity: item.specificity as ReflectionAssessment["specificity"], accuracyReason: item.accuracyReason.trim(), specificityReason: item.specificityReason.trim() };
+}
+
+export function getReflectionExperience(assessment?: ReflectionAssessment | null) {
+  const checked = parseReflectionAssessment(assessment);
+  // Concrete misinformation and uncertain claims must not earn a quality bonus.
+  return 10 + (checked?.accuracy === "supported" ? 15 + (checked.specificity === "concrete" ? 10 : checked.specificity === "partial" ? 5 : 0) : 0);
 }
 
 export interface PetProgress {
@@ -263,23 +291,18 @@ export function getExperienceToNextLevel(level: number): number {
 
 /**
  * Awards a small, bounded amount for explaining a concept in the learner's own words.
- * Specific examples and relationships count as reflection cues; response length alone
- * cannot determine the reward.
+ * Accuracy and specificity come from the AI's content assessment. Keywords,
+ * sentence count and text length never earn bonuses. Unassessed records earn 10 XP.
  */
 export function calculatePetGrowth(
   current: PetProgress,
   reflection: string,
+  assessment?: ReflectionAssessment | null,
 ): PetGrowthResult {
   const text = reflection.trim();
   if (!text) return { progress: current, experienceGained: 0, levelsGained: 0 };
 
-  const hasExample = /(たとえば|例えば|例をあげ|具体例)/.test(text);
-  const hasReasoning = /(だから|なぜなら|理由|つまり|比べると|関係)/.test(text);
-  const hasMultipleThoughts = text.split(/[。！？\n]/).filter((part) => part.trim()).length > 1;
-  const experienceGained = Math.min(
-    35,
-    10 + (hasExample ? 10 : 0) + (hasReasoning ? 8 : 0) + (hasMultipleThoughts ? 7 : 0),
-  );
+  const experienceGained = getReflectionExperience(assessment);
 
   let level = Math.max(1, current.level);
   let experience = Math.max(0, current.experience) + experienceGained;
