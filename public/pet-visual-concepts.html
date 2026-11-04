@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ペットの見た目を選ぶ — まなびの森</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f0e8;color:#303e34;font-family:"Yu Gothic",Meiryo,sans-serif;line-height:1.7}main{max-width:1260px;margin:auto;padding:54px 28px 70px}header{max-width:720px;margin-bottom:32px}header small{letter-spacing:.12em;color:#6a786a}h1{font-size:clamp(25px,4vw,36px);line-height:1.45;margin:12px 0}p{color:#626d62;font-size:14px}fieldset{border:0;padding:0;margin:25px 0 30px}legend{font-size:13px;font-weight:bold;margin-bottom:10px}.stages{display:flex;flex-wrap:wrap;gap:8px}label{cursor:pointer;padding:10px 18px;background:#fffdf7;border:1px solid #d5d9cb;border-radius:8px;font-size:13px}label:has(input:checked){background:#e3ebda;border-color:#607957}label:focus-within{outline:3px solid #48653f;outline-offset:3px}input{accent-color:#48653f;margin-right:6px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.concept{background:#fffcf6;border:1px solid #dfded2;border-radius:16px;overflow:hidden}.copy{padding:24px 24px 8px}.eyebrow{font-size:12px;font-weight:bold;color:#72806a}.copy h2{font-size:22px;margin:7px 0}.copy p{margin:7px 0 0;min-height:72px}.art{background:#efeee4;margin:16px 12px 0;border-radius:10px}.art svg{display:block;width:100%;height:auto}.names{display:flex;justify-content:space-around;margin:0 12px;background:#efeee4;border-radius:0 0 10px 10px;padding:0 0 14px;font-size:12px;color:#50614f}.details{padding:20px 24px 24px;margin:0;font-size:13px;color:#626d62}.details b{color:#354a36}.small-preview{display:flex;align-items:center;gap:12px;border-top:1px solid #e5e3d8;margin:0 24px;padding:15px 0}.small-preview svg{width:52px;height:52px;flex:none}.small-preview span{font-size:12px;color:#657160}.note{margin-top:28px;max-width:800px;font-size:13px}.recommend{display:inline-block;border-radius:4px;background:#e6ecd8;color:#4f6646;font-size:11px;padding:2px 7px;margin-left:6px}footer{font-size:12px;color:#737a6e;margin-top:28px}@media(max-width:900px){.grid{grid-template-columns:1fr}.copy p{min-height:0}.concept{max-width:560px;width:100%;margin:auto}.art{max-width:420px;margin:16px auto 0}.names{max-width:420px;margin:auto}main{padding:30px 18px 45px}.copy{padding:22px 22px 8px}}
+</style>
+<main>
+<header><small>まなびの森 / ペットの比較モック</small><h1>そばにいてほしい、<br>勉強の小さな相棒。</h1><p>「まめ・くも・ぽか」の3種類を、同じ顔のバランスと落ち着いた配色で整えた3案です。成長段階を切り替えて見比べられます。</p></header>
+<fieldset><legend>成長した姿も見る</legend><div class="stages"><label><input type="radio" name="stage" value="0" checked>はじめの姿</label><label><input type="radio" name="stage" value="1">レベル5</label><label><input type="radio" name="stage" value="2">レベル10</label></div></fieldset>
+<div class="grid">
+<article class="concept"><div class="copy"><span class="eyebrow">A / やわらかな形<span class="recommend">おすすめ</span></span><h2>まるいマスコット</h2><p>ふっくらした輪郭と小さな足。表情は控えめに、手のひらサイズの相棒らしく。</p></div><div class="art" data-art="a"></div><div class="names"><span>まめ</span><span>くも</span><span>ぽか</span></div><p class="details"><b>画面と3Dで揃えやすい。</b><br>少ない形で特徴を出し、成長すると葉・雲・炎の輪郭が育ちます。</p><div class="small-preview" data-small="a"></div></article>
+<article class="concept"><div class="copy"><span class="eyebrow">B / 面を感じる形</span><h2>ローポリの置き物</h2><p>大きな面と丸みのある角。ブロック調の自習室やアバターとの統一感を重視。</p></div><div class="art" data-art="b"></div><div class="names"><span>まめ</span><span>くも</span><span>ぽか</span></div><p class="details"><b>3Dの部屋になじむ。</b><br>面の色を2〜3色に絞り、成長すると立体の形が少しずつ豊かになります。</p><div class="small-preview" data-small="b"></div></article>
+<article class="concept"><div class="copy"><span class="eyebrow">C / 線を感じる形</span><h2>絵本の精霊</h2><p>やさしい輪郭線と、小さな手足。ノートの余白に住んでいそうな親しみやすさ。</p></div><div class="art" data-art="c"></div><div class="names"><span>まめ</span><span>くも</span><span>ぽか</span></div><p class="details"><b>学習ノートとの相性がよい。</b><br>控えめな線と平らな色。成長時は小さな花や模様が増えます。</p><div class="small-preview" data-small="c"></div></article>
+</div>
+<p class="note">共通：小さくても読める顔、種類ごとに違う輪郭、光らないマットな色。成長を派手さだけで表さず、着せ替えを付けられる余白を残します。</p>
+<footer>このページは見た目の比較用です。成長条件や保存データは変更しません。3D実装時の立体感は、この図を基に調整します。外部画像は使用していません。</footer>
+</main>
+<script>
+const colors={sprout:['#b4cb86','#839e60','#5e7d4c'],cloud:['#fbf8eb','#d7e2d9','#a8bfb1'],ember:['#e8a06d','#ce7954','#f4ce83']};
+const path=(d,fill,extra='')=>`<path d="${d}" fill="${fill}" ${extra}/>`;
+function pet(kind,variant,stage){
+ const [base,shade,accent]=colors[kind];const poly=variant==='b',ink=variant==='c';
+ const edge=ink?'stroke="#59644d" stroke-width="2.2" stroke-linejoin="round"':'';
+ const shape=(d,color)=>path(d,color,edge);
+ let s='<ellipse cx="0" cy="57" rx="35" ry="5" fill="#dce0d0"/>';
+ s+='<g '+(stage===0?'transform="translate(0 9) scale(.88)"':'')+'>';
+ if(kind==='sprout'){
+   s+=shape(poly?'M0 -22L-24 -27L-35 -44L-14 -43L0 -31Z':'M0 -24C-21 -18 -36 -31 -33 -44C-13 -47 -1 -36 0 -24Z',accent);
+   s+=shape(poly?'M0 -25L9 -46L31 -51L27 -32L0 -21Z':'M0 -24C-2 -42 11 -53 32 -49C34 -34 18 -22 0 -24Z',shade);
+   if(stage>0)s+=shape(poly?'M1 -27L-6 -51L1 -66L10 -49Z':'M1 -27C-11 -47 -4 -58 4 -64C16 -49 12 -39 1 -27Z','#9ab775');
+   s+=shape(poly?'M-31 -16L-17 -28L18 -28L34 -12L35 28L20 46L-20 46L-35 29Z':'M-34 1C-34 -36 34 -37 35 0L36 19C37 41 22 48 0 48S-36 40 -36 20Z',base);
+   if(poly)s+=path('M-31 -16L-20 -8L-20 30L-9 46L-20 46L-35 29Z',shade);
+   else if(!ink)s+=path('M-35 13C-32 41 19 47 35 22C31 45 19 48 0 48S-36 40 -35 13Z','#a2ba74');
+ }else if(kind==='cloud'){
+   s+=shape(poly?'M-43 5L-43 -8L-32 -20L-19 -20L-15 -34L0 -42L17 -35L23 -21L36 -19L45 -5L43 24L29 37L-29 37L-43 24Z':'M-40 4C-49 -15 -31 -29 -18 -22C-18 -47 15 -48 22 -24C44 -31 53 -9 42 5C53 27 35 42 20 37C10 44 -9 44 -20 37C-42 44 -53 20 -40 4Z',base);
+   if(poly)s+=path('M-43 5L-31 12L-28 26L28 26L43 13L43 24L29 37L-29 37L-43 24Z',shade);
+   else if(!ink)s+=path('M-44 14C-36 37 -20 27 -18 31C-4 38 9 36 21 31C34 33 40 27 44 17C46 32 34 42 20 37C10 44 -9 44 -20 37C-33 42 -45 33 -44 14Z',shade);
+   if(stage>0)s+=shape('M-26 -27Q-35 -39 -28 -43Q-17 -45 -16 -32',shade);
+ }else{
+   s+=shape(poly?'M-32 3L-20 -17L-14 -37L1 -23L15 -61L29 -43L34 -20L31 -4L40 17L30 38L8 47L-18 43L-35 29Z':'M-31 1C-25 -12 -17 -14 -18 -36C-9 -33 -5 -26 -3 -22C9 -36 11 -51 14 -60C37 -47 37 -21 30 -4C48 17 39 44 12 47C-20 52 -43 35 -36 16Z',base);
+   if(poly)s+=path('M-32 3L-22 12L-22 31L-8 45L-18 43L-35 29Z',shade);
+   else if(!ink)s+=path('M-36 16C-33 42 12 52 35 28C27 48 9 49 -8 46C-30 43 -41 30 -36 16Z',shade);
+   s+=path(poly?'M-17 27L-12 10L0 0L7 -13L17 8L20 27L11 39L-7 40Z':'M-18 26C-18 14 -4 8 3 -12C8 4 22 12 20 26C19 44 -17 46 -18 26Z',accent);
+   if(stage>0)s+=shape('M-32 -5Q-43 -16 -34 -30Q-32 -19 -24 -20Z',shade);
+ }
+ // Faces share one baseline and spacing, avoiding eyes buried in the body.
+ s+='<g fill="#354738"><rect x="-15" y="7" width="5" height="8" rx="2.5"/><rect x="10" y="7" width="5" height="8" rx="2.5"/></g>';
+ s+='<path d="M-4 22Q0 26 4 22" fill="none" stroke="#59634b" stroke-width="2" stroke-linecap="round"/>';
+ if(!poly)s+='<g fill="#d78e73" opacity=".48"><ellipse cx="-23" cy="21" rx="5" ry="3"/><ellipse cx="23" cy="21" rx="5" ry="3"/></g>';
+ if(kind!=='cloud')s+=shape(poly?'M-22 44L-10 44L-9 52L-24 52Z':'M-22 43Q-30 53 -17 53Q-9 53 -10 45Z',shade)+shape(poly?'M10 44L22 44L24 52L9 52Z':'M10 45Q9 53 18 53Q30 53 22 43Z',shade);
+ if(ink){s+=path('M-34 12Q-47 6 -43 19M34 12Q47 6 43 19','none','stroke="#59644d" stroke-width="2.2" stroke-linecap="round"');}
+ if(stage===2){
+   if(kind==='sprout')s+='<g transform="translate(5 -60)"><g fill="#f1d69b">'+[0,72,144,216,288].map(a=>`<ellipse cy="-6" rx="4" ry="6" transform="rotate(${a})"/>`).join('')+'</g><circle r="4" fill="#b48145"/></g>';
+   if(kind==='cloud')s+=path('M-13 -24L-6 -35L0 -24L7 -34L13 -24Z','#d8bd76',ink?'stroke="#59644d" stroke-width="1.5"':'');
+   if(kind==='ember')s+=path('M9 -35Q19 -49 16 -52Q28 -44 23 -29Z','#f6d69b');
+ }
+ return s+'</g>';
+}
+function svg(content,label,viewBox='0 0 360 220'){return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" role="img" aria-label="${label}">${content}</svg>`;}
+function render(){const stage=Number(document.querySelector('input:checked').value);for(const v of ['a','b','c']){
+ document.querySelector(`[data-art="${v}"]`).innerHTML=svg(['sprout','cloud','ember'].map((kind,i)=>`<g transform="translate(${63+i*117} 126)">${pet(kind,v,stage)}</g>`).join(''),'まめ・くも・ぽか、'+['はじめの姿','レベル5','レベル10'][stage]);
+ document.querySelector(`[data-small="${v}"]`).innerHTML=svg(pet('sprout',v,stage),'小さい表示でのまめ','-60 -70 120 140')+'<span>ホームなどの小さい表示でも<br>輪郭と顔が見分けられるバランス。</span>';
+}}
+document.querySelectorAll('input').forEach(input=>input.addEventListener('change',render));render();
+</script>
+</html>
