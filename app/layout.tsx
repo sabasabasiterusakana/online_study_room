@@ -1,6 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./character-maker.css";
+import "./forest-theme.css";
+import "./social-learning.css";
+import "./review-polish.css";
+import "./records-view.css";
+import "./navigation-priority.css";
+import "./friends-view.css";
+import "./study-lobby.css";
+import "./feature-identity.css";
 
 export const metadata: Metadata = {
   title: "まなびの森 — オンライン自習室",
@@ -10,7 +18,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f4f0e5",
+  themeColor: "#f7faf6",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

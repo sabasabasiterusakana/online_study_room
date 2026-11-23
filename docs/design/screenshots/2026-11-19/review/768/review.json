@@ -1,0 +1,113 @@
+{
+  "review": [
+    {
+      "name": "01-home",
+      "overflow": false,
+      "smallControls": [],
+      "smallText": []
+    },
+    {
+      "name": "02-room-picker-public",
+      "overflow": false,
+      "smallControls": [],
+      "smallText": []
+    },
+    {
+      "name": "03-room-picker-friends",
+      "overflow": false,
+      "smallControls": [],
+      "smallText": []
+    },
+    {
+      "name": "04-room-picker-solo",
+      "overflow": false,
+      "smallControls": [],
+      "smallText": []
+    },
+    {
+      "name": "05-study-room",
+      "overflow": false,
+      "smallControls": [],
+      "smallText": []
+    },
+    {
+      "name": "06-study-room-seat-picker",
+      "overflow": false,
+      "smallControls": [],
+      "smallText": []
+    },
+    {
+      "name": "07-study-room-timer-setup",
+      "overflow": false,
+      "smallControls": [],
+      "smallText": []
+    },
+    {
+      "name": "08-study-room-running",
+      "overflow": false,
+      "smallControls": [],
+      "smallText": []
+    },
+    {
+      "name": "09-study-room-running-controls",
+      "overflow": false,
+      "smallControls": [],
+      "smallText": []
+    },
+    {
+      "name": "10-reflection-records",
+      "overflow": false,
+      "smallControls": [],
+      "smallText": []
+    },
+    {
+      "name": "11-pet",
+      "overflow": false,
+      "smallControls": [],
+      "smallText": [
+        {
+          "text": "pt",
+          "font": "10px"
+        }
+      ]
+    },
+    {
+      "name": "12-character-maker",
+      "overflow": false,
+      "smallControls": [],
+      "smallText": []
+    },
+    {
+      "name": "13-settings",
+      "overflow": false,
+      "smallControls": [],
+      "smallText": []
+    },
+    {
+      "name": "14-account-settings-login-required",
+      "overflow": false,
+      "smallControls": [],
+      "smallText": []
+    },
+    {
+      "name": "15-privacy",
+      "overflow": false,
+      "smallControls": [],
+      "smallText": []
+    },
+    {
+      "name": "16-login",
+      "overflow": false,
+      "smallControls": [],
+      "smallText": []
+    },
+    {
+      "name": "17-admin-reports-unauthed",
+      "overflow": false,
+      "smallControls": [],
+      "smallText": []
+    }
+  ],
+  "runtimeErrors": [],
+  "clippedNavigation": []
+}

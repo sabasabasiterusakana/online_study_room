@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { normalizePetProgress } from "../packages/study-core/src/index";
-import { loadStudyData, saveStudyData, type CloudStudyLog } from "../lib/supabase/study-data";
+import { loadStudyData, saveStudyData, saveLessonReflection, type CloudStudyLog } from "../lib/supabase/study-data";
 
 type Query = { table: string; columns?: string; rows?: Record<string, unknown>[] | Record<string, unknown> };
 function fakeClient(handle: (query: Query) => { data?: unknown; error: { code: string } | null }) {
@@ -86,4 +86,14 @@ test("quality assessment is not silently discarded when its migration is missing
   const client = fakeClient(() => { attempts++; return { error: { code: "PGRST204" } }; });
   await assert.rejects(saveStudyData(client, "owner", [{ ...log, responseSource: "openai", assessment: { accuracy: "supported", specificity: "concrete", accuracyReason: "内容の理由", specificityReason: "具体性の理由" } }], normalizePetProgress(undefined)));
   assert.equal(attempts, 1);
+});
+
+test("reflection save checks time-XP migration and preserves network errors", async () => {
+  const calls: string[] = [];
+  const client = { rpc(name: string) { calls.push(name); return Promise.resolve({ data: null, error: { code: "PGRST202" } }); } } as unknown as SupabaseClient;
+  await assert.rejects(saveLessonReflection(client,log), /Time XP migration required/);
+  assert.deepEqual(calls,["reflection_time_version"]);
+  const offline = { code: "NETWORK", message: "offline" };
+  const networkClient = { rpc() { return Promise.resolve({ data:null,error:offline }); } } as unknown as SupabaseClient;
+  await assert.rejects(saveLessonReflection(networkClient,log), error => error === offline);
 });

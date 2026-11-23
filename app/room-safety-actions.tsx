@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
+import { useDialogFocus } from "./use-dialog-focus";
 
 type Props = { userId: string; nickname: string; roomId: string };
 
@@ -12,6 +14,8 @@ export default function RoomSafetyActions({ userId, nickname, roomId }: Props) {
   const [details, setDetails] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const dialogRef = useRef<HTMLElement | null>(null);
+  useDialogFocus(reportOpen, dialogRef, () => { if (!busy) setReportOpen(false); });
 
   async function report(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -48,8 +52,8 @@ export default function RoomSafetyActions({ userId, nickname, roomId }: Props) {
       <button type="button" onClick={() => { setReportOpen(true); setMessage(""); }}>この利用者を通報</button>
       <button type="button" onClick={() => void block()} disabled={busy}>この利用者をブロック</button>
     </div>}
-    {reportOpen && <div className="room-safety-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setReportOpen(false); }}>
-      <section className="room-safety-dialog" role="dialog" aria-modal="true" aria-labelledby="room-report-title">
+    {reportOpen && createPortal(<div className="room-safety-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setReportOpen(false); }}>
+      <section ref={dialogRef} className="room-safety-dialog" role="dialog" aria-modal="true" aria-labelledby="room-report-title">
         <button type="button" className="room-safety-close" aria-label="閉じる" onClick={() => setReportOpen(false)}>×</button>
         <p className="kicker">SAFETY</p><h2 id="room-report-title">利用者を通報</h2>
         <p>{nickname}さんについて、該当する内容を選んでください。通報内容は管理担当者のみ確認できます。</p>
@@ -60,7 +64,7 @@ export default function RoomSafetyActions({ userId, nickname, roomId }: Props) {
           <button type="submit" disabled={busy}>{busy ? "送信中…" : "通報を送信"}</button>
         </form>
       </section>
-    </div>}
+    </div>, document.body)}
     {message && <p className="room-safety-message" role="status">{message}</p>}
   </div>;
 }

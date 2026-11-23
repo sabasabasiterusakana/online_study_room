@@ -26,14 +26,15 @@ export default function AuthPanel({ nextPath, accountDeleted = false, authError 
     setMessage("");
     const callback = new URL("/auth/callback", window.location.origin);
     callback.searchParams.set("next", safeInternalPath(nextPath));
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: callback.toString(), queryParams: { prompt: "select_account" } },
-    });
-    if (error) {
-      setMessage("ログインを開始できませんでした。SupabaseのGoogle認証設定を確認してください。");
-      setWorking(false);
-    }
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: callback.toString(), queryParams: { prompt: "select_account" } },
+      });
+      if (error) setMessage("ログインを開始できませんでした。SupabaseのGoogle認証設定を確認してください。");
+    } catch {
+      setMessage("通信できませんでした。接続を確認して、もう一度ログインしてください。");
+    } finally { setWorking(false); }
   }
 
   return <main className="login-page">
@@ -49,7 +50,7 @@ export default function AuthPanel({ nextPath, accountDeleted = false, authError 
       {message && <p className={accountDeleted ? "login-success" : "login-error"} role={accountDeleted ? "status" : "alert"}>{message}</p>}
       <p className="login-privacy">本名や学校名はプロフィールに表示しません。</p>
       <Link className="login-privacy-link" href="/privacy">プライバシーと安全</Link>
-      <Link className="login-back" href="/">デモ画面へ戻る</Link>
+      <Link className="login-back" href="/">{isSupabaseConfigured() ? "ホームへ" : "デモ画面へ戻る"}</Link>
     </section>
   </main>;
 }

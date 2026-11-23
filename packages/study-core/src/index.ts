@@ -1,4 +1,6 @@
 export type Subject = "数学" | "英語" | "理科" | "国語" | "社会" | "その他";
+export { subjectNutrition, getPetNutrition } from "./pet-nutrition";
+export { getTokyoWeekBounds, getSubjectDistribution } from "./study-statistics";
 
 export type TimerMode = "free" | "pomodoro";
 
@@ -52,6 +54,10 @@ export function getReflectionExperience(assessment?: ReflectionAssessment | null
   const checked = parseReflectionAssessment(assessment);
   // Concrete misinformation and uncertain claims must not earn a quality bonus.
   return 10 + (checked?.accuracy === "supported" ? 15 + (checked.specificity === "concrete" ? 10 : checked.specificity === "partial" ? 5 : 0) : 0);
+}
+
+export function getStudyTimeExperience(studySeconds = 0) {
+  return Number.isFinite(studySeconds) ? Math.min(30, Math.max(0, Math.floor(studySeconds / 300))) : 0;
 }
 
 export interface PetProgress {
@@ -298,11 +304,12 @@ export function calculatePetGrowth(
   current: PetProgress,
   reflection: string,
   assessment?: ReflectionAssessment | null,
+  studySeconds = 0,
 ): PetGrowthResult {
   const text = reflection.trim();
   if (!text) return { progress: current, experienceGained: 0, levelsGained: 0 };
 
-  const experienceGained = getReflectionExperience(assessment);
+  const experienceGained = getReflectionExperience(assessment) + getStudyTimeExperience(studySeconds);
 
   let level = Math.max(1, current.level);
   let experience = Math.max(0, current.experience) + experienceGained;

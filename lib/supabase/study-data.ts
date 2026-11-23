@@ -121,6 +121,12 @@ export async function saveStudyData(supabase: SupabaseClient, userId: string, lo
 }
 
 export async function saveLessonReflection(supabase: SupabaseClient, log: LessonReflection) {
+  const timeVersion = await supabase.rpc("reflection_time_version");
+  if (timeVersion.error) {
+    if (["PGRST202", "42883"].includes(timeVersion.error.code)) throw new Error("Time XP migration required");
+    throw timeVersion.error;
+  }
+  if (timeVersion.data !== 1) throw new Error("Time XP migration required");
   const quality = await supabase.rpc("reflection_quality_version");
   if (quality.error) throw quality.error;
   if (quality.data !== 1) throw { code: "PGRST202", message: "Quality migration required" };

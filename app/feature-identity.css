@@ -1,0 +1,212 @@
+/* D-037: one "forest stationery" language, with restrained feature accents. */
+:root {
+  --feature-study: #416d56;
+  --feature-reflection: #9a6752;
+  --feature-pet: #76805a;
+  --feature-goal: #927743;
+  --feature-record: #5f7b7d;
+  --feature-friend: #786f60;
+  --feature-paper: #fcfdfb;
+  --feature-paper-warm: #fdfbf7;
+  --feature-rule: #d6e0d8;
+}
+
+/* Shared material: quiet paper, one-pixel rule, no floating shadows. */
+.home-dashboard :is(.home-today-card, .home-reflection-card, .home-growth-card, .weekly-goal-card),
+.room-lobby :is(.capacity-picker, .room-choice-card, .lobby-invite-card, .solo-room-choice),
+.records-view :is(.reflection-card, .history-card, .history-entry),
+.pet-page :is(.pet-card, .pet-nutrition),
+.friends-panel :is(.friend-section, .friend-competition),
+.settings-layout .settings-group {
+  border: 1px solid var(--feature-rule) !important;
+  border-radius: 6px !important;
+  background: var(--feature-paper) !important;
+  box-shadow: none !important;
+}
+
+/* Home: one paper system, distinguished by binding and small tabs. */
+.home-dashboard .home-today-card {
+  position: relative;
+  overflow: hidden;
+  border-left: 6px solid var(--feature-study) !important;
+  background: #f3f7f3 !important;
+}
+.home-dashboard .home-today-card::after {
+  content: "";
+  position: absolute;
+  inset: 13px 13px auto auto;
+  width: 24px;
+  height: 24px;
+  border-top: 1px solid #9bb3a2;
+  border-right: 1px solid #9bb3a2;
+}
+.home-dashboard .home-today-copy h2 { color: var(--ink); }
+
+.home-focus-card > .home-reflection-card,
+.home-focus-card > .home-growth-card {
+  position: relative;
+  overflow: hidden;
+}
+.home-focus-card > .home-reflection-card {
+  border-left: 6px solid var(--feature-reflection) !important;
+  background: #fcf8f5 !important;
+}
+.home-focus-card > .home-reflection-card::before,
+.home-focus-card > .home-growth-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22px;
+  width: 42px;
+  height: 5px;
+  border-radius: 0 0 3px 3px;
+  background: var(--feature-reflection);
+}
+.home-focus-card > .home-growth-card {
+  border-left: 6px solid var(--feature-pet) !important;
+  background: #f8f9f3 !important;
+}
+.home-focus-card > .home-growth-card::before { background: var(--feature-pet); }
+.home-focus-card > :is(.home-reflection-card, .home-growth-card) h2 { color: var(--ink); }
+.home-focus-card > .home-growth-card .experience-track { background: #e5e8d9; }
+.home-focus-card > .home-growth-card .experience-track > span { background: var(--feature-pet); }
+
+.home-insights-grid > .weekly-goal-card {
+  position: relative;
+  border-radius: 0 !important;
+  border-left: 6px solid var(--feature-goal) !important;
+  background: var(--feature-paper-warm) !important;
+}
+.home-insights-grid > .weekly-goal-card::after {
+  content: "";
+  position: absolute;
+  inset: 0 18px 0 auto;
+  border-left: 1px solid #e3dcc9;
+}
+.home-insights-grid > .weekly-goal-card > * { position: relative; z-index: 1; }
+.home-insights-grid .weekly-goal-heading h2 { color: var(--ink); }
+.home-insights-grid .goal-progress-track { background: #e9e3d4; }
+.home-insights-grid .goal-progress-track > span { background: var(--feature-goal); }
+
+.home-insights-grid > .chart-card {
+  border: 0 !important;
+  border-top: 3px solid var(--feature-record) !important;
+  border-bottom: 1px solid #b9cacc !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-inline: 4px !important;
+}
+.home-insights-grid > .chart-card .subcard-heading h2 { color: var(--ink); }
+.home-insights-grid > .chart-card .column-track { background: #e6eeee; }
+.home-insights-grid > .chart-card .column-track i { background: var(--feature-record); }
+
+/* Lobby: room illustrations carry the scene; cards share one quiet frame. */
+.room-lobby .capacity-picker {
+  border-left: 6px solid var(--feature-study) !important;
+  background: #f3f7f3 !important;
+}
+.room-lobby .room-choice-card { background: var(--feature-paper) !important; }
+.room-lobby .room-choice-card:has(.room-choice-art.is-home) { border-bottom: 3px solid #78957f !important; }
+.room-lobby .room-choice-card:has(.room-choice-art.is-library) {
+  border-radius: 0 !important;
+  border-bottom: 3px solid #849272 !important;
+}
+.room-lobby .room-choice-card:has(.room-choice-art.is-cafe) { border-bottom: 3px solid #ad7960 !important; }
+.room-lobby .room-choice-card:has(.room-choice-art.is-evening) { border-bottom: 3px solid var(--feature-record) !important; }
+.room-lobby .lobby-invite-card:first-child {
+  border-left: 6px solid var(--feature-reflection) !important;
+  background: #fcf8f5 !important;
+}
+.room-lobby .lobby-invite-card:nth-child(2) {
+  border-left: 6px solid var(--feature-friend) !important;
+  background: #faf9f5 !important;
+}
+.room-lobby .solo-room-choice {
+  border-left: 6px solid var(--feature-record) !important;
+  background: #f5f9f9 !important;
+}
+
+/* Reflection and records reuse their home identities. */
+.records-view .reflection-card {
+  position: relative;
+  border-left: 6px solid var(--feature-reflection) !important;
+  background: #fdfaf8 !important;
+}
+.records-view .reflection-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22px;
+  width: 42px;
+  height: 5px;
+  border-radius: 0 0 3px 3px;
+  background: var(--feature-reflection);
+}
+.records-view .reflection-title h2 { color: var(--ink); }
+.records-view .pet-listener {
+  border-left: 4px solid var(--feature-pet);
+  border-radius: 4px;
+  background: #f4f6ee;
+}
+.records-view .record-grid > .chart-card,
+.records-view .subject-chart-card {
+  border: 0 !important;
+  border-top: 3px solid var(--feature-record) !important;
+  border-radius: 0 !important;
+  background: #f7fafa !important;
+  box-shadow: none !important;
+}
+.records-view .history-card {
+  border-radius: 0 !important;
+  border-left: 6px solid var(--feature-record) !important;
+  background: #f9fbfb !important;
+}
+.study-app .records-view .history-entry {
+  border-left: 3px solid #91aaac !important;
+  background: #f5f9f9 !important;
+}
+
+/* Remaining areas keep the same material, line weight and binding width. */
+.pet-page .pet-card {
+  position: relative;
+  border-left: 6px solid var(--feature-pet) !important;
+  background: #f8f9f3 !important;
+}
+.pet-page .pet-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22px;
+  width: 42px;
+  height: 5px;
+  border-radius: 0 0 3px 3px;
+  background: var(--feature-pet);
+}
+.pet-page .pet-nutrition {
+  border-style: dashed !important;
+  border-left: 6px solid var(--feature-pet) !important;
+  background: #fbfbf7 !important;
+}
+.friends-panel .friend-section {
+  border-left: 6px solid var(--feature-friend) !important;
+  background: #faf9f5 !important;
+}
+.friends-panel .friend-competition {
+  border-radius: 0 !important;
+  border-left: 6px solid var(--feature-goal) !important;
+  background: var(--feature-paper-warm) !important;
+}
+.settings-layout .settings-group:nth-child(1) { border-top: 3px solid var(--feature-record) !important; background: #f7fafa !important; }
+.settings-layout .settings-group:nth-child(2) { border-left: 6px solid var(--feature-study) !important; background: #f5f8f5 !important; }
+.settings-layout .settings-group:nth-child(3) { border-left: 6px solid var(--feature-pet) !important; background: #f8f9f3 !important; }
+.settings-layout .settings-group:nth-child(4) { border-radius: 0 !important; border-left: 6px solid var(--feature-goal) !important; background: var(--feature-paper-warm) !important; }
+
+@media (max-width: 650px) {
+  .home-dashboard :is(.home-today-card, .home-reflection-card, .home-growth-card),
+  .room-lobby :is(.capacity-picker, .lobby-invite-card, .solo-room-choice),
+  .records-view :is(.reflection-card, .history-card),
+  .pet-page :is(.pet-card, .pet-nutrition),
+  .friends-panel :is(.friend-section, .friend-competition),
+  .settings-layout .settings-group { border-left-width: 5px !important; }
+}

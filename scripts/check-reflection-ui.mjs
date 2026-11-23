@@ -32,7 +32,7 @@ async function setInput(selector, value) {
   await delay(100);
 }
 async function click(text) { await evaluate(`(() => { const button=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(text)}); if(!button) throw new Error('Button missing'); button.click(); })()`); await delay(150); }
-const output = "docs/design/screenshots/2026-10-26-quality";
+const output = "docs/design/screenshots/2026-11-19";
 async function capture(name) {
   const height = await evaluate("document.documentElement.scrollHeight");
   const shot = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y: 0, width: 390, height, scale: 1 } });
@@ -69,13 +69,13 @@ try {
   await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
   await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
   assert.equal(await evaluate("document.activeElement.id"), "reflection");
-  await click("まめに教える →");
+  await click("まめに話す");
   await wait("document.querySelector('#reflection-answer')");
   assert.ok(await evaluate("document.querySelector('.reflection-assessment').textContent.includes('正確性') && document.querySelector('.reflection-assessment').textContent.includes('30 XP')"));
   await capture("reflection-question-mobile");
   await setInput("#reflection-answer", "例えば、xが1、2なら、yが3、6になります。");
   assert.ok(await evaluate("document.querySelector('.reflection-assessment').textContent.includes('基本の10 XP')"));
-  await click("回答を送る →");
+  await click("お返事を送る");
   await wait("document.querySelector('.reflection-save-actions button').textContent.includes('ふりかえりを保存')");
   assert.equal(await evaluate("window.__aiCalls"), 2);
   assert.ok(await evaluate("document.querySelector('.reflection-assessment').textContent.includes('35 XP')"));
@@ -89,7 +89,7 @@ try {
   await setInput("#reflection", "別の説明に書き直します。");
   assert.equal(await evaluate("Boolean(document.querySelector('#reflection-answer'))"), false);
   await evaluate("window.__aiHold=true");
-  await click("まめに教える →");
+  await click("まめに話す");
   await click("まめが考えています…"); // Disabled: must not double-send.
   assert.equal(await evaluate("window.__aiCalls"), 3);
   await setInput("#reflection", "送信中に書き直した新しい説明です。");
@@ -97,7 +97,7 @@ try {
   await delay(250);
   assert.equal(await evaluate("Boolean(document.querySelector('#reflection-answer'))"), false);
   await evaluate("window.__aiError=true");
-  await click("まめに教える →");
+  await click("まめに話す");
   await wait("document.querySelector('.reflection-error')?.textContent.includes('AI側の利用枠')");
   assert.ok(await evaluate("document.querySelector('#reflection').value.includes('新しい説明')"));
   await capture("reflection-ai-error-mobile");

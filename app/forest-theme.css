@@ -1,0 +1,120 @@
+/* D-028: A「森のノート」 — shared surfaces and actions, followed by home layout. */
+:root {
+  --paper: #f7faf6;
+  --paper-deep: #edf3ed;
+  --card: #ffffff;
+  --ink: #233c32;
+  --muted: #607568;
+  --green: #355e49;
+  --green-mid: #62866c;
+  --green-light: #e5efe6;
+  --line: #c8d8cc;
+  --peach: #ac563a;
+  --peach-light: #f7e9e2;
+  --text-primary: #233c32;
+  --text-secondary: #536c5c;
+  --text-tertiary: #607568;
+  --surface-raised: #ffffff;
+  --focus-ring: #355e49;
+  --shadow: 0 8px 24px #233c320a;
+}
+
+body, .app-shell, .app-main { background: var(--paper); color: var(--ink); }
+.app-sidebar, .app-topbar, .mobile-tabs { background: var(--card); border-color: var(--line); }
+.app-brand, .breadcrumbs b { color: var(--ink); }
+.content-view :is(.chart-card, .home-growth-card, .home-reflection-card, .weekly-goal-card, .room-choice-card, .capacity-picker, .pending-reflections, .reflection-card, .history-card, .subject-chart-card, .settings-group, .pet-card, .cosmetic-shop, .avatar-preview-card, .appearance-controls, .pet-nutrition) {
+  background: var(--card);
+  border-color: var(--line);
+  box-shadow: none;
+}
+.content-view h2, .content-view h3 { color: var(--ink); }
+.start-button, .content-view .start-button, .invite-room-form button, .invite-code-card button {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+  box-shadow: none;
+}
+.start-button:hover:not(:disabled), .content-view .start-button:hover:not(:disabled) { background: #294d3b; }
+.quiet-button, .content-view .quiet-button { background: var(--card); color: var(--green); border-color: var(--line); box-shadow: none; }
+.quiet-button:hover:not(:disabled), .content-view .quiet-button:hover:not(:disabled) { background: var(--green-light); }
+.nav-item.active, .room-type-tabs button.is-active { background: var(--green-light); color: var(--green); border-color: var(--line); }
+.room-type-tabs { background: var(--paper-deep); border-color: var(--line); }
+.topbar-tools button, .topbar-user { background: var(--green-light); color: var(--green); border-color: var(--line); }
+.goal-progress-track, .experience-track { background: var(--green-light); }
+.goal-progress-track > span, .experience-track > span { background: var(--green); }
+.reflection-card :is(textarea, input), .invite-room-form :is(input, select) { background: var(--paper); color: var(--ink); border-color: var(--line); }
+.reflection-card .feedback-card, .reflection-card .reflection-assessment, .reflection-context { background: var(--green-light); border-color: var(--line); color: var(--ink); }
+.weekly-chart-empty-note { background: var(--paper); border-color: var(--line); color: var(--text-secondary); }
+.pet-listener-portrait { background: var(--green-light); }
+
+/* D-029: the open tab keeps a solid color, including while hovered. */
+.app-sidebar .nav-item[aria-current="page"],
+.mobile-tabs .nav-item[aria-current="page"],
+.room-type-tabs button[aria-selected="true"],
+.cosmetic-filters button[aria-selected="true"],
+.character-category-nav button[aria-pressed="true"],
+.app-topbar .topbar-tools button[aria-current="page"],
+.room-bottom-tabs button[aria-pressed="true"] {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+  box-shadow: inset 0 -3px 0 #ffffff80;
+  font-weight: 700;
+}
+.app-sidebar .nav-item[aria-current="page"] > *,
+.mobile-tabs .nav-item[aria-current="page"] > *,
+.room-type-tabs button[aria-selected="true"] > *,
+.cosmetic-filters button[aria-selected="true"] > *,
+.character-category-nav button[aria-pressed="true"] > *,
+.room-bottom-tabs button[aria-pressed="true"] > * { color: inherit; }
+.mobile-tabs .nav-item[aria-current="page"] { border-radius: 8px; }
+.app-sidebar .nav-item:focus-visible,
+.mobile-tabs .nav-item:focus-visible,
+.room-type-tabs button:focus-visible,
+.cosmetic-filters button:focus-visible,
+.character-category-nav button:focus-visible,
+.topbar-tools button:focus-visible,
+.room-bottom-tabs button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+
+.home-dashboard { max-width: 1040px; margin-inline: auto; }
+.home-learning-flow { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0 0 20px; list-style: none; color: var(--green); font-size: 14px; font-weight: 700; }
+.home-learning-flow li + li::before { content: "→"; margin-right: 8px; }
+.home-dashboard .home-focus-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.home-dashboard .home-today-card { padding: 24px; background: var(--green-light); border-color: var(--line); }
+.home-dashboard .home-today-copy h2 { font-size: clamp(24px, 3vw, 32px); line-height: 1.5; }
+.home-today-copy > p { margin: 12px 0 0; color: var(--text-secondary); font-size: 14px; }
+.home-today-copy > p > strong { font-size: 22px; color: var(--ink); }
+.home-dashboard .home-today-card > .start-button { min-height: 52px; font-size: 16px; }
+.home-focus-card > .home-reflection-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0; padding: 20px; }
+.home-focus-card > .home-reflection-card h2 { margin: 0; font-size: 18px; }
+.home-focus-card > .home-reflection-card p { margin: 6px 0 0; font-size: 14px; color: var(--text-secondary); }
+.home-focus-card > .home-reflection-card > .quiet-button { flex-shrink: 0; min-height: 48px; }
+.home-focus-card > .home-growth-card { display: grid; grid-template-columns: minmax(0, 1fr) 280px; align-items: center; gap: 12px 24px; padding: 20px; }
+.home-focus-card > .home-growth-card > div:first-child { grid-column: 1; }
+.home-focus-card .home-growth-intro { margin: 8px 0 0; font-size: 14px; color: var(--text-secondary); }
+.home-focus-card .home-pet-level { grid-column: 2; grid-row: 1 / span 4; }
+.home-focus-card .home-pet-level > .pet-garden { flex: 0 0 104px; width: 104px; height: 104px; }
+.home-focus-card .home-pet-level > span > b { font-size: 14px; }
+.home-focus-card .home-pet-level > span > small { font-size: 13px; }
+.home-focus-card .home-growth-card > :is(.experience-track, .quiet-button, .home-badge-progress) { grid-column: 1; }
+.home-focus-card .home-growth-card > .quiet-button { justify-self: start; margin: 0; }
+.home-focus-card .home-badge-progress { font-size: 12px; color: var(--text-secondary); }
+.home-dashboard .home-insights-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 24px; }
+.home-insights-grid > .weekly-goal-card { margin: 0; padding: 20px; }
+.home-insights-grid .weekly-goal-heading h2 { font-size: 18px; }
+.home-insights-grid .weekly-goal-heading > .quiet-button { min-height: 44px; font-size: 14px; }
+.home-insights-grid .weekly-goal-summary { margin: 14px 0 10px; font-size: 14px; }
+.home-insights-grid .weekly-goal-summary strong { font-size: 28px; }
+.home-insights-grid .weekly-goal-editor :is(label, button, span) { font-size: 14px; }
+
+@media (max-width: 650px) {
+  .home-dashboard .home-focus-card { gap: 12px; }
+  .home-dashboard .home-today-card { padding: 20px; }
+  .home-focus-card > .home-reflection-card { align-items: stretch; flex-direction: column; gap: 12px; padding: 18px; }
+  .home-focus-card > .home-growth-card { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+  .home-focus-card .home-pet-level { grid-column: 1; grid-row: 2; min-height: 100px; }
+  .home-focus-card .home-pet-level > .pet-garden { width: 100px; height: 100px; }
+  .home-focus-card .home-growth-card > .quiet-button { width: 100%; }
+  .home-insights-grid > .weekly-goal-card { padding: 18px; }
+  .home-dashboard .home-insights-grid { margin-top: 20px; }
+}

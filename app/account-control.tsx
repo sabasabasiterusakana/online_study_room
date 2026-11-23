@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/shared";
 import { getActiveSessionStorageKey } from "@/lib/study-session-storage";
 import { PUBLIC_ROOM_ID } from "@/lib/supabase/rooms";
+import { useDialogFocus } from "./use-dialog-focus";
 
 export type AccountPreferences = {
   nickname: string;
@@ -36,6 +38,8 @@ export default function AccountControl({ onPreferencesChange, onBeforeSignOut, a
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const dialogRef = useRef<HTMLElement | null>(null);
+  useDialogFocus(open, dialogRef, () => { if (!saving) setOpen(false); });
 
   useEffect(() => {
     const supabase = createClient();
@@ -234,8 +238,8 @@ export default function AccountControl({ onPreferencesChange, onBeforeSignOut, a
     <button className="topbar-user account-settings-trigger" type="button" onClick={openSettings} aria-label={`アカウント設定：${nickname}`} title={nickname}>
       {user ? nickname.slice(0, 1) : "↗"}
     </button>
-    {open && <div className="modal-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
-      <section className="profile-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-settings-title">
+    {open && createPortal(<div className="modal-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
+      <section ref={dialogRef} className="profile-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-settings-title">
         <button className="modal-close" type="button" onClick={() => setOpen(false)} aria-label="閉じる">×</button>
         <span className="modal-flower">✿</span>
         <h2 id="profile-settings-title">アカウントと公開設定</h2>
@@ -258,7 +262,7 @@ export default function AccountControl({ onPreferencesChange, onBeforeSignOut, a
           <div className="account-delete-area"><div><p>アカウントと学習記録を削除できます。削除した記録は元に戻せません。</p>{accountDeletion !== "ready" && <p className="account-delete-status" role="status">{accountDeletion === "loading" ? "削除機能を確認しています…" : "削除機能は現在利用できません。管理者にお問い合わせください。"}</p>}</div><button className="delete-account-button" type="button" onClick={deleteAccount} disabled={saving || accountDeletion !== "ready"}>{saving ? "処理中…" : accountDeletion === "loading" ? "確認中…" : accountDeletion === "unavailable" ? "利用できません" : "アカウントを削除"}</button></div>
         </div>
       </section>
-    </div>}
+    </div>, document.body)}
   </>;
 }
 

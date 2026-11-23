@@ -1,0 +1,68 @@
+/* D-036: room type, capacity, then a clear entry action. */
+.room-lobby { max-width: 1040px; }
+.room-lobby .page-title-row { margin-bottom: 24px; }
+.room-lobby .page-subtitle, .room-lobby .lobby-panel-intro { margin: 10px 0 0; color: var(--text-secondary); font-size: 15px; line-height: 1.7; }
+.room-lobby .room-type-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 24px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.room-lobby .room-type-tabs button { min-width: 0; min-height: 48px; padding: 12px 4px; border: 0; border-radius: 8px; background: transparent; color: var(--text-secondary); }
+.room-lobby .room-type-tabs button b { margin: 0; }
+.study-app .room-lobby .room-type-tabs button { min-height: 48px; text-align: center; }
+.room-lobby .invite-room-section { display: block; margin-top: 0; }
+.room-lobby .room-type-tabs button b { font-size: 15px; }
+.room-lobby .room-type-tabs button[aria-selected=true] { color: #fff; background: var(--green); box-shadow: inset 0 -3px #ffffff80; }
+.room-lobby [role=tabpanel][hidden] { display: none; }
+.room-lobby .lobby-panel-intro { margin: 0 0 20px; }
+.room-lobby .capacity-picker { gap: 16px; padding: 16px; margin-bottom: 24px; }
+.room-lobby .capacity-picker > span { font-size: 15px; }
+.room-lobby .capacity-picker [role=group] button { min-height: 44px; font-size: 14px; }
+.room-lobby .capacity-picker [role=group] button[aria-pressed=true] { color: #fff; background: var(--green); border-color: var(--green); box-shadow: inset 0 -3px #ffffff80; }
+.lobby-room-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.lobby-room-heading h2 { margin: 0; font-size: 20px; }
+.lobby-room-heading > span { color: var(--text-secondary); font-size: 13px; }
+.room-lobby .capacity-room-grid { margin-top: 16px; gap: 16px; }
+.room-lobby .capacity-room-grid .room-choice-card { display: flex; align-items: stretch; min-height: 0; padding: 18px; gap: 12px; }
+.room-lobby .room-choice-art { margin: 0; height: 112px; }
+.room-lobby .room-choice-card h3 { margin: 4px 0 0; color: var(--ink); font-size: 19px; line-height: 1.5; }
+.room-lobby .room-choice-card > p:not(.kicker) { margin: 0; color: var(--text-secondary); font-size: 14px; line-height: 1.7; }
+.lobby-capacity-label { justify-self: start; align-self: start; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--text-secondary); background: var(--paper); font-size: 13px; }
+.room-lobby .capacity-room-grid .start-button { min-height: 48px; margin-top: auto; font-size: 15px; }
+.invite-room-workspace { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.lobby-invite-card { min-width: 0; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.lobby-invite-card h2 { margin: 0 0 10px; font-size: 20px; }
+.lobby-invite-card > p { margin: 0 0 20px; color: var(--text-secondary); font-size: 14px; line-height: 1.7; }
+.lobby-invite-card .invite-room-form { margin: 0; gap: 10px; padding: 0; border: 0; }
+.lobby-invite-card .invite-room-form label { color: var(--ink); font-size: 14px; }
+.lobby-invite-card .invite-room-form input, .lobby-invite-card .invite-room-form select { min-height: 48px; border-radius: 8px; font-size: 16px; }
+.lobby-invite-card .invite-room-form button, .lobby-invite-card .invite-code-card button { min-height: 48px; margin-top: 6px; border-radius: 8px; font-size: 15px; }
+.lobby-invite-card .invite-create-button { color: var(--green); background: var(--paper); border-color: var(--line); }
+.lobby-invite-card .invite-code-card { margin-top: 20px; border-color: var(--line); background: var(--paper); }
+.lobby-invite-card .invite-code-card > span, .lobby-invite-card .invite-code-card > small { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+.invite-room-workspace > .invite-room-message { grid-column: 1 / -1; margin: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 14px; }
+.room-lobby .solo-room-choice { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 14px 24px; width: 100%; max-width: 650px; margin: 0; padding: 24px; }
+.room-lobby .solo-room-choice .room-choice-art { grid-row: 1 / 4; width: 100px; height: 120px; }
+.room-lobby .solo-room-choice h2 { font-size: 22px; }
+.solo-room-choice .lobby-capacity-label { grid-column: 2; }
+.room-lobby .solo-room-choice > .quiet-button { grid-column: 1 / -1; margin: 4px 0 0; min-height: 48px; background: var(--green); color: #fff; border-color: var(--green); font-size: 15px; }
+.room-lobby .friends-lobby-shortcut h2 { font-size: 18px; }
+.room-lobby .friends-lobby-shortcut p { font-size: 14px; }
+.room-lobby button:focus-visible, .room-lobby [role=tabpanel]:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+@media(max-width:850px) {
+  .invite-room-workspace { grid-template-columns: minmax(0, 1fr); }
+}
+@media(max-width:650px) {
+  .room-lobby .room-type-tabs button b { font-size: 13px; }
+  .room-lobby .capacity-picker { padding: 14px; }
+  .room-lobby .capacity-picker [role=group] { width: 100%; }
+  .room-lobby .capacity-picker [role=group] button { padding: 0 4px; }
+  .room-lobby .capacity-room-grid .room-choice-card { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px 14px; padding: 16px; }
+  .room-lobby .capacity-room-grid .room-choice-art { grid-column: 1; grid-row: 1 / 4; width: 64px; height: 96px; }
+  .room-lobby .capacity-room-grid .room-choice-art > i { width: 30px; height: 27px; border-width: 3px; }
+  .room-lobby .capacity-room-grid .room-choice-art > span { right: 8px; font-size: 22px; }
+  .room-lobby .capacity-room-grid .room-choice-art > b { display: none; }
+  .room-lobby .room-choice-card h3 { grid-column: 2; margin: 0; font-size: 18px; }
+  .room-lobby .capacity-room-grid .lobby-capacity-label { grid-column: 2; }
+  .room-lobby .capacity-room-grid .start-button { grid-column: 1 / -1; margin-top: 4px; }
+  .lobby-invite-card { padding: 18px; }
+  .room-lobby .solo-room-choice { grid-template-columns: 64px minmax(0, 1fr); gap: 12px 14px; padding: 18px; }
+  .room-lobby .solo-room-choice .room-choice-art { width: 64px; height: 100px; }
+  .room-lobby .solo-room-choice h2 { font-size: 20px; }
+}
