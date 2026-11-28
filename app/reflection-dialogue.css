@@ -1,0 +1,126 @@
+/* D-045: C, a conversation notebook with a larger, single pet. */
+.study-app .records-view .reflection-notebook {
+  max-width: 960px;
+  padding: 0;
+  overflow: visible;
+}
+.reflection-notebook .reflection-context {
+  margin: 0;
+  padding: 14px 24px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.reflection-dialogue { display: grid; grid-template-columns: minmax(240px, .85fr) minmax(0, 1.15fr); align-items: start; }
+.dialogue-stage { position: sticky; top: 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 20px; min-width: 0; }
+.dialogue-portrait { width: min(100%, 300px); }
+.dialogue-portrait .pet-portrait { display: block; width: 100%; height: auto; max-height: none; }
+.dialogue-stage h2 { margin: 0; font-size: 20px; color: var(--green); letter-spacing: .12em; }
+.dialogue-stage > p { margin: 0; font-size: 14px; line-height: 1.8; text-align: center; color: var(--text-secondary); }
+.dialogue-notebook { min-width: 0; padding: 28px; border-left: 1px solid var(--line); background: var(--card); border-radius: 0 6px 6px 0; }
+.dialogue-turn { margin: 0 0 24px; padding: 0 0 0 16px; border-left: 3px solid var(--feature-reflection); }
+.dialogue-turn > small { display: block; font-size: 13px; font-weight: 700; color: var(--green); }
+.dialogue-turn > p { margin: 8px 0 0; font-size: 16px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dialogue-you { border-left-color: var(--line); margin-left: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.dialogue-you > small { color: var(--text-secondary); }
+.dialogue-original > summary, .dialogue-assessment > summary { min-height: 44px; padding-block: 12px; color: var(--green); font-size: 14px; font-weight: 700; cursor: pointer; }
+.dialogue-original[open] > summary { margin-bottom: 4px; }
+.dialogue-original:not([open]) { border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.dialogue-original > summary:focus-visible, .dialogue-assessment > summary:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+.records-view .reflection-dialogue textarea { min-height: 130px; border-radius: 6px; background: var(--paper); }
+.records-view .reflection-dialogue .reflection-conversation { margin: 0; padding: 0; }
+.records-view .reflection-dialogue .reflection-save-actions { margin-top: 8px; padding-top: 16px; }
+.records-view .reflection-dialogue .ai-disclosure { margin: 16px 0 0; font-size: 13px; }
+.records-view .reflection-dialogue .ai-disclosure a { min-height: 44px; margin: 0; display: inline-flex; align-items: center; }
+.records-view .reflection-dialogue .reflection-error { overflow-wrap: anywhere; }
+@media (max-width: 800px) {
+  .reflection-dialogue { grid-template-columns: minmax(0, 1fr); }
+  .dialogue-stage { position: static; padding: 20px 16px; gap: 4px; }
+  .dialogue-portrait { width: min(100%, 240px); }
+  .dialogue-stage h2 { font-size: 18px; }
+  .dialogue-stage > p { font-size: 13px; }
+  .dialogue-notebook { padding: 24px 20px; border-left: 0; border-top: 1px solid var(--line); border-radius: 0 0 6px 6px; }
+  .reflection-notebook .reflection-context { padding: 12px 16px; }
+  .records-view .reflection-notebook .reflection-context > small { flex-basis: 100px; }
+}
+@media (max-width: 390px) {
+  .dialogue-notebook { padding: 20px 14px; }
+  .dialogue-you { margin-left: 12px; }
+}
+
+/* D-046: the viewport is the frame; only the transcript scrolls. */
+.study-app.is-talk-screen { position: fixed; inset: 0; top: var(--talk-top, 0px); height: var(--talk-height, 100dvh); min-height: 0; overflow: hidden; container: talk-frame / size; }
+.is-talk-screen .app-main { display: flex; flex-direction: column; height: 100%; min-height: 0; padding-bottom: 12px; }
+.is-talk-screen .app-topbar { flex: 0 0 56px; height: 56px; }
+.study-app.is-talk-screen .records-view { width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 10px; animation: none; }
+.is-talk-screen .records-view .page-title-row { flex: none; margin-bottom: 8px; }
+.is-talk-screen .page-title-row h1 { font-size: 20px; }
+.is-talk-screen .record-section-tabs { flex: none; margin-bottom: 10px; padding: 2px; }
+.is-talk-screen .record-section-tabs button { min-height: 44px; padding: 6px; }
+.is-talk-screen #record-talk-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.is-talk-screen .reflection-notebook { width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.is-talk-screen .reflection-context { flex: none; padding-block: 6px; min-height: 44px; }
+.is-talk-screen .reflection-context > small { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.is-talk-screen .reflection-context > button { min-height: 36px; }
+.dialogue-session-picker { display: flex; flex: none; align-items: center; gap: 12px; margin-bottom: 6px; font-size: 13px; }
+.dialogue-session-picker select { min-width: 0; flex: 1; min-height: 44px; border: 1px solid var(--line); background: var(--card); border-radius: 6px; }
+.is-talk-screen .reflection-dialogue { flex: 1; min-height: 0; align-items: stretch; }
+.is-talk-screen .dialogue-stage { position: static; top: auto; min-height: 0; justify-content: center; padding: 16px; overflow: hidden; }
+.is-talk-screen .dialogue-portrait { width: min(100%, 300px); min-height: 0; }
+.is-talk-screen .dialogue-portrait svg { max-height: 40dvh; }
+.dialogue-notebook { display: flex; flex-direction: column; min-height: 0; padding: 0; }
+.dialogue-transcript { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px; scrollbar-gutter: stable; }
+.dialogue-transcript:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
+.dialogue-composer { flex: none; min-width: 0; padding: 10px 20px 0; border-top: 1px solid var(--line); }
+.records-view .dialogue-composer .input-label { margin: 0 0 6px; font-size: 14px; }
+.records-view .dialogue-composer textarea { height: 80px; min-height: 0; max-height: none; resize: none; padding: 10px 12px; line-height: 1.6; }
+.dialogue-composer-meta { display: flex; justify-content: space-between; align-items: center; min-height: 24px; color: var(--text-secondary); font-size: 12px; }
+.dialogue-composer-meta .quiet-button { height: 24px; min-height: 24px; }
+.dialogue-actions { display: flex; gap: 8px; }
+.dialogue-actions > button { flex: 1; min-width: 0; height: auto; min-height: 44px; padding: 8px; font-size: 14px; }
+.records-view .dialogue-composer .ai-disclosure { margin: 0; font-size: 12px; }
+.is-talk-screen .room-return-bar { flex: none; margin-top: 6px; padding: 4px 12px; width: 100%; }
+.is-talk-screen .room-return-bar > div { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 800px) {
+  .is-talk-screen .reflection-dialogue { grid-template-rows: minmax(100px, .7fr) minmax(0, 1fr); }
+  .is-talk-screen .dialogue-stage { padding: 6px 12px; gap: 0; position: relative; }
+  .is-talk-screen .dialogue-portrait { width: auto; height: 100%; max-width: 240px; }
+  .is-talk-screen .dialogue-portrait svg { width: 100%; height: 100%; max-height: none; }
+  .is-talk-screen .dialogue-stage h2 { position: absolute; bottom: 12px; right: 16px; font-size: 16px; }
+  .is-talk-screen .dialogue-stage > p { position: absolute; top: 8px; left: 12px; font-size: 12px; max-width: 45%; }
+  .dialogue-transcript { padding: 12px 16px; }
+  .dialogue-composer { padding: 8px 12px 0; }
+  .dialogue-turn { margin-bottom: 16px; }
+  .dialogue-turn > p { font-size: 14px; line-height: 1.7; }
+}
+@media (max-width: 650px) {
+  .is-talk-screen .app-main { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .is-talk-screen .mobile-tabs { position: absolute; bottom: 0; }
+  .is-talk-screen .app-topbar { flex-basis: 48px; height: 48px; }
+  .is-talk-screen .records-view .page-title-row { display: none; }
+  .is-talk-screen .record-section-tabs { margin-bottom: 6px; }
+  .is-talk-screen .reflection-context { gap: 4px 8px; padding: 4px 12px; }
+  .is-talk-screen .reflection-context > b { font-size: 14px; }
+  .is-talk-screen .reflection-context > small { font-size: 12px; flex-basis: 80px; }
+  .is-talk-screen[data-talk-keyboard=true] .mobile-tabs { display: none; }
+  .is-talk-screen[data-talk-keyboard=true] .app-main { padding-bottom: 6px; }
+}
+@container talk-frame (max-height: 700px) and (max-width: 800px) {
+  .is-talk-screen .reflection-dialogue { grid-template-rows: minmax(50px, .15fr) minmax(0, 1fr); }
+  .records-view .dialogue-composer textarea { height: 56px; }
+  .is-talk-screen .dialogue-stage h2 { bottom: 6px; }
+  .dialogue-composer-meta { min-height: 18px; }
+}
+@container talk-frame (max-height: 500px) {
+  .is-talk-screen .reflection-dialogue { grid-template-columns: minmax(70px, .3fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .is-talk-screen .dialogue-stage > p { display: none; }
+  .is-talk-screen .dialogue-stage h2 { position: static; font-size: 14px; }
+  .is-talk-screen .dialogue-stage { padding: 4px; }
+  .is-talk-screen .dialogue-portrait { max-height: 100px; }
+  .records-view .dialogue-composer textarea { height: 44px; }
+  .records-view .dialogue-composer .input-label { font-size: 13px; }
+  .records-view .dialogue-composer .ai-disclosure a { min-height: 28px; font-size: 11px; }
+  .dialogue-transcript { padding-block: 8px; }
+  .is-talk-screen .app-topbar, .is-talk-screen .record-section-tabs { display: none; }
+}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getActiveSessionStorageKey, parseActiveSession, serializeActiveSession } from "../lib/study-session-storage";
+import { getActiveSessionStorageKey, getElapsedTimerSeconds, getRoomSeatOptions, hasActiveTimer, parseActiveSession, serializeActiveSession } from "../lib/study-session-storage";
 
 test("active timer snapshots restore timestamps and exclude logs/profile/pet", () => {
   const session = { subject: "数学" as const, topic: "比例", roomId: null, roomKind: "solo" as const, roomName: "ひとりの集中室", roomTheme: "garden" as const, capacity: 1, seat: "席 A1", timerMode: "free" as const, timerSeconds: 90, timerRunning: true, timerStartedAt: 1000, timerBreakSeconds: 0, timerBreakStartedAt: null };
@@ -14,4 +14,38 @@ test("active timer snapshots restore timestamps and exclude logs/profile/pet", (
   assert.equal(parseActiveSession("broken"), null);
   assert.equal(parseActiveSession(JSON.stringify({ ...session, timerSeconds: -1 })), null);
   assert.notEqual(getActiveSessionStorageKey("a"),getActiveSessionStorageKey("b"));
+});
+
+test("paused study and manual breaks remain resumable, but completed timers do not", () => {
+  const stopped = { timerRunning: false, timerSeconds: 0, timerBreakStartedAt: null, timerBreakSeconds: 0 };
+  assert.equal(hasActiveTimer(stopped), false);
+  assert.equal(hasActiveTimer({ ...stopped, timerRunning: true }), true);
+  assert.equal(hasActiveTimer({ ...stopped, timerSeconds: 90 }), true);
+  assert.equal(hasActiveTimer({ ...stopped, timerBreakStartedAt: 1000 }), true);
+  assert.equal(hasActiveTimer({ ...stopped, timerBreakSeconds: 30 }), true);
+});
+
+test("ending after a delayed request uses current timestamps rather than a stale rendered clock", () => {
+  const running = { timerSeconds: 30, timerRunning: true, timerStartedAt: 1000 };
+  assert.equal(getElapsedTimerSeconds(running, 61_000), 90);
+  assert.equal(getElapsedTimerSeconds(running, 91_000), 120);
+  assert.equal(getElapsedTimerSeconds({ ...running, timerRunning: false }, 91_000), 30);
+  assert.equal(getElapsedTimerSeconds({ ...running, timerStartedAt: 100_000 }, 91_000), 30);
+});
+
+test("restoration canonicalizes legacy seats and never resumes study and a manual break together", () => {
+  const session = { subject: "数学", topic: "比例", roomId: "00000000-0000-0000-0000-000000000001", roomKind: "open", roomName: "部屋", roomTheme: "garden", capacity: 4, seat: "窓ぎわ A2", timerMode: "free", timerSeconds: 90, timerRunning: true, timerStartedAt: 1000, timerBreakSeconds: 0, timerBreakStartedAt: 1000 };
+  const restored = parseActiveSession(JSON.stringify(session), 61_000)!;
+  assert.equal(restored.seat, "席 A2");
+  assert.equal(restored.timerRunning, false);
+  assert.equal(restored.timerStartedAt, null);
+  assert.equal(restored.timerBreakStartedAt, 1000);
+  const solo = parseActiveSession(JSON.stringify({ ...session, roomKind: "solo", capacity: 1 }), 61_000)!;
+  assert.equal(solo.seat, "S01");
+  const pomodoro = parseActiveSession(JSON.stringify({ ...session, timerMode: "pomodoro", timerBreakSeconds: 30 }), 61_000)!;
+  assert.equal(pomodoro.timerBreakStartedAt, null);
+  assert.equal(pomodoro.timerBreakSeconds, 0);
+  assert.equal(pomodoro.timerRunning, true);
+  assert.equal(parseActiveSession(JSON.stringify({ ...session, capacity: 1 })), null);
+  assert.equal(getRoomSeatOptions(999).length, 0);
 });

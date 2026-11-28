@@ -4,10 +4,10 @@ import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { inviteRoomError, isOccupiedSeat, normalizeInviteCode } from "@/lib/invite-room";
 
-type Props = { seats: string[]; enabled: boolean; onOpenSettings: () => void; onEnter: (roomId: string, roomName: string, capacity: number, seat: string) => void };
+type Props = { seats: string[]; enabled: boolean; onOpenSettings: () => void; onBeforeEnter?: () => boolean; onEnter: (roomId: string, roomName: string, capacity: number, seat: string) => void };
 type CreatedRoom = { room_id: string; invite_code: string; room_name: string; expires_at: string };
 
-export default function InviteRoomPanel({ seats, enabled, onEnter, onOpenSettings }: Props) {
+export default function InviteRoomPanel({ seats, enabled, onEnter, onOpenSettings, onBeforeEnter }: Props) {
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [created, setCreated] = useState<CreatedRoom | null>(null);
@@ -37,6 +37,7 @@ export default function InviteRoomPanel({ seats, enabled, onEnter, onOpenSetting
       setMessage("招待コードは24文字です。コードを確認してください。");
       return;
     }
+    if (onBeforeEnter && !onBeforeEnter()) return;
     setBusy(true);
     setMessage("");
     try {

@@ -39,6 +39,15 @@
 .friend-feedback { padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--green-light); }
 .friend-empty { padding: 16px 0; text-align: center; }
 .friend-empty > p { color: var(--text-secondary); font-size: 14px; }
+.is-room-picker { margin-bottom: 20px; }
+.is-room-picker .friend-tab-panel { margin-top: 16px; }
+.is-room-picker .friend-section { padding: 0 0 16px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+.is-room-picker .social-list li { background: var(--card); }
+.learning-help { margin-top: 16px; border-top: 1px solid var(--line); }
+.learning-help > summary { min-height: 44px; padding-block: 12px; color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; }
+.learning-help > summary:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+.learning-help :is(p, li) { color: var(--text-secondary); font-size: 14px; line-height: 1.7; }
+.learning-help ul { padding-left: 22px; }
 .friends-panel summary:focus-visible, .friend-tab-panel:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 @media(min-width:900px) {
   #friend-list .social-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -20,9 +20,10 @@ export function getRoomMakeoverStorageKey(userId: string | null) {
   return `manabi-room-makeover-v1:${userId ?? "local"}`;
 }
 
-export function readRoomMakeoverTheme(storage: Pick<Storage, "getItem">, key: string): RoomTheme | null {
+export function readRoomMakeoverTheme(storage: Pick<Storage, "getItem"> | (() => Pick<Storage, "getItem">), key: string): RoomTheme | null {
   try {
-    return parseRoomTheme(storage.getItem(key));
+    const source = typeof storage === "function" ? storage() : storage;
+    return parseRoomTheme(source.getItem(key));
   } catch {
     return null;
   }

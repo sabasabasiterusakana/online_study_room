@@ -191,6 +191,12 @@
   outline-offset: 3px;
 }
 
+.immersive-room .room-canvas-loading button {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
 @media (max-width: 650px) {
   .room-return-bar {
     margin: 12px 14px 0;

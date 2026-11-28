@@ -11,6 +11,7 @@ import "./study-lobby.css";
 import "./feature-identity.css";
 import "./room-makeover.css";
 import "./room-navigation.css";
+import "./reflection-dialogue.css";
 
 export const metadata: Metadata = {
   title: "まなびの森 — オンライン自習室",

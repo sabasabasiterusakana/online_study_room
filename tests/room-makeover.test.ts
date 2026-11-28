@@ -19,4 +19,6 @@ test("room makeover storage is scoped and tolerates unavailable storage", () => 
   assert.equal(readRoomMakeoverTheme({ getItem: () => "cafe" }, "theme"), "cafe");
   assert.equal(readRoomMakeoverTheme({ getItem: () => "unknown" }, "theme"), null);
   assert.equal(readRoomMakeoverTheme({ getItem() { throw new Error("Storage disabled"); } }, "theme"), null);
+  assert.equal(readRoomMakeoverTheme(() => { throw new Error("Storage getter disabled"); }, "theme"), null);
+  assert.equal(readRoomMakeoverTheme(() => ({ getItem: () => "library" }), "theme"), "library");
 });
