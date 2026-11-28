@@ -5,10 +5,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { BufferGeometry, CanvasTexture, Float32BufferAttribute, MOUSE, Sprite, SpriteMaterial, TOUCH } from "three";
 import { type AvatarAppearance } from "@manabi/study-core";
+import type { RoomTheme } from "@/lib/room-makeover";
 import { AvatarModel } from "./avatar-model";
 import { PetModel } from "./pet-model";
-
-export type RoomTheme = "garden" | "library" | "evening" | "cafe";
 
 type Props = {
   seats: string[];
@@ -301,7 +300,8 @@ function createClusteredRoomLayout(theme: RoomTheme, count: number): RoomLayout 
       : kind === "school-pair" && cluster.form === "row" ? [[-0.62, 0, 0], [0.62, 0, 0]]
       : cluster.form === "facing" ? [[0, -0.84, Math.PI], [0, 0.84, 0]]
         : cluster.form === "offset" ? [[-0.78, -0.52, Math.PI / 2], [0.78, 0.52, -Math.PI / 2]]
-          : [[-0.82, 0, -Math.PI / 2], [0.82, 0, Math.PI / 2]];
+          : kind === "library-pair" ? [[-1.58, 0, -Math.PI / 2], [1.58, 0, Math.PI / 2]]
+            : [[-0.82, 0, -Math.PI / 2], [0.82, 0, Math.PI / 2]];
     for (const [x, z, rotation] of offsets) addSeat(cluster, x, z, rotation, style);
     if (isCafe || isLibrary || kind === "stool-four") tables.push([cluster.x, 0, cluster.z]);
   }
@@ -479,7 +479,14 @@ export default function RoomScene({ seats, selectedSeat, busySeats, ownAppearanc
         const parsed = JSON.parse(saved) as RoomLayout;
         if (parsed.positions?.length === seats.length && parsed.rotations?.length === seats.length && parsed.seatStyles?.length === seats.length) {
           const savedObjects = Array.isArray(parsed.objects) ? parsed.objects : baseLayout.objects;
-          const savedLayout = { ...baseLayout, ...parsed };
+          const refreshLibraryPair = theme === "library" && seats.length === 4;
+          const savedLayout = {
+            ...baseLayout,
+            ...parsed,
+            positions: refreshLibraryPair ? baseLayout.positions : parsed.positions,
+            rotations: refreshLibraryPair ? baseLayout.rotations : parsed.rotations,
+            seatStyles: refreshLibraryPair ? baseLayout.seatStyles : parsed.seatStyles,
+          };
           const savedWalkPaths = getSeatWalkPaths(savedLayout);
           const isGeneratedFloorDetail = (object: RoomObject) => object.id.startsWith("room-detail-");
           const oldScatterPositions = savedKey !== layoutKey ? getLegacyScatterKeys(savedLayout.width, savedLayout.depth) : new Set<string>();
@@ -522,7 +529,7 @@ export default function RoomScene({ seats, selectedSeat, busySeats, ownAppearanc
             }
             newDetails.push(object);
           }
-          nextLayout = { ...baseLayout, ...parsed, objects: [...staticObjects, ...normalizedObjects, ...newDetails] };
+          nextLayout = { ...savedLayout, objects: [...staticObjects, ...normalizedObjects, ...newDetails] };
         }
       }
     } catch { /* Invalid saved data falls back to the authored layout. */ }
@@ -566,7 +573,6 @@ export default function RoomScene({ seats, selectedSeat, busySeats, ownAppearanc
         })}
       </Canvas>
       <button type="button" className="scene-camera-reset" onClick={() => window.dispatchEvent(new Event("room-camera-reset"))}>視点を戻す</button>
-      <div className="scene-instruction">空席をタップして着席 · ドラッグで視点移動 · ピンチで拡大</div>
       </div>
     </div>
   );

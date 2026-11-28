@@ -1,0 +1,222 @@
+.room-return-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px auto 0;
+  padding: 12px 16px;
+  max-width: 1040px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--green);
+  background: var(--paper-deep);
+}
+
+.room-return-bar > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.room-return-bar small, .room-return-bar span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.room-return-bar strong {
+  color: var(--ink);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.room-return-bar .start-button {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 14px;
+}
+
+.lobby-home-back {
+  margin-bottom: 18px;
+}
+
+.room-entry-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.room-entry-steps li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.room-entry-steps b {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: var(--green);
+  color: white;
+  border-radius: 4px;
+}
+
+.lobby-quick-start {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 0;
+  margin-bottom: 20px;
+  border-block: 1px solid var(--line);
+}
+
+.lobby-quick-start strong {
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.lobby-quick-start p, .recent-rooms > p {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.recent-rooms {
+  margin-bottom: 24px;
+}
+
+.recent-rooms > summary, .settings-group > summary {
+  min-height: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.recent-rooms > summary:focus-visible, .settings-group > summary:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.settings-pet-details, .settings-room-details {
+  grid-column: 1 / -1;
+}
+
+.settings-pet-details > .cosmetic-shop {
+  margin: 20px 0 0;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  box-shadow: none;
+}
+
+.settings-room-details .room-makeover-panel {
+  margin-block: 12px;
+}
+
+.settings-room-details .room-makeover-grid {
+  max-width: 600px;
+}
+
+.settings-help-steps {
+  margin: 12px 0;
+  padding-left: 24px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.recent-rooms-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.recent-rooms-heading h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 17px;
+}
+
+.recent-rooms ul {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  margin: 10px 0 0;
+  list-style: none;
+}
+
+.recent-rooms li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.recent-rooms li > div {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.recent-rooms li b {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.recent-rooms li small {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.recent-rooms li button {
+  flex-shrink: 0;
+}
+
+.room-return-bar button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+@media (max-width: 650px) {
+  .room-return-bar {
+    margin: 12px 14px 0;
+    padding: 10px 12px;
+  }
+
+  .room-return-bar .start-button {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+
+  .room-entry-steps {
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .room-entry-steps li {
+    gap: 4px;
+  }
+
+  .room-entry-steps b {
+    width: 21px;
+    height: 24px;
+  }
+
+  .recent-rooms li {
+    align-items: flex-start;
+  }
+}

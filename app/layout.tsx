@@ -9,6 +9,8 @@ import "./navigation-priority.css";
 import "./friends-view.css";
 import "./study-lobby.css";
 import "./feature-identity.css";
+import "./room-makeover.css";
+import "./room-navigation.css";
 
 export const metadata: Metadata = {
   title: "まなびの森 — オンライン自習室",
