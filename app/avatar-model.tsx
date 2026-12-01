@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, type ReactNode } from "react";
-import { BufferGeometry, Float32BufferAttribute, MeshStandardMaterial } from "three";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useFrame } from "@react-three/fiber";
+import { BufferGeometry, Float32BufferAttribute, MeshStandardMaterial, type Group } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import {
   normalizeAvatarAppearance,
@@ -15,6 +16,7 @@ import {
 type AvatarModelProps = {
   appearance?: AvatarAppearance | null;
   sitting?: boolean;
+  walking?: boolean;
   accessory?: string | null;
 };
 
@@ -25,13 +27,13 @@ type AvatarModelProps = {
  */
 const AVATAR_SCALE = 0.83;
 
-export function AvatarModel({ appearance, sitting = false, accessory }: AvatarModelProps) {
+export function AvatarModel({ appearance, sitting = false, walking = false, accessory }: AvatarModelProps) {
   const look = normalizeAvatarAppearance(appearance);
   const overlapsPurchasedAccessory = (look.accessoryStyle === "glasses" && accessory === "avatar-round-glasses")
     || ((look.accessoryStyle === "beanie" || look.accessoryStyle === "cap" || look.accessoryStyle === "headband") && accessory === "avatar-leaf-cap")
     || (look.accessoryStyle === "hairpin" && accessory === "avatar-sun-pin");
   return <group scale={AVATAR_SCALE}>
-    <LowPolyAvatar look={look} sitting={sitting} accessory={overlapsPurchasedAccessory ? null : accessory} />
+    <LowPolyAvatar look={look} sitting={sitting} walking={walking} accessory={overlapsPurchasedAccessory ? null : accessory} />
   </group>;
 }
 
@@ -52,16 +54,16 @@ const SIDES = [-1, 1] as const;
  * Unscaled low-poly avatar. `look` is used as given, so the reference preview
  * can show colors outside the saved palette; the app goes through AvatarModel.
  */
-export function LowPolyAvatar({ look, sitting = false, accessory }: { look: AvatarAppearance; sitting?: boolean; accessory?: string | null }) {
+export function LowPolyAvatar({ look, sitting = false, walking = false, accessory }: { look: AvatarAppearance; sitting?: boolean; walking?: boolean; accessory?: string | null }) {
   const torso = useDisposable(() => createTaperedPrism(8, [[-0.23, 0.25, 0.17], [0, 0.27, 0.19], [0.17, 0.29, 0.2], [0.23, 0.22, 0.16]]), []);
   const skinShade = shade(look.skinTone, 0.92);
   return <group>
-    {sitting ? <SittingLegs skin={look.skinTone} /> : <StandingLegs skin={look.skinTone} />}
+    {sitting ? <SittingLegs skin={look.skinTone} /> : <StandingLegs skin={look.skinTone} walking={walking} />}
     <Part color={fixedColors.trousers} position={[0, 0.58, 0]} scale={[1, 1, 0.74]}><cylinderGeometry args={[0.26, 0.27, 0.12, 8, 1, false, Math.PI / 8]} /></Part>
 
     <mesh geometry={torso} material={material(look.shirtColor)} position={[0, 0.88, 0]} castShadow receiveShadow />
     <OutfitDetails style={look.outfitStyle} color={look.shirtColor} skinShade={skinShade} />
-    {SIDES.map((side) => <Arm key={side} side={side} sitting={sitting} outfit={look.outfitStyle} color={look.shirtColor} skin={look.skinTone} />)}
+    {SIDES.map((side) => <Arm key={side} side={side} sitting={sitting} walking={walking} outfit={look.outfitStyle} color={look.shirtColor} skin={look.skinTone} />)}
 
     <Part color={skinShade} position={[0, 1.16, 0]}><cylinderGeometry args={[0.07, 0.08, 0.16, 6]} /></Part>
     <group position={[0, HEAD_Y, 0]}>
@@ -73,14 +75,25 @@ export function LowPolyAvatar({ look, sitting = false, accessory }: { look: Avat
   </group>;
 }
 
-function StandingLegs({ skin }: { skin: string }) {
+function useLimbSwing(walking: boolean, amplitude: number, rest = 0) {
+  const limb = useRef<Group>(null);
+  useEffect(() => { if (limb.current && !walking) limb.current.rotation.x = rest; }, [walking, rest]);
+  useFrame(({ clock }) => {
+    if (walking && limb.current) limb.current.rotation.x = Math.sin(clock.elapsedTime * 11) * amplitude;
+  });
+  return limb;
+}
+
+function StandingLegs({ skin, walking }: { skin: string; walking: boolean }) {
+  const left = useLimbSwing(walking, -0.36);
+  const right = useLimbSwing(walking, 0.36);
   return <>
-    {SIDES.map((side) => <group key={side} position={[side * 0.135, 0, 0]} rotation={[0, side * 0.12, 0]}>
+    {SIDES.map((side) => <group key={side} ref={side === -1 ? left : right} position={[side * 0.135, 0.58, 0]} rotation={[0, side * 0.12, 0]}><group position={[0, -0.58, 0]}>
       <Part color={fixedColors.shoe} position={[0, 0.06, 0.04]}><RoundedBox args={[0.2, 0.12, 0.3, 1, 0.04]} /></Part>
       <Part color={skin} position={[0, 0.15, 0]}><cylinderGeometry args={[0.07, 0.075, 0.08, 6]} /></Part>
       <Part color={fixedColors.cuff} position={[0, 0.215, 0]}><cylinderGeometry args={[0.135, 0.13, 0.1, 8, 1, false, Math.PI / 8]} /></Part>
       <Part color={fixedColors.trousers} position={[0, 0.41, 0]} rotation={[0, 0, side * -0.05]}><cylinderGeometry args={[0.13, 0.12, 0.32, 8, 1, false, Math.PI / 8]} /></Part>
-    </group>)}
+    </group></group>)}
   </>;
 }
 
@@ -101,14 +114,15 @@ function SittingLegs({ skin }: { skin: string }) {
 
 const sleeveKind: Record<AvatarOutfitStyle, "short" | "rolled" | "long"> = { tee: "short", hoodie: "long", sweater: "long", shirt: "rolled", vest: "rolled" };
 
-function Arm({ side, sitting, outfit, color, skin }: { side: -1 | 1; sitting: boolean; outfit: AvatarOutfitStyle; color: string; skin: string }) {
+function Arm({ side, sitting, walking, outfit, color, skin }: { side: -1 | 1; sitting: boolean; walking: boolean; outfit: AvatarOutfitStyle; color: string; skin: string }) {
   const kind = sleeveKind[outfit];
   // A vest is worn over a plain shirt, so its sleeves stay light.
   const sleeve = outfit === "vest" ? fixedColors.undershirt : color;
   const trim = shade(sleeve, kind === "rolled" ? 1.04 : 0.88);
   // Seated arms swing forward from the shoulder so the hands rest toward the desk.
   const rotation: [number, number, number] = sitting ? [-0.75, 0, side * 0.06] : [0, 0, side * 0.13];
-  return <group position={[side * 0.27, 1.04, 0]} rotation={rotation}>
+  const swing = useLimbSwing(walking && !sitting, -side * 0.24, rotation[0]);
+  return <group ref={swing} position={[side * 0.27, 1.04, 0]} rotation={rotation}>
     <Part color={sleeve} position={[0, -0.02, 0]} scale={[1, 0.9, 1]}><dodecahedronGeometry args={[0.105, 0]} /></Part>
     {kind === "short" && <>
       <Part color={sleeve} position={[0, -0.1, 0]}><cylinderGeometry args={[0.09, 0.1, 0.16, 7]} /></Part>

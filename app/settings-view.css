@@ -1,0 +1,76 @@
+.study-app .topbar-tools .settings-entry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: auto;
+  padding-inline: 11px;
+  border-radius: 6px;
+  font: 700 14px/1.4 var(--sans);
+}
+
+.settings-entry > span { font-size: 18px; }
+.settings-page[hidden] { display: none; }
+.settings-page { max-width: 1080px; margin-inline: auto; }
+.settings-page #settings-title:focus { outline: none; }
+.settings-page .settings-layout {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.settings-preferences {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  container-type: inline-size;
+}
+.settings-page .settings-group-heading h2 { font-size: 18px; }
+.settings-page :is(.settings-choice-list, .settings-toggle-row) b { font-size: 14px; }
+.settings-preferences .cosmetic-shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.settings-account-group { overflow-wrap: anywhere; }
+.settings-account-group .account-identity { border-color: var(--line); background: var(--paper); }
+.settings-account-group .account-identity > div { border-color: var(--line); gap: 10px; }
+.settings-account-group :is(.account-identity dt, .account-identity dd) { font-size: 14px; }
+.settings-account-group .account-identity dt { color: var(--text-secondary); }
+.settings-account-group .account-identity dd { color: var(--ink); }
+.settings-account-group :is(.input-label, .privacy-options legend, .privacy-options label b) { font-size: 14px; }
+.settings-account-group .profile-nickname-input {
+  min-height: 44px;
+  border-color: var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+}
+.settings-account-group .privacy-options { min-width: 0; border-color: var(--line); }
+.settings-account-group .privacy-options label { min-height: 44px; }
+.settings-account-group .privacy-options input { flex: 0 0 20px; width: 20px; height: 20px; }
+.settings-account-group :is(.privacy-options small, .profile-settings-note, .profile-settings-loading, .blocked-users > p, .account-delete-area p) {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.settings-account-group :is(.profile-settings-error, .profile-settings-success) { font-size: 14px; }
+.settings-account-group .profile-settings-success { color: var(--green); }
+.settings-account-group :is(.blocked-users, .blocked-users > div, .profile-settings-footer, .settings-action-row) { border-color: var(--line); }
+.settings-account-group .blocked-users { margin-block: 20px 12px; }
+.settings-account-group :is(button, .settings-action-row) { min-height: 44px; font-size: 14px; }
+.settings-account-group .account-delete-area { flex-wrap: wrap; }
+.settings-account-group .account-delete-area > div { flex: 1 1 auto; min-width: min(100%, 210px); }
+.settings-account-group .account-delete-area p { max-width: none; }
+.settings-account-guest p { color: var(--text-secondary); font-size: 14px; }
+
+@media (min-width: 1024px) {
+  .settings-page .settings-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 380px) {
+  .settings-account-group .account-identity > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+
+@container (max-width: 440px) {
+  .settings-preferences :is(.cosmetic-shop-grid, .room-makeover-grid) { grid-template-columns: minmax(0, 1fr); }
+}

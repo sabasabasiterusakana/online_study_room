@@ -1,5 +1,6 @@
 export type Subject = "数学" | "英語" | "理科" | "国語" | "社会" | "その他";
-export { subjectNutrition, getPetNutrition } from "./pet-nutrition";
+export { subjectNutrition, getPetNutrition, getPetSpeechStage } from "./pet-nutrition";
+export { formatTokyoDay, getTokyoDay, getTokyoMidnight, getStudyDays, getStreakStartDay, getStudyStreak, type StudyStreak, type StreakPetMood } from "./study-streak";
 export { getTokyoWeekBounds, getSubjectDistribution } from "./study-statistics";
 
 export type TimerMode = "free" | "pomodoro";

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { normalizePetProgress, parseReflectionAssessment, type ReflectionAssessment, type LessonReflection, type PetProgress, type StudyRewardTransaction, type Subject } from "@manabi/study-core";
+import { normalizePetProgress, parseReflectionAssessment, type ReflectionAssessment, type LessonReflection, type PetProgress, type StudyRewardTransaction, type Subject, type TimerMode } from "@manabi/study-core";
 
 export type CloudStudyLog = {
   id: string;
@@ -16,10 +16,9 @@ export type CloudStudyLog = {
   minutes: number;
   studySeconds?: number;
   saved: boolean;
-  rewardPending?: boolean;
 };
 
-const logColumns = "id,subject,topic,body,feedback,created_at,minutes,study_seconds,saved,reward_points_awarded";
+const logColumns = "id,subject,topic,body,feedback,created_at,minutes,study_seconds,saved";
 function missingConversationColumns(error: { code?: string } | null) {
   return error?.code === "42703" || error?.code === "PGRST204";
 }
@@ -41,7 +40,7 @@ export async function loadStudyData(supabase: SupabaseClient, userId: string) {
   if (logsResult.error) throw logsResult.error;
   if (petResult.error) throw petResult.error;
   if (transactionsResult.error) throw transactionsResult.error;
-  const rows = (logsResult.data ?? []) as unknown as Array<{ id: string; subject: string; topic: string; body: string; feedback: string; created_at: string; minutes: number; study_seconds: number; saved: boolean; reward_points_awarded: boolean; reaction?: string; question?: string; answer?: string; response_source?: "openai" | "manual"; assessment?: unknown }>;
+  const rows = (logsResult.data ?? []) as unknown as Array<{ id: string; subject: string; topic: string; body: string; feedback: string; created_at: string; minutes: number; study_seconds: number; saved: boolean; reaction?: string; question?: string; answer?: string; response_source?: "openai" | "manual"; assessment?: unknown }>;
   const logs: CloudStudyLog[] = rows.map((log) => ({
     id: log.id,
     subject: log.subject as Subject,
@@ -57,7 +56,6 @@ export async function loadStudyData(supabase: SupabaseClient, userId: string) {
     minutes: log.minutes,
     studySeconds: log.study_seconds,
     saved: log.saved,
-    rewardPending: log.minutes > 0 && log.reward_points_awarded === false,
   }));
   const transactions: StudyRewardTransaction[] = (transactionsResult.data ?? []).map((transaction) => ({
     id: transaction.id,
@@ -80,60 +78,58 @@ export async function loadStudyData(supabase: SupabaseClient, userId: string) {
   return { logs, pet };
 }
 
-export async function saveStudyData(supabase: SupabaseClient, userId: string, logs: CloudStudyLog[], pet: PetProgress, options: { preserveGrowth?: boolean } = {}) {
-  if (logs.length) {
-    const rows = logs.map((log) => ({
-      id: log.id,
-      user_id: userId,
-      subject: log.subject,
-      topic: log.topic,
-      body: log.body,
-      feedback: log.feedback ?? "",
-      reaction: log.reaction ?? "",
-      question: log.question ?? "",
-      answer: log.answer ?? "",
-      response_source: log.responseSource ?? null,
-      assessment: log.assessment ?? null,
-      created_at: log.createdAt,
-      minutes: log.minutes,
-      study_seconds: log.studySeconds ?? log.minutes * 60,
-      saved: log.saved,
-      reward_points_awarded: log.rewardPending !== true,
-    }));
-    let { error } = await supabase.from("study_logs").upsert(rows, { onConflict: "id" });
-    if (missingConversationColumns(error) && !logs.some((log) => log.assessment)) {
-      ({ error } = await supabase.from("study_logs").upsert(rows.map(({ assessment, ...conversation }) => conversation), { onConflict: "id" }));
-    }
-    if (missingConversationColumns(error) && !logs.some((log) => log.reaction || log.question || log.answer || log.responseSource === "openai")) {
-      // Keep manual recording available before the AI migration is applied.
-      ({ error } = await supabase.from("study_logs").upsert(rows.map(({ assessment, reaction, question, answer, response_source, ...legacy }) => legacy), { onConflict: "id" }));
-    }
-    if (error) throw error;
-  }
+export function missingStudyMigration(error: unknown) {
+  return typeof error === "object" && error !== null && "code" in error
+    && (error.code === "PGRST202" || error.code === "42883");
+}
 
+export async function saveManualStudyLog(supabase: SupabaseClient, userId: string, log: CloudStudyLog, existing: boolean) {
+  const { error } = existing
+    ? await supabase.from("study_logs").update({ body: log.body, saved: true }).eq("id", log.id).eq("user_id", userId)
+    : await supabase.from("study_logs").upsert({
+      id: log.id, user_id: userId, subject: log.subject, topic: log.topic, body: log.body, saved: true,
+    }, { onConflict: "id", ignoreDuplicates: true });
+  if (error) throw error;
+}
+
+export async function savePetSpecies(supabase: SupabaseClient, userId: string, species: PetProgress["species"]) {
   const { error } = await supabase.from("pet_progress").upsert({
-    user_id: userId,
-    ...(options.preserveGrowth ? {} : { level: pet.level, experience: pet.experience }),
-    pet_species: pet.species,
-    updated_at: new Date().toISOString(),
+    user_id: userId, pet_species: species, updated_at: new Date().toISOString(),
   }, { onConflict: "user_id" });
   if (error) throw error;
 }
 
-export async function saveLessonReflection(supabase: SupabaseClient, log: LessonReflection) {
-  const timeVersion = await supabase.rpc("reflection_time_version");
-  if (timeVersion.error) {
-    if (["PGRST202", "42883"].includes(timeVersion.error.code)) throw new Error("Time XP migration required");
-    throw timeVersion.error;
-  }
-  if (timeVersion.data !== 1) throw new Error("Time XP migration required");
-  const quality = await supabase.rpc("reflection_quality_version");
-  if (quality.error) throw quality.error;
-  if (quality.data !== 1) throw { code: "PGRST202", message: "Quality migration required" };
-  const { data, error } = await supabase.rpc("save_lesson_reflection", { p_log: log });
+export async function saveLessonReflection(supabase: SupabaseClient, log: LessonReflection, reviewRequestId?: string) {
+  const version = await supabase.rpc("study_reward_version");
+  if (version.error) throw version.error;
+  if (version.data !== 1) throw { code: "PGRST202" };
+  const { id, subject, topic, body, feedback, reaction, question, answer, responseSource } = log;
+  const { data, error } = await supabase.rpc("save_lesson_reflection", { p_log: {
+    id, subject, topic, body, feedback, reaction, question, answer, responseSource, reviewRequestId,
+  } });
   if (error) throw error;
-  if (!data || ![data.level, data.experience, data.experienceGained, data.levelsGained].every((value) => Number.isFinite(value))) throw new Error("Invalid save result");
-  return data as { level: number; experience: number; experienceGained: number; levelsGained: number };
+  if (!data || ![data.level, data.experience, data.experienceGained, data.levelsGained].every(Number.isFinite)) throw new Error("Invalid save result");
+  return { level: Number(data.level), experience: Number(data.experience), experienceGained: Number(data.experienceGained),
+    levelsGained: Number(data.levelsGained), assessment: parseReflectionAssessment(data.assessment) };
+}
+
+export type ServerTimer = {
+  id: string; mode: TimerMode; status: "running" | "paused" | "break"; version: number; elapsedMs: number; phaseAgeMs: number;
+};
+
+export async function studyTimer(supabase: SupabaseClient, action: "status" | "start" | "resume" | "pause" | "break" | "finish", args: {
+  p_id?: string; p_version?: number; p_mode?: TimerMode; p_subject?: Subject; p_topic?: string;
+} = {}) {
+  const { data, error } = await supabase.rpc("study_timer", { p_action: action, ...args }).abortSignal(AbortSignal.timeout(8000));
+  if (error) throw error;
+  if (!data || typeof data !== "object") throw new Error("Invalid timer response");
+  const timer = (data.timer ?? null) as ServerTimer | null;
+  const row = data.log;
+  const log: CloudStudyLog | null = row ? {
+    id: row.id, subject: row.subject, topic: row.topic, body: row.body, createdAt: row.created_at,
+    minutes: row.minutes, studySeconds: row.study_seconds, saved: row.saved,
+  } : null;
+  return { timer, log, finished: Object.hasOwn(data, "log") };
 }
 
 export async function loadStudyRewards(supabase: SupabaseClient, userId: string) {

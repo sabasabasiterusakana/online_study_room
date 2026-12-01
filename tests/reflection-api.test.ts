@@ -14,6 +14,7 @@ function fixtures(overrides: Partial<ReflectionDependencies> = {}) {
     configured: () => true,
     reserve: async () => { calls.reserve++; return "allowed"; },
     validateSize: reflectionPayloadFits,
+    storeReview: async () => {},
     generate: async (item) => { calls.generate++; return item.stage === "question" ? { reaction: "関係を説明してくれたね。", question: "例えばどんな数の組があるかな？", feedback: "" } : { reaction: "", question: "", feedback: "具体的な数を使うと関係が伝わるね。" }; },
     ...overrides,
   };
@@ -54,6 +55,23 @@ test("invalid JSON is rejected before reserving", async () => {
   const response = await handleReflection(new Request("http://localhost:3000/api/reflection", { method: "POST", headers: { origin: "http://localhost:3000" }, body: "{" }), deps);
   assert.equal(response.status, 400);
   assert.equal(calls.reserve, 0);
+});
+
+test("only a validated provider assessment is stored before the API returns success", async () => {
+  const assessment = { accuracy: "supported", specificity: "concrete", accuracyReason: "Verified", specificityReason: "Example" } as const;
+  const payload = input();
+  let stored = false;
+  const { deps } = fixtures({
+    generate: async () => ({ reaction: "OK", question: "Why?", feedback: "", assessment }),
+    storeReview: async (input, reply) => {
+      stored = input.requestId === payload.requestId && reply.assessment?.accuracy === "supported";
+      throw new Error("database unavailable");
+    },
+  });
+  const response = await handleReflection(request({ ...payload, assessment: { ...assessment, accuracy: "uncertain" } }), deps);
+  assert.equal(stored, true);
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { error: "unavailable" });
 });
 
 test("daily, monthly, duplicate and missing migration never call OpenAI", async () => {

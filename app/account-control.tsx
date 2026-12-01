@@ -1,13 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/shared";
 import { getActiveSessionStorageKey } from "@/lib/study-session-storage";
 import { PUBLIC_ROOM_ID } from "@/lib/supabase/rooms";
-import { useDialogFocus } from "./use-dialog-focus";
 
 export type AccountPreferences = {
   nickname: string;
@@ -17,29 +15,25 @@ export type AccountPreferences = {
 
 const defaultPreferences: AccountPreferences = {
   nickname: "まなび手",
-  sharePresence: true,
-  shareStudyDetails: true,
+  sharePresence: false,
+  shareStudyDetails: false,
 };
 
-export default function AccountControl({ onPreferencesChange, onBeforeSignOut, activeRoomId, openRequest = 0 }: {
+export default function AccountControl({ active, onPreferencesChange, onBeforeSignOut, activeRoomId }: {
+  active: boolean;
   onPreferencesChange: (preferences: AccountPreferences | null) => void;
   onBeforeSignOut?: () => Promise<boolean>;
   activeRoomId?: string | null;
-  openRequest?: number;
 }) {
   const [user, setUser] = useState<User | null>(null);
-  const handledOpenRequest = useRef(0);
   const [authReady, setAuthReady] = useState(false);
-  const [preferences, setPreferences] = useState(defaultPreferences);
   const [draft, setDraft] = useState(defaultPreferences);
   const [profileReady, setProfileReady] = useState(false);
   const [accountDeletion, setAccountDeletion] = useState<"loading" | "ready" | "unavailable">("loading");
   const [profileError, setProfileError] = useState("");
-  const [open, setOpen] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState("");
-  const dialogRef = useRef<HTMLElement | null>(null);
-  useDialogFocus(open, dialogRef, () => { if (!saving) setOpen(false); });
+  const [pendingAction, setPendingAction] = useState<"save" | "signOut" | "delete" | null>(null);
+  const [saveFeedback, setSaveFeedback] = useState<{ text: string; error?: boolean } | null>(null);
+  const [accountError, setAccountError] = useState("");
 
   useEffect(() => {
     const supabase = createClient();
@@ -62,16 +56,9 @@ export default function AccountControl({ onPreferencesChange, onBeforeSignOut, a
   }, []);
 
   useEffect(() => {
-    if (openRequest === 0 || openRequest <= handledOpenRequest.current || !authReady) return;
-    handledOpenRequest.current = openRequest;
-    if (!user) { window.location.href = "/login"; return; }
-    setDraft(preferences);
-    setMessage("");
-    setOpen(true);
-  }, [openRequest, authReady, user, preferences]);
-
-  useEffect(() => {
     let alive = true;
+    setSaveFeedback(null);
+    setAccountError("");
     if (!user) {
       setProfileReady(false);
       setProfileError("");
@@ -89,10 +76,9 @@ export default function AccountControl({ onPreferencesChange, onBeforeSignOut, a
         if (error) throw error;
         const next: AccountPreferences = {
           nickname: data?.nickname || defaultPreferences.nickname,
-          sharePresence: data?.share_presence ?? true,
-          shareStudyDetails: data?.share_study_details ?? true,
+          sharePresence: data?.share_presence ?? defaultPreferences.sharePresence,
+          shareStudyDetails: data?.share_study_details ?? defaultPreferences.shareStudyDetails,
         };
-        setPreferences(next);
         setDraft(next);
         setProfileReady(true);
         onPreferencesChange(next);
@@ -104,39 +90,30 @@ export default function AccountControl({ onPreferencesChange, onBeforeSignOut, a
   }, [user?.id, onPreferencesChange]);
 
   useEffect(() => {
-    let alive = true;
-    if (!user) {
-      setAccountDeletion("loading");
-      return () => { alive = false; };
-    }
+    if (!user || !active) return;
+    const controller = new AbortController();
     setAccountDeletion("loading");
-    void fetch("/api/account", { cache: "no-store" })
+    void fetch("/api/account", { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         const result = await response.json().catch(() => ({})) as { enabled?: boolean };
-        if (alive) setAccountDeletion(response.ok && result.enabled ? "ready" : "unavailable");
+        if (!controller.signal.aborted) setAccountDeletion(response.ok && result.enabled ? "ready" : "unavailable");
       })
-      .catch(() => { if (alive) setAccountDeletion("unavailable"); });
-    return () => { alive = false; };
-  }, [user?.id]);
-
-  function openSettings() {
-    if (!user) { window.location.href = "/login"; return; }
-    setDraft(preferences);
-    setMessage("");
-    setOpen(true);
-  }
+      .catch(() => { if (!controller.signal.aborted) setAccountDeletion("unavailable"); });
+    return () => controller.abort();
+  }, [user?.id, active]);
 
   async function savePreferences(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pendingAction) return;
     const nickname = draft.nickname.trim();
     if (!nickname || nickname.length > 16) {
-      setMessage("表示名は1〜16文字で入力してください。");
+      setSaveFeedback({ text: "表示名は1〜16文字で入力してください。", error: true });
       return;
     }
     const supabase = createClient();
     if (!supabase || !user) return;
-    setSaving(true);
-    setMessage("");
+    setPendingAction("save");
+    setSaveFeedback(null);
     const updated = { ...draft, nickname };
     try {
       const { error } = await supabase.from("profiles").upsert({
@@ -148,24 +125,24 @@ export default function AccountControl({ onPreferencesChange, onBeforeSignOut, a
       }, { onConflict: "user_id" });
       if (error) throw error;
     } catch {
-      setMessage("設定を保存できませんでした。通信状態とデータベース更新を確認してください。");
+      setSaveFeedback({ text: "設定を保存できませんでした。通信状態とデータベース更新を確認してください。", error: true });
       return;
     } finally {
-      setSaving(false);
+      setPendingAction(null);
     }
-    setPreferences(updated);
     setDraft(updated);
     onPreferencesChange(updated);
-    setOpen(false);
+    setSaveFeedback({ text: "設定を保存しました。" });
   }
 
   async function signOut() {
     const supabase = createClient();
-    if (!supabase || !user) return;
-    setSaving(true);
+    if (!supabase || !user || pendingAction) return;
+    setPendingAction("signOut");
+    setAccountError("");
     if (onBeforeSignOut && !await onBeforeSignOut()) {
-      setMessage("学習記録を同期できなかったため、ログアウトを中止しました。接続を確認して、もう一度お試しください。");
-      setSaving(false);
+      setAccountError("学習記録を同期できなかったため、ログアウトを中止しました。接続を確認して、もう一度お試しください。");
+      setPendingAction(null);
       return;
     }
     try {
@@ -188,29 +165,27 @@ export default function AccountControl({ onPreferencesChange, onBeforeSignOut, a
     catch { /* Keep logout available if room cleanup cannot reach Supabase. */ }
     try {
       const { error } = await supabase.auth.signOut();
-      if (error) { setMessage("ログアウトできませんでした。もう一度お試しください。"); return; }
+      if (error) { setAccountError("ログアウトできませんでした。もう一度お試しください。"); return; }
       setUser(null);
-      setOpen(false);
       window.location.href = "/login";
     } catch {
-      setMessage("通信できないためログアウトできませんでした。接続を確認して、もう一度お試しください。");
+      setAccountError("通信できないためログアウトできませんでした。接続を確認して、もう一度お試しください。");
     } finally {
-      setSaving(false);
+      setPendingAction(null);
     }
   }
 
   async function deleteAccount() {
-    if (!user || accountDeletion !== "ready" || !window.confirm("アカウントと保存した学習記録・ペットの状態を削除します。この操作は取り消せません。削除を続けますか？")) return;
-    setSaving(true);
-    setMessage("");
+    if (!user || pendingAction || accountDeletion !== "ready" || !window.confirm("アカウントと保存した学習記録・ペットの状態を削除します。この操作は取り消せません。削除を続けますか？")) return;
+    setPendingAction("delete");
+    setAccountError("");
     try {
       const response = await fetch("/api/account", { method: "DELETE", cache: "no-store" });
       const result = await response.json().catch(() => ({})) as { error?: string };
       if (!response.ok) {
-        setMessage(result.error === "deletion_not_configured"
+        setAccountError(result.error === "deletion_not_configured"
           ? "アカウント削除のサーバー設定がまだ完了していません。管理者にお問い合わせください。"
           : "アカウントを削除できませんでした。通信状態を確認して、もう一度お試しください。");
-        setSaving(false);
         return;
       }
       try { localStorage.removeItem(getActiveSessionStorageKey(user.id)); }
@@ -221,49 +196,57 @@ export default function AccountControl({ onPreferencesChange, onBeforeSignOut, a
         catch { /* The account is already deleted; finish the local redirect. */ }
       }
       setUser(null);
-      setOpen(false);
       window.location.replace("/login?deleted=1");
     } catch {
-      setMessage("アカウントを削除できませんでした。通信状態を確認して、もう一度お試しください。");
-      setSaving(false);
+      setAccountError("アカウントを削除できませんでした。通信状態を確認して、もう一度お試しください。");
+    } finally {
+      setPendingAction(null);
     }
   }
 
-  if (!isSupabaseConfigured()) {
-    return <a className="topbar-user account-settings-trigger" href="/login" aria-label="ログイン">ゆ</a>;
-  }
-
-  const nickname = user ? preferences.nickname : "ログイン";
-  return <>
-    <button className="topbar-user account-settings-trigger" type="button" onClick={openSettings} aria-label={`アカウント設定：${nickname}`} title={nickname}>
-      {user ? nickname.slice(0, 1) : "↗"}
-    </button>
-    {open && createPortal(<div className="modal-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
-      <section ref={dialogRef} className="profile-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-settings-title">
-        <button className="modal-close" type="button" onClick={() => setOpen(false)} aria-label="閉じる">×</button>
-        <span className="modal-flower">✿</span>
-        <h2 id="profile-settings-title">アカウントと公開設定</h2>
-        <dl className="account-identity"><div><dt>ログイン方法</dt><dd>{user?.app_metadata.provider === "google" ? "Google" : "外部アカウント"}</dd></div><div><dt>メールアドレス</dt><dd>{user?.email || "取得できません"}</dd></div></dl>
-        {profileError ? <p className="profile-settings-error" role="alert">{profileError}</p> : !profileReady ? <p className="profile-settings-loading" role="status">設定を読み込んでいます…</p> : <form onSubmit={savePreferences}>
+  if (!active) return null;
+  const configured = isSupabaseConfigured();
+  const busy = pendingAction !== null;
+  return <section className="settings-group settings-account-group" aria-labelledby="settings-account-title">
+    <div className="settings-group-heading"><h2 id="settings-account-title">アカウントとプライバシー</h2></div>
+    {user ? <>
+      <dl className="account-identity">
+        <div><dt>ログイン方法</dt><dd>{user.app_metadata.provider === "google" ? "Google" : "外部アカウント"}</dd></div>
+        <div><dt>メールアドレス</dt><dd>{user.email || "取得できません"}</dd></div>
+      </dl>
+      {profileError ? <p className="profile-settings-error" role="alert">{profileError}</p>
+        : !profileReady ? <p className="profile-settings-loading" role="status">設定を読み込んでいます…</p>
+        : <form onSubmit={savePreferences} onChange={() => setSaveFeedback(null)}>
           <label className="input-label" htmlFor="profile-nickname">自習室で使う表示名</label>
-          <input id="profile-nickname" className="profile-nickname-input" value={draft.nickname} maxLength={16} onChange={(event) => setDraft((current) => ({ ...current, nickname: event.target.value }))} />
-          <fieldset className="privacy-options">
+          <input id="profile-nickname" className="profile-nickname-input" value={draft.nickname} maxLength={16} disabled={busy} onChange={(event) => setDraft((current) => ({ ...current, nickname: event.target.value }))} />
+          <fieldset className="privacy-options" disabled={busy}>
             <legend>自習室で共有する情報</legend>
-            <label><input type="checkbox" checked={draft.sharePresence} onChange={(event) => setDraft((current) => ({ ...current, sharePresence: event.target.checked }))} /><span><b>在室状態を表示する</b><small>オフにすると部屋には参加せず、個人学習として使います。</small></span></label>
+            <label><input id="profile-share-presence" type="checkbox" checked={draft.sharePresence} onChange={(event) => setDraft((current) => ({ ...current, sharePresence: event.target.checked }))} /><span><b>在室状態を表示する</b><small>オンにすると、同じ部屋の参加者に表示名・席・在室や学習中の状態が見えます。</small></span></label>
             <label className={!draft.sharePresence ? "is-disabled" : ""}><input type="checkbox" checked={draft.shareStudyDetails} disabled={!draft.sharePresence} onChange={(event) => setDraft((current) => ({ ...current, shareStudyDetails: event.target.checked }))} /><span><b>教科・学習内容・今日の勉強時間を表示する</b><small>オフの場合、教科・内容・今日の合計時間を参加者に表示しません。</small></span></label>
           </fieldset>
           <p className="profile-settings-note">学習の振り返りと過去の記録は、他の参加者には共有されません。</p>
-          <div className="profile-settings-actions"><button className="start-button" type="submit" disabled={saving}>{saving ? "保存中…" : "設定を保存"}</button></div>
+          <div className="profile-settings-actions"><button className="start-button" type="submit" disabled={busy}>{pendingAction === "save" ? "保存中…" : "公開設定を保存"}</button></div>
+          {saveFeedback && <p className={saveFeedback.error ? "profile-settings-error" : "profile-settings-success"} role={saveFeedback.error ? "alert" : "status"}>{saveFeedback.text}</p>}
         </form>}
-        {profileReady && <BlockedUsers />}
-        {message && <p className="profile-settings-error" role="alert">{message}</p>}
-        <div className="profile-settings-footer">
-          <button className="sign-out-button" type="button" onClick={signOut} disabled={saving}>ログアウト</button>
-          <div className="account-delete-area"><div><p>アカウントと学習記録を削除できます。削除した記録は元に戻せません。</p>{accountDeletion !== "ready" && <p className="account-delete-status" role="status">{accountDeletion === "loading" ? "削除機能を確認しています…" : "削除機能は現在利用できません。管理者にお問い合わせください。"}</p>}</div><button className="delete-account-button" type="button" onClick={deleteAccount} disabled={saving || accountDeletion !== "ready"}>{saving ? "処理中…" : accountDeletion === "loading" ? "確認中…" : accountDeletion === "unavailable" ? "利用できません" : "アカウントを削除"}</button></div>
+      <BlockedUsers key={user.id} />
+    </> : configured && !authReady ? <p className="profile-settings-loading" role="status">ログイン状態を確認しています…</p>
+      : <div className="settings-account-guest">
+          <p>{configured ? "ログインすると、表示名や公開設定を変更できます。" : "この端末で利用中"}</p>
+          <a className="settings-action-row" href="/login"><span><b>ログイン</b></span><strong aria-hidden="true">→</strong></a>
+        </div>}
+    <a className="settings-action-row" href="/privacy"><span><b>プライバシーについて</b><small>保存する情報と公開範囲を確認できます。</small></span><strong aria-hidden="true">↗</strong></a>
+    {user && <div className="profile-settings-footer">
+      <button className="sign-out-button" type="button" onClick={signOut} disabled={busy}>{pendingAction === "signOut" ? "ログアウト中…" : "ログアウト"}</button>
+      <div className="account-delete-area">
+        <div>
+          <p>アカウントと学習記録を削除できます。削除した記録は元に戻せません。</p>
+          {accountDeletion !== "ready" && <p className="account-delete-status" role="status">{accountDeletion === "loading" ? "削除機能を確認しています…" : "削除機能は現在利用できません。管理者にお問い合わせください。"}</p>}
         </div>
-      </section>
-    </div>, document.body)}
-  </>;
+        <button className="delete-account-button" type="button" onClick={deleteAccount} disabled={busy || accountDeletion !== "ready"}>{pendingAction === "delete" ? "削除中…" : "アカウントを削除"}</button>
+      </div>
+      {accountError && <p className="profile-settings-error" role="alert">{accountError}</p>}
+    </div>}
+  </section>;
 }
 
 function BlockedUsers() {
@@ -273,13 +256,13 @@ function BlockedUsers() {
     let alive = true;
     const supabase = createClient();
     if (!supabase) return;
-    void supabase.rpc("get_blocked_users").then(({ data, error }) => {
+    void Promise.resolve(supabase.rpc("get_blocked_users")).then(({ data, error }) => {
       if (!alive) return;
       if (error) { setMessage("ブロック一覧を読み込めませんでした。"); return; }
       const rows = (data ?? []) as Array<{ user_id: string; nickname: string }>;
       setUsers(rows);
       setMessage(rows.length ? "" : "ブロック中の利用者はいません。");
-    });
+    }).catch(() => { if (alive) setMessage("ブロック一覧を読み込めませんでした。"); });
     return () => { alive = false; };
   }, []);
   async function unblock(userId: string) {

@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { type PetProgress, type ReflectionAssessment, type Subject } from "@manabi/study-core";
+import { getPetSpeechStage, type PetProgress, type ReflectionAssessment, type Subject } from "@manabi/study-core";
 import PetPortrait from "./pet-portrait";
 import ReflectionAssessmentSummary from "./reflection-assessment";
 import { parseReflectionReply, reflectionMessages, type ReflectionSource } from "@/lib/reflection";
+import { missingStudyMigration } from "@/lib/supabase/study-data";
 
 export type ReflectionDraft = {
   body: string;
@@ -15,15 +16,17 @@ export type ReflectionDraft = {
   feedback: string;
   responseSource: ReflectionSource;
   assessment: ReflectionAssessment | null;
+  reviewRequestId?: string;
 };
 
-export default function ReflectionForm({ body, onBodyChange, subject, topic, onSave, pet }: {
+export default function ReflectionForm({ body, onBodyChange, subject, topic, onSave, pet, nutrition }: {
   body: string;
   onBodyChange: (value: string) => void;
   subject: Subject;
   topic: string;
   onSave: (draft: ReflectionDraft) => Promise<void>;
   pet: Pick<PetProgress, "species" | "level" | "equippedPetCosmetic">;
+  nutrition?: number;
 }) {
   const petName = { sprout: "まめ", cloud: "くも", ember: "ぽか" }[pet.species];
   const portrait = <PetPortrait species={pet.species} level={pet.level} decoration={pet.equippedPetCosmetic} />;
@@ -32,7 +35,7 @@ export default function ReflectionForm({ body, onBodyChange, subject, topic, onS
   const [answer, setAnswer] = useState("");
   const [feedback, setFeedback] = useState("");
   const [editingBody, setEditingBody] = useState(false);
-  const [review, setReview] = useState<{ body: string; answer: string; assessment: ReflectionAssessment } | null>(null);
+  const [review, setReview] = useState<{ body: string; answer: string; assessment: ReflectionAssessment; requestId: string } | null>(null);
   const assessment = review?.body === body.trim() && review.answer === answer.trim() ? review.assessment : null;
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -67,6 +70,7 @@ export default function ReflectionForm({ body, onBodyChange, subject, topic, onS
   async function send(stage: "question" | "feedback") {
     if (requestRef.current || savingRef.current || !body.trim() || (stage === "feedback" && !answer.trim())) return;
     const controller = new AbortController();
+    const requestId = crypto.randomUUID();
     const currentGeneration = ++generation.current;
     requestRef.current = { controller, generation: currentGeneration };
     setBusy(true);
@@ -76,14 +80,14 @@ export default function ReflectionForm({ body, onBodyChange, subject, topic, onS
     try {
       const response = await fetch("/api/reflection", {
         method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
-        body: JSON.stringify({ requestId: crypto.randomUUID(), stage, subject, topic, body: body.trim(), ...(stage === "feedback" ? { question, answer: answer.trim() } : {}) }),
+        body: JSON.stringify({ requestId, stage, subject, topic, body: body.trim(), species: pet.species, speechStage: getPetSpeechStage(nutrition ?? 0), ...(stage === "feedback" ? { question, answer: answer.trim() } : {}) }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(reflectionMessages[result.error] ?? reflectionMessages.unavailable);
       const reply = parseReflectionReply(result, stage);
       if (!reply) throw new Error(reflectionMessages.unavailable);
       if (!alive.current || generation.current !== currentGeneration) return;
-      setReview(reply.assessment ? { body: body.trim(), answer: stage === "feedback" ? answer.trim() : "", assessment: reply.assessment } : null);
+      setReview(reply.assessment ? { body: body.trim(), answer: stage === "feedback" ? answer.trim() : "", assessment: reply.assessment, requestId } : null);
       if (stage === "question") { setReaction(reply.reaction); setQuestion(reply.question); setFeedback(""); setEditingBody(false); }
       else setFeedback(reply.feedback);
     } catch (reason) {
@@ -101,10 +105,10 @@ export default function ReflectionForm({ body, onBodyChange, subject, topic, onS
     savingRef.current = true;
     setSaving(true);
     try {
-      await onSave({ body: body.trim(), reaction, question, answer: answer.trim(), feedback, responseSource: question || feedback ? "openai" : "manual", assessment });
+      await onSave({ body: body.trim(), reaction, question, answer: answer.trim(), feedback, responseSource: question || feedback ? "openai" : "manual", assessment, reviewRequestId: assessment ? review?.requestId : undefined });
       if (alive.current) { setReaction(""); setQuestion(""); setAnswer(""); setFeedback(""); setReview(null); }
     } catch (reason) {
-      if (alive.current) setSaveError(reason instanceof Error && reason.message === "Time XP migration required" ? "時間XPのサーバー更新が必要です。管理者がDB更新を適用してから再保存してください。入力は残っています。" : "保存できませんでした。入力は残っています。通信を確認して、もう一度保存してください。");
+      if (alive.current) setSaveError(missingStudyMigration(reason) ? "保存には管理者によるデータベースの更新が必要です。入力は残っています。" : "保存できませんでした。入力は残っています。通信を確認して、もう一度保存してください。");
     } finally {
       savingRef.current = false;
       if (alive.current) setSaving(false);

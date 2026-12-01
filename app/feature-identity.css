@@ -197,10 +197,10 @@
   border-left: 6px solid var(--feature-goal) !important;
   background: var(--feature-paper-warm) !important;
 }
-.settings-layout .settings-group:nth-child(1) { border-top: 3px solid var(--feature-record) !important; background: #f7fafa !important; }
-.settings-layout .settings-group:nth-child(2) { border-left: 6px solid var(--feature-study) !important; background: #f5f8f5 !important; }
-.settings-layout .settings-group:nth-child(3) { border-left: 6px solid var(--feature-pet) !important; background: #f8f9f3 !important; }
-.settings-layout .settings-group:nth-child(4) { border-radius: 0 !important; border-left: 6px solid var(--feature-goal) !important; background: var(--feature-paper-warm) !important; }
+.settings-layout .settings-account-group { border-top: 3px solid var(--feature-record) !important; background: #f7fafa !important; }
+.settings-layout .settings-room-details { border-left: 6px solid var(--feature-study) !important; background: #f5f8f5 !important; }
+.settings-layout .settings-pet-details { border-left: 6px solid var(--feature-pet) !important; background: #f8f9f3 !important; }
+.settings-layout .settings-display-group { border-left: 6px solid var(--feature-goal) !important; background: var(--feature-paper-warm) !important; }
 
 @media (max-width: 650px) {
   .home-dashboard :is(.home-today-card, .home-reflection-card, .home-growth-card),

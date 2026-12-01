@@ -7,13 +7,18 @@ import InviteRoomPanel from "./invite-room-panel";
 import FriendsPanel from "./friends-panel";
 import LearningHelp from "./learning-help";
 import RoomSceneBoundary from "./room-scene-boundary";
+import RoomMemberProfile from "./room-member-profile";
+import RoomVoice from "./room-voice";
+import RoomChat from "./room-chat";
 import SubjectDistribution from "./subject-distribution";
 import { exportStudyRecords } from "@/lib/study-record-export";
 import { getActiveSessionStorageKey, getElapsedTimerSeconds, getRoomSeatOptions, hasActiveTimer, parseActiveSession, serializeActiveSession } from "@/lib/study-session-storage";
 import { parseWeeklyGoal, readWeeklyGoal } from "@/lib/weekly-goal-storage";
 import { parseRoomHistory, rememberRoom, roomHistoryKey, type RoomVisit } from "@/lib/room-history";
 import { getRoomMakeoverStorageKey, parseRoomTheme, readRoomMakeoverTheme, roomMakeoverOptions, type RoomTheme } from "@/lib/room-makeover";
-import PetPortrait from "./pet-portrait";
+import PetPortrait, { petMoodLabels } from "./pet-portrait";
+import StudyStreakCard from "./study-streak-card";
+import { useStudyStreak } from "./use-study-streak";
 import PetNutrition from "./pet-nutrition";
 import ReflectionForm, { type ReflectionDraft } from "./reflection-form";
 import ReflectionAssessmentSummary from "./reflection-assessment";
@@ -21,10 +26,11 @@ import { useRoomPresence } from "./use-room-presence";
 import { createClient as createSupabaseClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/shared";
 import { PUBLIC_ROOM_ID } from "@/lib/supabase/rooms";
-import { deleteStudyLog, loadStudyData, loadStudyRewards, saveStudyData, saveLessonReflection } from "@/lib/supabase/study-data";
+import { deleteStudyLog, loadStudyData, loadStudyRewards, missingStudyMigration, saveManualStudyLog, savePetSpecies, saveLessonReflection, studyTimer, type ServerTimer } from "@/lib/supabase/study-data";
 import {
   calculatePetGrowth,
   getStudyPoints,
+  getPetNutrition,
   getPomodoroPhase,
   getSessionMinutes,
   getStudySeconds,
@@ -46,13 +52,21 @@ import {
   type AvatarAppearance,
   type LessonReflection,
   type PetProgress,
+  type StreakPetMood,
   type Subject,
   type TimerMode,
 } from "@manabi/study-core";
 
 type View = "home" | "lobby" | "room" | "pet" | "records" | "character" | "settings" | "friends";
+const roomLobbyTabs = [
+  { id: "public", label: "みんなの部屋" },
+  { id: "invite", label: "友だちルーム" },
+  { id: "solo", label: "ひとりで勉強" },
+  { id: "recent", label: "最近入った部屋" },
+] as const;
+type RoomLobbyMode = (typeof roomLobbyTabs)[number]["id"];
 type RoomKind = "open" | "solo" | "invite";
-type StudyLog = LessonReflection & { minutes: number; studySeconds?: number; saved: boolean; rewardPending?: boolean };
+type StudyLog = LessonReflection & { minutes: number; studySeconds?: number; saved: boolean };
 type AppState = {
   subject: Subject;
   topic: string;
@@ -130,6 +144,17 @@ function getRoomDefaultTheme(roomKind: RoomKind, roomId: string | null): RoomThe
   return "garden";
 }
 
+function timerDisplay(timer: ServerTimer | null) {
+  const now = Date.now();
+  const running = timer?.status === "running";
+  const elapsedMs = Math.min(86_400_000, (timer?.elapsedMs ?? 0) + (running ? timer.phaseAgeMs : 0));
+  return {
+    timerSeconds: Math.floor(elapsedMs / 1000), timerRunning: running,
+    timerStartedAt: running ? now - elapsedMs % 1000 : null,
+    timerBreakSeconds: 0, timerBreakStartedAt: timer?.status === "break" ? now - timer.phaseAgeMs : null,
+  };
+}
+
 const initialState: AppState = {
   subject: "数学", topic: "二次関数のグラフ", roomKind: "open", roomId: PUBLIC_ROOM_ID, roomName: "みんなの自習室", capacity: 4, roomTheme: "garden",
   seat: "席 A1", timerMode: "free", timerSeconds: 0, timerRunning: false, timerStartedAt: null, timerBreakSeconds: 0, timerBreakStartedAt: null,
@@ -195,23 +220,6 @@ function durationLabel(minutes: number) {
   return `${minutes}分`;
 }
 
-function getStudyStreak(logs: StudyLog[], today = new Date()) {
-  const studyDays = new Set(logs.filter((log) => log.minutes > 0).map((log) => {
-    const date = new Date(log.createdAt);
-    return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-  }));
-  const cursor = new Date(today);
-  cursor.setHours(0, 0, 0, 0);
-  const dateKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-  if (!studyDays.has(dateKey(cursor))) cursor.setDate(cursor.getDate() - 1);
-  let streak = 0;
-  while (studyDays.has(dateKey(cursor))) {
-    streak += 1;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-  return streak;
-}
-
 export default function StudyApp() {
   const [state, setState] = useState<AppState>(initialState);
   const stateRef = useRef(state);
@@ -221,18 +229,23 @@ export default function StudyApp() {
   const reflectionFormSnapshotRef = useRef("");
   const reflectionDraftIdRef = useRef<{ target: string; id: string; createdAt: string } | null>(null);
   const cloudSaveQueueRef = useRef<Promise<unknown>>(Promise.resolve());
-  const cloudPersistedLogsRef = useRef(new Map<string, string>());
   function queueCloudSave<T,>(operation: () => Promise<T>): Promise<T> {
     const task = cloudSaveQueueRef.current.catch(() => {}).then(operation);
     cloudSaveQueueRef.current = task.catch(() => {});
     return task;
   }
   const finishingSessionRef = useRef(false);
-  const rewardSyncInFlightRef = useRef(new Set<string>());
+  const serverTimerRef = useRef<ServerTimer | null>(null);
+  const startRequestRef = useRef<string | null>(null);
+  const [timerSaving, setTimerSaving] = useState(false);
+  const timerSavingRef = useRef(false);
   const [selectedCapacity, setSelectedCapacity] = useState<PublicRoomOption["capacity"]>(4);
-  const [roomLobbyMode, setRoomLobbyMode] = useState<"public" | "invite" | "solo">("public");
+  const [roomLobbyMode, setRoomLobbyMode] = useState<RoomLobbyMode>("public");
+  const focusInviteCodeRef = useRef(false);
   const [accountPreferences, setAccountPreferences] = useState<AccountPreferences | null>(null);
   const [view, setView] = useState<View>("home");
+  const viewRef = useRef(view);
+  viewRef.current = view;
   const [recordSection, setRecordSection] = useState<"talk" | "insights" | "history">("talk");
   const talkFrameRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -260,7 +273,7 @@ export default function StudyApp() {
   const [seatChosen, setSeatChosen] = useState(false);
   const [seatPickerOpen, setSeatPickerOpen] = useState(false);
   const [timerPanelOpen, setTimerPanelOpen] = useState(false);
-  const [roomPanelTab, setRoomPanelTab] = useState<"settings" | "makeover">("settings");
+  const [roomPanelTab, setRoomPanelTab] = useState<"settings" | "makeover" | "chat">("settings");
   const [roomMakeoverTheme, setRoomMakeoverTheme] = useState<RoomTheme | null>(null);
   const [roomMakeoverDraft, setRoomMakeoverDraft] = useState<RoomTheme>(initialState.roomTheme);
   const [roomOpen, setRoomOpen] = useState(false);
@@ -278,11 +291,21 @@ export default function StudyApp() {
   const [mounted, setMounted] = useState(false);
   const [cloudUserId, setCloudUserId] = useState<string | null>(null);
   const [cloudReady, setCloudReady] = useState(false);
+  const [demoStreakLogs, setDemoStreakLogs] = useState<StudyLog[] | null>(null);
+  const streak = useStudyStreak(cloudUserId, demoStreakLogs, view === "home");
+  const streakAuthFailed = mounted && isSupabaseConfigured() && !cloudUserId;
   const [weeklyGoalMinutes, setWeeklyGoalMinutes] = useState<number | null>(null);
   const [weeklyGoalEditorOpen, setWeeklyGoalEditorOpen] = useState(false);
+  const [quickStarting, setQuickStarting] = useState(false);
+  const quickStartAttemptRef = useRef<{ cancelled: boolean } | null>(null);
+  const sharedRoomRef = useRef<string | null>(null);
+  const [roomProfileId, setRoomProfileId] = useState<string | null>(null);
   const [recordQuery, setRecordQuery] = useState("");
   const [recordSubject, setRecordSubject] = useState<Subject | "すべて">("すべて");
   const [customGoalHours, setCustomGoalHours] = useState("3");
+  const lastCustomGoalRef = useRef<{ key: string; minutes: number } | null>(null);
+  const weeklyGoalStorageKey = `${WEEKLY_GOAL_KEY}:${cloudUserId ?? "local"}`;
+  const customGoalStorageKey = `${weeklyGoalStorageKey}:custom`;
   const [shopCategory, setShopCategory] = useState<"all" | "avatar" | "pet">("all");
   const [cosmeticActionPending, setCosmeticActionPending] = useState(false);
   const [avatarDraft, setAvatarDraft] = useState<AvatarAppearance>(defaultAvatarAppearance);
@@ -290,8 +313,24 @@ export default function StudyApp() {
   const [avatarCategory, setAvatarCategory] = useState<"overall" | "hair" | "face" | "style">("overall");
   const [reduceMotion, setReduceMotion] = useState(false);
   const [defaultTimerMode, setDefaultTimerMode] = useState<TimerMode>("free");
-  const [accountSettingsRequest, setAccountSettingsRequest] = useState(0);
+  const [presenceNoticeDismissed, setPresenceNoticeDismissed] = useState(false);
+  const presenceSharingOff = Boolean(cloudUserId && accountPreferences?.sharePresence === false);
+  const homeStudyButtonRef = useRef<HTMLButtonElement>(null);
+  const settingsHeadingRef = useRef<HTMLHeadingElement>(null);
+  const focusPresenceSettingRef = useRef(false);
   const seatOptions = useMemo(() => getRoomSeatOptions(state.capacity), [state.capacity]);
+
+  useEffect(() => {
+    if (view !== "home" && quickStartAttemptRef.current) quickStartAttemptRef.current.cancelled = true;
+    if (view !== "settings") return;
+    if (focusPresenceSettingRef.current) {
+      focusPresenceSettingRef.current = false;
+      const checkbox = document.getElementById("profile-share-presence");
+      (checkbox ?? settingsHeadingRef.current)?.focus();
+    } else {
+      settingsHeadingRef.current?.focus({ preventScroll: true });
+    }
+  }, [view]);
 
   useEffect(() => {
     try {
@@ -314,6 +353,7 @@ export default function StudyApp() {
     if (!supabase) {
       const savedState = readSavedState();
       setState(savedState);
+      setDemoStreakLogs(savedState.logs);
       try {
         setWeeklyGoalMinutes(readWeeklyGoal(() => localStorage, `${WEEKLY_GOAL_KEY}:local`));
         setRoomMakeoverTheme(readRoomMakeoverTheme(() => localStorage, getRoomMakeoverStorageKey(null)));
@@ -338,14 +378,20 @@ export default function StudyApp() {
         let session: ReturnType<typeof parseActiveSession> = null;
         try { session = parseActiveSession(localStorage.getItem(getActiveSessionStorageKey(user.id))); }
         catch { /* Cloud records remain usable when browser storage is disabled. */ }
-        if (session && hasActiveTimer(session)) {
-          setState((current) => ({ ...current, ...session }));
-          setSeatChosen(true);
-          setRoomOpen(true);
-        }
         try {
-          const cloud = await loadStudyData(supabase, user.id);
+          const [cloud, timerResult] = await Promise.all([
+            loadStudyData(supabase, user.id),
+            studyTimer(supabase, "status").catch(() => null),
+          ]);
           if (!alive) return;
+          const timer = timerResult?.timer ?? null;
+          if (timer) {
+            setSeatChosen(true);
+            setRoomOpen(true);
+          } else if (session && hasActiveTimer(session)) {
+            setNotice("端末に残っていたタイマーは再開できません。勉強時間はサーバーで計測を始めてから記録されます。");
+            setNoticeKey((key) => key + 1);
+          }
           try {
             const { data: goalData, error: goalError } = await supabase.from("study_preferences").select("weekly_goal_minutes").eq("user_id", user.id).maybeSingle();
             if (goalError) throw goalError;
@@ -355,8 +401,11 @@ export default function StudyApp() {
             setNotice("週間目標をクラウドから読み込めません。最新の目標設定migrationを適用してください。");
             setNoticeKey((key) => key + 1);
           }
-          cloudPersistedLogsRef.current = new Map(cloud.logs.map((log) => [log.id, JSON.stringify(log)]));
-          setState((current) => ({ ...current, logs: cloud.logs, pet: cloud.pet, capacity: 4, timerSeconds: 0, timerRunning: false, timerStartedAt: null, ...session }));
+          serverTimerRef.current = timer;
+          const timerState = timerDisplay(timer);
+          setState((current) => ({ ...current, ...(timer && session ? session : {}),
+            ...(timer && !session ? { roomKind: "solo", roomId: null, roomName: "ひとりの集中室", capacity: 1, seat: getRoomSeatOptions(1)[0] } as const : {}),
+            ...timerState, ...(timer ? { timerMode: timer.mode } : {}), logs: cloud.logs, pet: cloud.pet }));
           setCloudReady(true);
         } catch {
           if (!alive) return;
@@ -379,7 +428,10 @@ export default function StudyApp() {
 
   useEffect(() => {
     if (!mounted || isSupabaseConfigured()) return;
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      setDemoStreakLogs(state.logs);
+    }
     catch { setNotice("この端末に保存できませんでした。"); }
   }, [mounted, state]);
 
@@ -387,48 +439,10 @@ export default function StudyApp() {
     if (!mounted || !cloudReady || !cloudUserId) return;
     try {
       const key = getActiveSessionStorageKey(cloudUserId);
-      if (hasActiveTimer(state)) localStorage.setItem(key, serializeActiveSession(state));
+      if (serverTimerRef.current) localStorage.setItem(key, serializeActiveSession(state));
       else localStorage.removeItem(key);
     } catch { setNotice("タイマーの状態をこの端末に保存できません。画面を閉じる前に学習を終了してください。"); setNoticeKey(key => key + 1); }
   }, [mounted, cloudReady, cloudUserId, state]);
-
-  useEffect(() => {
-    if (!cloudReady || !cloudUserId || reflectionSavingRef.current) return;
-    const supabase = createSupabaseClient();
-    if (!supabase) return;
-    void queueCloudSave(async () => {
-      if (reflectionSavingRef.current) return;
-      // Do not overwrite an unchanged log or XP after an uncertain RPC reply.
-      // Only the explicit reflection transaction writes reflection growth.
-      const changedLogs = state.logs.filter((log) => cloudPersistedLogsRef.current.get(log.id) !== JSON.stringify(log));
-      await saveStudyData(supabase, cloudUserId, changedLogs, state.pet, { preserveGrowth: true });
-      changedLogs.forEach((log) => cloudPersistedLogsRef.current.set(log.id, JSON.stringify(log)));
-      const pendingRewards = state.logs.filter((log) => log.rewardPending && log.minutes > 0 && !rewardSyncInFlightRef.current.has(log.id));
-      pendingRewards.forEach((log) => rewardSyncInFlightRef.current.add(log.id));
-      try {
-        let pointsGranted = 0;
-        for (const log of pendingRewards) {
-          const { data, error } = await supabase.rpc("award_study_points", { study_log_id: log.id });
-          if (error) throw error;
-          if (data?.awarded === true && typeof data.amount === "number") pointsGranted += data.amount;
-        }
-        if (pendingRewards.length) {
-          const rewards = await loadStudyRewards(supabase, cloudUserId);
-          setState((current) => ({
-            ...current,
-            pet: { ...current.pet, ...rewards },
-            logs: current.logs.map((log) => pendingRewards.some((pending) => pending.id === log.id) ? { ...log, rewardPending: false } : log),
-          }));
-          if (pointsGranted > 0) toast(`${pointsGranted}ポイントが残高に反映されたよ。`);
-        }
-      } finally {
-        pendingRewards.forEach((log) => rewardSyncInFlightRef.current.delete(log.id));
-      }
-    }).catch(() => {
-      setNotice("学習記録かポイントをクラウドに保存できません。通信と最新の報酬migrationを確認してください。");
-      setNoticeKey((key) => key + 1);
-    });
-  }, [cloudReady, cloudUserId, state.logs, state.pet]);
 
   useEffect(() => {
     if (!state.timerRunning && state.timerBreakStartedAt === null) return;
@@ -469,7 +483,8 @@ export default function StudyApp() {
   const pendingReflectionLogs = state.logs.filter((log) => !log.saved && log.minutes > 0).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const activeReflectionLog = pendingReflectionLogs.find((log) => log.id === reflectionLogId) ?? pendingReflectionLogs[0] ?? null;
   reflectionFormSnapshotRef.current = JSON.stringify([view, activeReflectionLog?.id, activeReflectionLog?.subject ?? state.subject, activeReflectionLog?.topic ?? state.topic, reflection]);
-  const timerSeconds = getElapsedTimerSeconds(state, clockNow);
+  const displayedTimerSeconds = getElapsedTimerSeconds(state, clockNow);
+  const timerSeconds = serverTimerRef.current ? Math.min(86_400, displayedTimerSeconds) : displayedTimerSeconds;
   const todayStudyMinutes = weekData.find((day) => day.date.toDateString() === now.toDateString())?.minutes ?? 0;
   const todayStudySeconds = todayStudyMinutes * 60 + getStudySeconds(timerSeconds, state.timerMode);
   const todayStudyTotalMinutes = Math.floor(todayStudySeconds / 60);
@@ -490,8 +505,11 @@ export default function StudyApp() {
   const manualBreakNow = state.timerMode === "free" && state.timerBreakStartedAt !== null;
   const manualBreakElapsedSeconds = state.timerBreakSeconds + (manualBreakNow ? Math.max(0, Math.floor((clockNow - state.timerBreakStartedAt!) / 1000)) : 0);
   const manualBreakRemainingSeconds = Math.max(0, FREE_BREAK_SECONDS - manualBreakElapsedSeconds);
-  const activeStudySession = hasActiveTimer(state);
+  const activeStudySession = Boolean(serverTimerRef.current) || hasActiveTimer(state);
   const canReturnToRoom = roomOpen || activeStudySession;
+  sharedRoomRef.current = canReturnToRoom && cloudReady && state.roomKind !== "solo" && seatChosen && accountPreferences?.sharePresence === true
+    ? state.roomId
+    : null;
   const { members: roomMembers, busySeats: occupiedRoomSeats, ownUserId: roomOwnUserId, error: roomPresenceError } = useRoomPresence({
     roomId: state.roomId ?? PUBLIC_ROOM_ID,
     roomVisibility: state.roomKind === "invite" ? "invite" : "public",
@@ -518,25 +536,24 @@ export default function StudyApp() {
       }
     },
   });
-  const busySeats = isSupabaseConfigured()
-    ? state.roomKind === "solo" ? [] : occupiedRoomSeats.filter((seat) => seat !== roomMembers.find((member) => member.user_id === roomOwnUserId)?.seat_id)
-    : [];
+  const busySeats = state.roomKind === "solo" ? [] : occupiedRoomSeats;
   const activeLearners = state.roomKind === "solo" ? Number(state.timerRunning) : isSupabaseConfigured() && cloudReady
     ? roomMembers.filter((member) => member.is_studying).length
     : Number(state.timerRunning);
-  const roomCount = state.roomKind === "solo" ? 1 : isSupabaseConfigured() && cloudReady ? roomMembers.length : 1;
   const otherRoomMembers = roomMembers.filter((member) => member.user_id !== roomOwnUserId);
+  const roomProfile = otherRoomMembers.find((member) => member.user_id === roomProfileId);
+  const petNutrition = useMemo(() => getPetNutrition(state.logs), [state.logs]);
+  const roomCount = Math.min(state.capacity, Math.max(busySeats.length, otherRoomMembers.length) + 1);
   const roomPets = [
     ...(seatChosen ? [{ seat: state.seat, level: state.pet.level, species: state.pet.species, petCosmetic: state.pet.equippedPetCosmetic, avatarCosmetic: state.pet.equippedAvatarCosmetic, appearance: state.pet.avatarAppearance }] : []),
-    ...otherRoomMembers.map((member) => ({ seat: member.seat_id, level: member.pet_level, petCosmetic: member.pet_cosmetic, avatarCosmetic: member.avatar_cosmetic, appearance: member.avatar_appearance })),
+    ...otherRoomMembers.map((member) => ({ seat: member.seat_id, level: member.pet_level, species: member.pet_species, petCosmetic: member.pet_cosmetic, avatarCosmetic: member.avatar_cosmetic, appearance: member.avatar_appearance })),
   ];
-  const studyStreak = getStudyStreak(state.logs, now);
   const progressPercent = state.timerMode === "pomodoro"
     ? timerPhase.elapsedSeconds / timerPhase.durationSeconds * 100
     : Math.min(100, timerSeconds / 3600 * 100);
 
   useEffect(() => {
-    if (!manualBreakNow || manualBreakRemainingSeconds > 0) return;
+    if (isSupabaseConfigured() || !manualBreakNow || manualBreakRemainingSeconds > 0) return;
     setState((current) => current.timerBreakStartedAt === null
       ? current
       : { ...current, timerBreakSeconds: 0, timerBreakStartedAt: null });
@@ -548,17 +565,16 @@ export default function StudyApp() {
     setNoticeKey((key) => key + 1);
   }
 
-  function handleRoomTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, current: "public" | "invite" | "solo") {
-    const modes = ["public", "invite", "solo"] as const;
-    const currentIndex = modes.indexOf(current);
-    const nextIndex = event.key === "ArrowRight" ? (currentIndex + 1) % modes.length
-      : event.key === "ArrowLeft" ? (currentIndex - 1 + modes.length) % modes.length
+  function handleRoomTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, current: RoomLobbyMode) {
+    const currentIndex = roomLobbyTabs.findIndex((tab) => tab.id === current);
+    const nextIndex = event.key === "ArrowRight" ? (currentIndex + 1) % roomLobbyTabs.length
+      : event.key === "ArrowLeft" ? (currentIndex - 1 + roomLobbyTabs.length) % roomLobbyTabs.length
         : event.key === "Home" ? 0
-          : event.key === "End" ? modes.length - 1
+          : event.key === "End" ? roomLobbyTabs.length - 1
             : -1;
     if (nextIndex < 0) return;
     event.preventDefault();
-    const nextMode = modes[nextIndex];
+    const nextMode = roomLobbyTabs[nextIndex].id;
     setRoomLobbyMode(nextMode);
     document.getElementById(`${nextMode}-room-tab`)?.focus();
   }
@@ -578,6 +594,11 @@ export default function StudyApp() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function openPresenceSettings() {
+    focusPresenceSettingRef.current = true;
+    setView("settings");
+  }
+
   useEffect(() => {
     if (!mounted) return;
     const key = roomHistoryKey(cloudUserId);
@@ -593,6 +614,31 @@ export default function StudyApp() {
     catch { toast("入室履歴を端末に保存できませんでした。今回はこの画面で確認できます。"); }
   }
 
+  useEffect(() => {
+    if (!focusInviteCodeRef.current || roomLobbyMode !== "invite") return;
+    focusInviteCodeRef.current = false;
+    document.querySelector<HTMLElement>("#invite-room-panel #invite-code, #invite-room-panel .lobby-invite-card > button")?.focus();
+  }, [roomLobbyMode]);
+
+  function renderRecentRooms() {
+    const key = roomHistoryKey(cloudUserId);
+    if (historyLoadedKey !== key) return <p role="status">入室履歴を読み込んでいます。</p>;
+    if (!recentRooms.length) return <p>まだ入室履歴はありません。</p>;
+    return <ul>{recentRooms.map((visit) => <li key={`${visit.kind}:${visit.id}`}>
+      <div><b>{visit.name}</b><small>{visit.kind === "solo" ? "ひとりで勉強" : visit.kind === "invite" ? "友だちルーム・招待コードで再参加" : `みんなの部屋・定員 ${visit.capacity}人`}</small></div>
+      {visit.kind === "invite" ? <button type="button" className="quiet-button" onClick={() => {
+        focusInviteCodeRef.current = true;
+        setRoomLobbyMode("invite");
+      }}>コードを入力</button>
+        : <button type="button" className="quiet-button" onClick={() => {
+            if (visit.kind === "solo") { enterSoloRoom(); return; }
+            const room = Object.values(publicRoomOptions).flat().find((option) => option.id === visit.id);
+            if (room) enterPublicRoom(room);
+            else toast("この部屋は現在選べません。");
+          }}>もう一度入る</button>}
+    </li>)}</ul>;
+  }
+
   function clearRoomHistory() {
     try { localStorage.removeItem(roomHistoryKey(cloudUserId)); }
     catch { toast("履歴を端末から消せませんでした。ブラウザーの保存設定を確認してください。"); return; }
@@ -602,26 +648,26 @@ export default function StudyApp() {
 
   function returnToRoom() {
     setRoomPanelTab("settings");
+    setSeatPickerOpen(false);
     setTimerPanelOpen(seatChosen && !state.timerRunning && !manualBreakNow);
     setRoomOpen(true);
     changeView("room");
   }
 
   function confirmRoomEntry() {
+    if (timerSavingRef.current) return false;
     return !activeStudySession || window.confirm("別の部屋に移動しますか？\n\n入室に成功すると、今のタイマーを終了して勉強時間を記録します。");
   }
 
-  function prepareRoomEntry() {
+  async function prepareRoomEntry() {
     if (!confirmRoomEntry()) return false;
-    if (activeStudySession) finishSession();
-    return true;
+    return !activeStudySession || await finishSession();
   }
 
   async function prepareSignOut() {
-    if (reflectionSavingRef.current || editingSaving) return false;
+    if (reflectionSavingRef.current || editingSaving || timerSavingRef.current) return false;
     await cloudSaveQueueRef.current;
-    if (!cloudReady) return true;
-    return stateRef.current.logs.every(log => cloudPersistedLogsRef.current.get(log.id) === JSON.stringify(log));
+    return true;
   }
 
   function updateDefaultTimerMode(mode: TimerMode) {
@@ -637,16 +683,37 @@ export default function StudyApp() {
     changeView("character");
   }
 
-  async function saveWeeklyGoal(minutes: number | null) {
-    if (minutes !== null && (!Number.isInteger(minutes) || minutes < 15 || minutes > 10080 || minutes % 15 !== 0)) {
+  function rememberCustomGoal(minutes: number) {
+    lastCustomGoalRef.current = { key: customGoalStorageKey, minutes };
+    try { localStorage.setItem(customGoalStorageKey, String(minutes)); }
+    catch { /* Keep the custom value available for this visit. */ }
+  }
+
+  function toggleWeeklyGoalEditor() {
+    if (!weeklyGoalEditorOpen) {
+      const remembered = lastCustomGoalRef.current?.key === customGoalStorageKey
+        ? lastCustomGoalRef.current.minutes
+        : readWeeklyGoal(() => localStorage, customGoalStorageKey);
+      // Older saves stored only the active goal. A value outside the presets came from the custom form.
+      const legacyCustom = weeklyGoalMinutes !== null && !weeklyGoalOptions.some((option) => option === weeklyGoalMinutes)
+        ? weeklyGoalMinutes
+        : null;
+      if (remembered === null && legacyCustom !== null) rememberCustomGoal(legacyCustom);
+      setCustomGoalHours(String((remembered ?? legacyCustom ?? 180) / 60));
+    }
+    setWeeklyGoalEditorOpen(!weeklyGoalEditorOpen);
+  }
+
+  async function saveWeeklyGoal(minutes: number | null, rememberAsCustom = false) {
+    if (minutes !== null && parseWeeklyGoal(minutes) === null) {
       toast("目標は15分単位で設定してください。");
       return;
     }
+    if (rememberAsCustom && minutes !== null) rememberCustomGoal(minutes);
     setWeeklyGoalMinutes(minutes);
     setWeeklyGoalEditorOpen(false);
     try {
-      const key = `${WEEKLY_GOAL_KEY}:${cloudUserId ?? "local"}`;
-      localStorage.setItem(key, minutes === null ? "none" : String(minutes));
+      localStorage.setItem(weeklyGoalStorageKey, minutes === null ? "none" : String(minutes));
     } catch { /* The selected goal remains available for this visit. */ }
     if (!isSupabaseConfigured() || !cloudUserId) return;
     const supabase = createSupabaseClient();
@@ -697,22 +764,77 @@ export default function StudyApp() {
     }
   }
 
-  function enterPublicRoom(option: PublicRoomOption) {
-    if (!prepareRoomEntry()) return;
-    setState((current) => ({ ...current, roomKind: "open", roomId: option.id, roomName: `${option.name}・${option.capacity}人`, capacity: option.capacity, roomTheme: roomMakeoverTheme ?? option.theme }));
+  async function enterPublicRoom(option: PublicRoomOption, seat?: string) {
+    if (!await prepareRoomEntry()) return;
+    setState((current) => ({ ...current, roomKind: "open", roomId: option.id, roomName: `${option.name}・${option.capacity}人`, capacity: option.capacity, roomTheme: roomMakeoverTheme ?? option.theme, seat: seat ?? current.seat }));
     setSelectedCapacity(option.capacity);
-    setSeatChosen(false);
+    setRoomProfileId(null);
+    setSeatChosen(Boolean(seat));
     setSeatPickerOpen(false);
-    setTimerPanelOpen(false);
+    setRoomPanelTab("settings");
+    setTimerPanelOpen(Boolean(seat));
     setRoomOpen(true);
     rememberRoomVisit({ kind: "open", id: option.id, name: option.name, capacity: option.capacity });
     setView("room");
   }
 
-  function enterFriendRoom(roomId: string, roomName: string, capacity: number, seat: string) {
-    if (activeStudySession) finishSession();
+  async function startFromHome() {
+    if (activeStudySession) { returnToRoom(); return; }
+    if (quickStartAttemptRef.current) return;
+    const rooms = publicRoomOptions[4].filter((room) => room.id !== sharedRoomRef.current);
+    for (let index = rooms.length - 1; index > 0; index--) {
+      const other = Math.floor(Math.random() * (index + 1));
+      [rooms[index], rooms[other]] = [rooms[other], rooms[index]];
+    }
+    const seats = getRoomSeatOptions(4);
+    const client = createSupabaseClient();
+    if (client && (!cloudReady || !accountPreferences)) {
+      enterSoloRoom(true);
+      return;
+    }
+    if (!client || !accountPreferences?.sharePresence) {
+      enterPublicRoom(rooms[0], seats[0]);
+      return;
+    }
+    const attempt = { cancelled: false };
+    quickStartAttemptRef.current = attempt;
+    const cancelled = () => attempt.cancelled || viewRef.current !== "home";
+    setQuickStarting(true);
+    try {
+      for (const room of rooms) {
+        const args = { target_room_id: room.id };
+        const occupied = await client.rpc("get_public_room_seats", args);
+        if (cancelled()) return;
+        if (occupied.error) continue;
+        const taken = new Set((occupied.data as { seat_id: string }[] | null)?.map(({ seat_id }) => seat_id));
+        for (const seat of seats.filter((candidate) => !taken.has(candidate))) {
+          const { error } = await client.rpc("join_public_room", { ...args, requested_seat: seat });
+          if (cancelled()) {
+            if (!error && sharedRoomRef.current !== room.id) await client.rpc("leave_room", args);
+            return;
+          }
+          if (error) continue;
+          await enterPublicRoom(room, seat);
+          return;
+        }
+      }
+    } catch { /* The private room below is still available. */ }
+    finally { quickStartAttemptRef.current = null; setQuickStarting(false); }
+    if (!cancelled()) {
+      enterSoloRoom(true);
+      toast("空席を確保できなかったため、ひとりの集中室を開きました。");
+    }
+  }
+
+  async function enterFriendRoom(roomId: string, roomName: string, capacity: number, seat: string) {
+    if (activeStudySession && !await finishSession()) {
+      if (sharedRoomRef.current !== roomId) await createSupabaseClient()?.rpc("leave_room", { target_room_id: roomId });
+      return;
+    }
     setState(current => ({ ...current, roomKind: "invite", roomId, roomName, capacity, roomTheme: roomMakeoverTheme ?? "garden", seat }));
     setSeatChosen(true);
+    setRoomProfileId(null);
+    setSeatPickerOpen(false);
     setRoomPanelTab("settings");
     setTimerPanelOpen(true);
     setRoomOpen(true);
@@ -720,22 +842,26 @@ export default function StudyApp() {
     setView("room");
   }
 
-  function enterSoloRoom() {
-    if (!prepareRoomEntry()) return;
-    setState((current) => ({ ...current, roomKind: "solo", roomId: null, roomName: "ひとりの集中室", capacity: 1, roomTheme: roomMakeoverTheme ?? "garden" }));
-    setSeatChosen(false);
+  async function enterSoloRoom(readyToStudy = false) {
+    if (!await prepareRoomEntry()) return;
+    setState((current) => ({ ...current, roomKind: "solo", roomId: null, roomName: "ひとりの集中室", capacity: 1, roomTheme: roomMakeoverTheme ?? "garden", seat: readyToStudy ? getRoomSeatOptions(1)[0] : current.seat }));
+    setSeatChosen(readyToStudy);
+    setRoomProfileId(null);
     setSeatPickerOpen(false);
-    setTimerPanelOpen(false);
+    setRoomPanelTab("settings");
+    setTimerPanelOpen(readyToStudy);
     setRoomOpen(true);
     rememberRoomVisit({ kind: "solo", id: null, name: "ひとりの集中室", capacity: 1 });
     setView("room");
   }
 
-  function leaveRoom() {
+  async function leaveRoom() {
+    if (timerSavingRef.current) return;
     if (activeStudySession) {
       if (!window.confirm("勉強中です。タイマーを終了して部屋を出ますか？\n\n終了すると、ここまでの勉強時間を記録します。")) return;
-      finishSession();
+      if (!await finishSession()) return;
     }
+    setRoomProfileId(null);
     setSeatChosen(false);
     setSeatPickerOpen(false);
     setTimerPanelOpen(false);
@@ -743,43 +869,113 @@ export default function StudyApp() {
     setView("lobby");
   }
 
-  function finishSession(openReview = false) {
-    if (openReview) setRecordSection("talk");
-    if (finishingSessionRef.current) return;
-    finishingSessionRef.current = true;
-    const sessionState = stateRef.current;
-    const studySeconds = getStudySeconds(getElapsedTimerSeconds(sessionState), sessionState.timerMode);
-    if (studySeconds < 60) {
-      setState((current) => ({ ...current, timerSeconds: 0, timerRunning: false, timerStartedAt: null, timerBreakSeconds: 0, timerBreakStartedAt: null }));
-      if (openReview) changeView("records");
-      toast("1分未満だったので、時間を記録せずに終了しました。");
-      return;
+  async function updateCloudTimer(action: "start" | "resume" | "pause" | "break" | "finish") {
+    const client = createSupabaseClient();
+    if (!client || !cloudReady || timerSavingRef.current) return null;
+    timerSavingRef.current = true;
+    setTimerSaving(true);
+    try {
+      const current = stateRef.current;
+      const timer = serverTimerRef.current;
+      const result = await studyTimer(client, action, {
+        p_id: action === "start" ? startRequestRef.current ??= crypto.randomUUID() : timer?.id,
+        p_version: timer?.version,
+        p_mode: action === "start" ? current.timerMode : undefined,
+        p_subject: action === "finish" ? current.subject : undefined,
+        p_topic: action === "finish" ? current.topic || "今日の学び" : undefined,
+      });
+      if (action === "start") startRequestRef.current = null;
+      serverTimerRef.current = result.timer;
+      setClockNow(Date.now());
+      setState((previous) => ({ ...previous, ...timerDisplay(result.timer), ...(result.timer ? { timerMode: result.timer.mode } : {}) }));
+      if (action === "finish" && !result.finished) {
+        toast("別の画面でタイマーの状態が変わりました。確認してから、もう一度終了してください。");
+        return null;
+      }
+      return result;
+    } catch (error) {
+      toast(missingStudyMigration(error) ? "タイマーを使うには、管理者によるデータベースの更新が必要です。" : "タイマーの状態を保存できませんでした。通信を確認して、もう一度試してください。");
+      return null;
+    } finally {
+      timerSavingRef.current = false;
+      setTimerSaving(false);
     }
-    const minutes = getSessionMinutes(studySeconds);
-    const pointsEarned = getStudyPoints(studySeconds);
-    const log: StudyLog = {
-      id: crypto.randomUUID(), subject: sessionState.subject, topic: sessionState.topic || "今日の学び",
-      body: "", createdAt: new Date().toISOString(), minutes, studySeconds, saved: false, rewardPending: cloudReady,
-    };
-    setReflectionLogId(log.id);
-    setState((current) => ({ ...current, timerRunning: false, timerStartedAt: null, timerSeconds: 0, timerBreakSeconds: 0, timerBreakStartedAt: null, pet: cloudReady ? current.pet : {
-      ...current.pet,
-      points: current.pet.points + pointsEarned,
-      transactions: [{ id: crypto.randomUUID(), kind: "study" as const, amount: pointsEarned, detail: "学習記録のポイント", createdAt: log.createdAt }, ...current.pet.transactions].slice(0, 50),
-    }, logs: [log, ...current.logs] }));
-    if (openReview) changeView("records");
-    toast(cloudReady ? `${durationLabel(minutes)}の学習を記録したよ。ポイントを同期中…` : `${durationLabel(minutes)}の学習を記録。${pointsEarned}ポイントを受け取ったよ！`);
+  }
+
+  async function startStudyTimer() {
+    if (isSupabaseConfigured()) {
+      const result = await updateCloudTimer(serverTimerRef.current ? "resume" : "start");
+      if (result?.timer?.status !== "running") return;
+    } else {
+      setState((current) => ({ ...current, timerRunning: true, timerStartedAt: Date.now() }));
+    }
+    setTimerPanelOpen(false);
+  }
+
+  async function finishSession(openReview = false) {
+    if (finishingSessionRef.current || timerSavingRef.current) return false;
+    finishingSessionRef.current = true;
+    try {
+      const current = stateRef.current;
+      const client = createSupabaseClient();
+      let log: StudyLog | null;
+      if (client) {
+        const result = await updateCloudTimer("finish");
+        if (!result) return false;
+        log = result.log;
+      } else {
+        const studySeconds = getStudySeconds(getElapsedTimerSeconds(current), current.timerMode);
+        log = studySeconds < 60 ? null : {
+          id: crypto.randomUUID(), subject: current.subject, topic: current.topic || "今日の学び", body: "",
+          createdAt: new Date().toISOString(), minutes: getSessionMinutes(studySeconds), studySeconds, saved: false,
+        };
+        setState((previous) => ({ ...previous, ...timerDisplay(null) }));
+      }
+      if (log) {
+        const saved = log;
+        const points = getStudyPoints(saved.studySeconds ?? 0);
+        setReflectionLogId(saved.id);
+        setState((previous) => ({ ...previous, logs: previous.logs.some((item) => item.id === saved.id) ? previous.logs : [saved, ...previous.logs],
+          pet: client ? previous.pet : { ...previous.pet, points: previous.pet.points + points,
+            transactions: [{ id: crypto.randomUUID(), kind: "study" as const, amount: points, detail: "学習記録のポイント", createdAt: saved.createdAt }, ...previous.pet.transactions].slice(0, 50) },
+        }));
+        if (client && cloudUserId) {
+          streak.refresh();
+          void loadStudyRewards(client, cloudUserId).then((rewards) => {
+            setState((previous) => ({ ...previous, pet: { ...previous.pet, ...rewards } }));
+          }).catch(() => toast("勉強時間とポイントは記録されました。残高は再読み込み後に確認できます。"));
+        }
+        toast(`${durationLabel(saved.minutes)}の学習を記録。 ${points}ポイントを受け取ったよ！`);
+      } else {
+        toast("1分未満だったので、時間を記録せずに終了しました。");
+      }
+      if (openReview) { setRecordSection("talk"); changeView("records"); }
+      return true;
+    } finally {
+      finishingSessionRef.current = false;
+    }
+  }
+
+  function pauseStudyTimer() {
+    if (isSupabaseConfigured()) return void updateCloudTimer("pause");
+    setState((current) => ({ ...current, timerSeconds: getElapsedTimerSeconds(current), timerRunning: false, timerStartedAt: null }));
   }
 
   function startFreeBreak() {
     const current = stateRef.current;
     if (current.timerMode !== "free" || !current.timerRunning) return;
+    if (isSupabaseConfigured()) return void updateCloudTimer("break");
     const now = Date.now();
     setState((latest) => ({ ...latest, timerSeconds: getElapsedTimerSeconds(current, now), timerRunning: false, timerStartedAt: null, timerBreakSeconds: 0, timerBreakStartedAt: now }));
   }
 
-  function finishFreeBreak() {
-    setState((current) => ({ ...current, timerBreakSeconds: 0, timerBreakStartedAt: null }));
+  async function finishFreeBreak() {
+    if (isSupabaseConfigured()) {
+      const result = await updateCloudTimer("pause");
+      if (result?.timer?.status !== "paused") return;
+    } else {
+      setState((current) => ({ ...current, timerBreakSeconds: 0, timerBreakStartedAt: null }));
+    }
     toast("休憩を終えたよ。勉強を再開できるよ。");
   }
 
@@ -804,9 +1000,10 @@ export default function StudyApp() {
     const target = existing?.id ?? `${state.subject}:${state.topic}`;
     if (reflectionDraftIdRef.current?.target !== target) reflectionDraftIdRef.current = { target, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
     const identity = reflectionDraftIdRef.current;
-    const log: StudyLog = existing
-      ? { ...existing, ...draft, saved: true }
-      : { id: identity.id, subject: state.subject, topic: state.topic || "今日の学び", ...draft, createdAt: identity.createdAt, minutes: 0, saved: true };
+    const { reviewRequestId, ...content } = draft;
+    let log: StudyLog = existing
+      ? { ...existing, ...content, saved: true }
+      : { id: identity.id, subject: state.subject, topic: state.topic || "今日の学び", ...content, createdAt: identity.createdAt, minutes: 0, saved: true };
     try {
       await cloudSaveQueueRef.current;
       const base = stateRef.current;
@@ -816,17 +1013,18 @@ export default function StudyApp() {
         const supabase = createSupabaseClient();
         if (!supabase || !cloudReady || !cloudUserId) throw new Error("Not signed in");
         result = await queueCloudSave(async () => {
-          try { return await saveLessonReflection(supabase, log); }
+          try {
+            const saved = await saveLessonReflection(supabase, log, reviewRequestId);
+            log = { ...log, assessment: saved.assessment };
+            return saved;
+          }
           catch (error) {
-            const code = error && typeof error === "object" && "code" in error ? error.code : "";
-            if (!["PGRST202", "42883"].includes(String(code)) || draft.assessment) throw error;
-            // Old databases still support manual records. The stable log ID and
-            // absolute pet snapshot make a retry of this same draft idempotent.
-            await saveStudyData(supabase, cloudUserId, existing ? base.logs.map((item) => item.id === log.id ? log : item) : [log, ...base.logs], growth.progress);
-            return result;
+            if (!missingStudyMigration(error) || draft.responseSource !== "manual") throw error;
+            await saveManualStudyLog(supabase, cloudUserId, log, Boolean(existing));
+            return { level: base.pet.level, experience: base.pet.experience, experienceGained: 0, levelsGained: 0 };
           }
         });
-        cloudPersistedLogsRef.current.set(log.id, JSON.stringify(log));
+        streak.refresh();
       } else {
         const next = { ...base, logs: existing ? base.logs.map((item) => item.id === log.id ? log : item) : [log, ...base.logs], pet: growth.progress };
         localStorage.setItem(STORE_KEY, JSON.stringify(next));
@@ -851,7 +1049,12 @@ export default function StudyApp() {
     if (cloudReady && cloudUserId) {
       const supabase = createSupabaseClient();
       if (!supabase) return;
-      try { await deleteStudyLog(supabase, cloudUserId, logId); }
+      try {
+        await queueCloudSave(async () => {
+          await deleteStudyLog(supabase, cloudUserId, logId);
+        });
+        streak.refresh();
+      }
       catch {
         toast("記録を削除できませんでした。通信状態を確認してください。");
         return;
@@ -871,8 +1074,11 @@ export default function StudyApp() {
       if (isSupabaseConfigured()) {
         const client = createSupabaseClient();
         if (!client || !cloudReady || !cloudUserId) throw new Error("Not signed in");
-        await queueCloudSave(() => saveStudyData(client, cloudUserId, [updated], stateRef.current.pet, { preserveGrowth: true }));
-        cloudPersistedLogsRef.current.set(logId, JSON.stringify(updated));
+        await queueCloudSave(async () => {
+          const { error } = await client.rpc("edit_study_reflection", { p_id: logId, p_body: updated.body });
+          if (error) throw error;
+        });
+        streak.refresh();
       } else {
         const current = stateRef.current;
         localStorage.setItem(STORE_KEY, JSON.stringify({ ...current, logs: current.logs.map(log => log.id === logId ? updated : log) }));
@@ -966,7 +1172,18 @@ export default function StudyApp() {
     || avatarDraft.outfitStyle !== state.pet.avatarAppearance.outfitStyle
     || avatarDraft.accessoryStyle !== state.pet.avatarAppearance.accessoryStyle;
 
-  const petSpeciesSettings = <fieldset className="pet-species-picker"><legend>まめの種類</legend>{petSpecies.map((pet) => <button type="button" key={pet.value} aria-pressed={state.pet.species === pet.value} className={state.pet.species === pet.value ? "is-selected" : ""} onClick={() => setState((current) => ({ ...current, pet: { ...current.pet, species: pet.value } }))}><b>{pet.label}</b><small>{pet.description}</small></button>)}</fieldset>;
+  async function choosePetSpecies(species: PetProgress["species"]) {
+    try {
+      const client = createSupabaseClient();
+      if (client) {
+        if (!cloudUserId || !cloudReady) return;
+        await queueCloudSave(() => savePetSpecies(client, cloudUserId, species));
+      }
+      setState((current) => ({ ...current, pet: { ...current.pet, species } }));
+    } catch { toast("ペットの種類を保存できませんでした。通信を確認して、もう一度試してください。"); }
+  }
+
+  const petSpeciesSettings = <fieldset className="pet-species-picker"><legend>まめの種類</legend>{petSpecies.map((pet) => <button type="button" key={pet.value} aria-pressed={state.pet.species === pet.value} className={state.pet.species === pet.value ? "is-selected" : ""} onClick={() => void choosePetSpecies(pet.value)}><b>{pet.label}</b><small>{pet.description}</small></button>)}</fieldset>;
   const cosmeticShop = (
           <section className="cosmetic-shop" aria-labelledby="cosmetic-shop-title">
             <div className="cosmetic-shop-heading"><div><h2 id="cosmetic-shop-title">着せ替えショップ</h2></div><strong aria-label={`${state.pet.points}ポイント`}>✳ {state.pet.points}<small> pt</small></strong></div>
@@ -1013,16 +1230,20 @@ export default function StudyApp() {
           <NavButton active={view === "pet"} icon="✳" label="ペット" onClick={() => changeView("pet")} />
         </nav>
         <div className="sidebar-spacer" />
-        <div className="streak-widget"><div><strong>{studyStreak}</strong><span>日つづけてる</span></div><div className="streak-bars" aria-label="今週の学習日"><>{weekData.map((day) => { const activeToday = day.date.toDateString() === now.toDateString() && getStudySeconds(timerSeconds, state.timerMode) > 0; return <i key={day.label} className={day.minutes > 0 || activeToday ? "is-active" : ""} title={`${day.label}曜日 ${day.minutes}分`} />; })}</></div></div>
-        <AccountControl openRequest={accountSettingsRequest} onPreferencesChange={setAccountPreferences} onBeforeSignOut={prepareSignOut} activeRoomId={canReturnToRoom && state.roomKind !== "solo" ? state.roomId : null} />
+        {view !== "home" && streak.snapshot && <div className="streak-widget">
+          <div><strong>{streak.snapshot.days}</strong><span>日つづけてる</span></div>
+          <div className="streak-bars" aria-label="今週の学習日">{weekData.map((day) => {
+            const activeToday = day.date.toDateString() === now.toDateString() && getStudySeconds(timerSeconds, state.timerMode) > 0;
+            return <i key={day.label} className={day.minutes > 0 || activeToday ? "is-active" : ""} title={`${day.label}曜日 ${day.minutes}分`} />;
+          })}</div>
+        </div>}
       </aside>
 
       <main className="app-main">
         <header className="app-topbar">
           <div className="breadcrumbs"><span>まなびの森</span><i>/</i><b>{view === "room" ? state.roomName : view === "lobby" ? "部屋を選ぶ" : view === "home" ? "ホーム" : view === "pet" ? "ペット" : view === "friends" ? "フレンド" : view === "character" ? "キャラ" : view === "settings" ? "設定" : "ふりかえる"}</b></div>
           <div className="topbar-tools"><span>{mounted ? dateLabel(now) : ""}</span>
-            <button type="button" aria-label="設定を開く" title="設定・操作方法" aria-current={view === "settings" ? "page" : undefined} onClick={() => changeView("settings")}><span aria-hidden="true">⚙</span></button>
-            <button type="button" className="topbar-user account-settings-trigger" onClick={() => isSupabaseConfigured() ? setAccountSettingsRequest(request => request + 1) : window.location.assign("/login")} aria-label="アカウント設定を開く">{accountPreferences?.nickname?.slice(0,1) ?? "人"}</button>
+            <button type="button" className="settings-entry" aria-current={view === "settings" ? "page" : undefined} onClick={() => changeView("settings")}><span aria-hidden="true">⚙</span>設定</button>
           </div>
         </header>
 
@@ -1030,30 +1251,54 @@ export default function StudyApp() {
 
         {view === "friends" && <section className="content-view friends-view" aria-label="フレンド"><FriendsPanel standalone enabled={Boolean(cloudUserId)} canInvite={Boolean(cloudUserId) && accountPreferences?.sharePresence === true} onEnter={enterFriendRoom} onBeforeEnter={confirmRoomEntry} /></section>}
 
-        {view === "settings" && <section className="content-view settings-page" aria-labelledby="settings-title">
-          <div className="page-title-row"><div><h1 id="settings-title">設定</h1></div></div>
+        <section hidden={view !== "settings"} className="content-view settings-page" aria-labelledby="settings-title">
+          <div className="page-title-row"><div><h1 id="settings-title" ref={settingsHeadingRef} tabIndex={-1}>設定</h1></div></div>
           <div className="settings-layout">
-            <details className="settings-group settings-pet-details"><summary>ペットと着せ替え</summary>{petSpeciesSettings}{cosmeticShop}</details>
-            <details className="settings-group settings-room-details" onToggle={(event) => { if (event.currentTarget.open) setRoomMakeoverDraft(roomMakeoverTheme ?? state.roomTheme); }}><summary>部屋の衣替え</summary>{roomMakeoverControls}{canReturnToRoom && <button type="button" className="quiet-button" onClick={() => { setRoomPanelTab("makeover"); setTimerPanelOpen(true); changeView("room"); }}>部屋で試す</button>}</details>
-            <details className="settings-group settings-appearance-details"><summary>見た目と履歴</summary><button type="button" className="settings-action-row" onClick={openCharacterMaker}><span>キャラメイク</span><strong aria-hidden="true">→</strong></button><button type="button" className="settings-action-row" disabled={!recentRooms.length} onClick={clearRoomHistory}><span>入室履歴を消す</span><strong aria-hidden="true">×</strong></button></details>
-            <section className="settings-group" aria-labelledby="settings-accessibility-title"><div className="settings-group-heading"><span aria-hidden="true">◌</span><div><h2 id="settings-accessibility-title">表示とアクセシビリティ</h2></div></div><label className="settings-toggle-row"><span><b>アニメーションを減らす</b><small>画面やグラフの動きを控えめにします。</small></span><input type="checkbox" checked={reduceMotion} onChange={(event) => setReduceMotion(event.target.checked)} /></label><p className="settings-footnote">端末側で「視差効果を減らす」が有効な場合も、対応する動きを自動で抑えます。</p></section>
-            <section className="settings-group" aria-labelledby="settings-study-title"><div className="settings-group-heading"><span aria-hidden="true">◷</span><div><h2 id="settings-study-title">勉強の設定</h2></div></div><fieldset className="settings-choice-list"><legend>いつものタイマー</legend><label><input type="radio" name="default-timer-mode" checked={defaultTimerMode === "free"} onChange={() => updateDefaultTimerMode("free")} /><span><b>自由計測</b><small>自分のペースで時間を計ります。</small></span></label><label><input type="radio" name="default-timer-mode" checked={defaultTimerMode === "pomodoro"} onChange={() => updateDefaultTimerMode("pomodoro")} /><span><b>ポモドーロ</b><small>25分の集中と5分の休憩をくり返します。</small></span></label></fieldset></section>
-            <section className="settings-group settings-account-group" aria-labelledby="settings-account-title"><div className="settings-group-heading"><span aria-hidden="true">◎</span><div><h2 id="settings-account-title">アカウントとプライバシー</h2></div></div><div className="settings-account-summary"><span className="settings-account-avatar">{accountPreferences?.nickname?.slice(0, 1) ?? "ゆ"}</span><span><b>{accountPreferences?.nickname ?? "アカウント設定"}</b><small>{cloudUserId ? "学習データをクラウドに保存中" : "この端末で利用中"}</small></span></div><button type="button" className="settings-action-row" onClick={() => setAccountSettingsRequest((request) => request + 1)}><span><b>アカウント設定を開く</b><small>表示名・公開設定・ブロック中の利用者・ログアウト・削除</small></span><strong aria-hidden="true">→</strong></button><a className="settings-action-row" href="/privacy"><span><b>プライバシーについて</b><small>保存する情報と、ほかの利用者に見える情報を確認します。</small></span><strong aria-hidden="true">↗</strong></a></section>
-            <details className="settings-group settings-about-group"><summary>使い方</summary><ol className="settings-help-steps"><li>部屋に入り、空席を選ぶ。</li><li>教科を選び、タイマーを開始。</li><li>終了後、ペットに話して記録。</li></ol><LearningHelp /><p className="settings-footnote">視点移動はドラッグ、拡大はピンチで操作します。</p><p className="settings-footnote">部屋では在室状態を共有できます。参加者同士のチャットはありません。</p></details>
+            <AccountControl active={view === "settings"} onPreferencesChange={setAccountPreferences} onBeforeSignOut={prepareSignOut} activeRoomId={canReturnToRoom && state.roomKind !== "solo" ? state.roomId : null} />
+            {view === "settings" && <div className="settings-preferences">
+              <section className="settings-group" aria-labelledby="settings-study-title"><div className="settings-group-heading"><span aria-hidden="true">◷</span><div><h2 id="settings-study-title">勉強の設定</h2></div></div><fieldset className="settings-choice-list"><legend>いつものタイマー</legend><label><input type="radio" name="default-timer-mode" checked={defaultTimerMode === "free"} onChange={() => updateDefaultTimerMode("free")} /><span><b>自由計測</b><small>自分のペースで時間を計ります。</small></span></label><label><input type="radio" name="default-timer-mode" checked={defaultTimerMode === "pomodoro"} onChange={() => updateDefaultTimerMode("pomodoro")} /><span><b>ポモドーロ</b><small>25分の集中と5分の休憩をくり返します。</small></span></label></fieldset></section>
+              <section className="settings-group settings-display-group" aria-labelledby="settings-accessibility-title"><div className="settings-group-heading"><span aria-hidden="true">◌</span><div><h2 id="settings-accessibility-title">表示とアクセシビリティ</h2></div></div><label className="settings-toggle-row"><span><b>アニメーションを減らす</b><small>画面やグラフの動きを控えめにします。</small></span><input type="checkbox" checked={reduceMotion} onChange={(event) => setReduceMotion(event.target.checked)} /></label><p className="settings-footnote">端末側で「視差効果を減らす」が有効な場合も、対応する動きを自動で抑えます。</p></section>
+              <details className="settings-group settings-pet-details"><summary>ペットと着せ替え</summary>{petSpeciesSettings}{cosmeticShop}</details>
+              <details className="settings-group settings-room-details" onToggle={(event) => { if (event.currentTarget.open) setRoomMakeoverDraft(roomMakeoverTheme ?? state.roomTheme); }}><summary>部屋の衣替え</summary>{roomMakeoverControls}{canReturnToRoom && <button type="button" className="quiet-button" onClick={() => { setRoomPanelTab("makeover"); setTimerPanelOpen(true); changeView("room"); }}>部屋で試す</button>}</details>
+              <details className="settings-group settings-appearance-details"><summary>見た目と履歴</summary><button type="button" className="settings-action-row" onClick={openCharacterMaker}><span>キャラメイク</span><strong aria-hidden="true">→</strong></button><button type="button" className="settings-action-row" disabled={!recentRooms.length} onClick={clearRoomHistory}><span>入室履歴を消す</span><strong aria-hidden="true">×</strong></button></details>
+              <details className="settings-group settings-about-group"><summary>使い方</summary><ol className="settings-help-steps"><li>部屋に入り、空席を選ぶ。</li><li>教科を選び、タイマーを開始。</li><li>終了後、ペットに話して記録。</li></ol><LearningHelp /><p className="settings-footnote">視点移動はドラッグ、拡大はピンチで操作します。</p><p className="settings-footnote">部屋では在室状態を共有できます。チャットは着席後に部屋の操作から開けます。音声通話は参加者一覧から参加を選べます。</p></details>
+            </div>}
           </div>
-        </section>}
+        </section>
 
         {view === "home" && <section className="content-view home-dashboard" aria-labelledby="home-title">
           <div className="page-title-row"><div><h1 id="home-title">ホーム</h1></div></div>
           <section className="home-focus-card" aria-label="今日の勉強とペット">
-            <div className="home-today-card" aria-labelledby="home-today-title"><div className="home-today-copy"><h2 id="home-today-title">今日の勉強</h2><p><strong>{durationLabel(todayStudyTotalMinutes)}</strong><span> · {todaySessionCount}セッション</span></p></div><button className="start-button" onClick={() => { if (activeStudySession) { returnToRoom(); } else changeView("lobby"); }}>{activeStudySession ? "勉強に戻る" : "勉強をはじめる"}</button></div>
-            {pendingReflectionLogs.length > 0 && <section className="home-reflection-card" aria-labelledby="home-reflection-title"><div><h2 id="home-reflection-title">おはなしが{pendingReflectionLogs.length}件、待っています</h2><p>{activeReflectionLog?.subject} · {activeReflectionLog?.topic || "今日の学び"}</p></div><button className="quiet-button" onClick={() => { setRecordSection("talk"); changeView("records"); }}>{petSpecies.find((pet) => pet.value === state.pet.species)?.label}に話す</button></section>}
-            <section className="home-growth-card" aria-labelledby="home-growth-title"><div><h2 id="home-growth-title">{petSpecies.find((pet) => pet.value === state.pet.species)?.label}と育つ</h2></div><div className="home-pet-level"><PetGarden level={state.pet.level} species={state.pet.species} decoration={state.pet.equippedPetCosmetic} /><span><b>レベル {state.pet.level}</b><small>{state.pet.experience} / {xpGoal} XP</small></span></div><div className="experience-track"><span style={{ width: `${Math.min(100, state.pet.experience / xpGoal * 100)}%` }} /></div><button type="button" className="quiet-button" onClick={() => changeView("pet")}>成長と栄養を見る</button><div className="home-badge-progress"><span>累計 {durationLabel(totalStudyMinutes)} · 次の学習バッジ {durationLabel(nextBadgeMinutes)}</span><div className="experience-track"><span style={{ width: `${badgeProgress}%` }} /></div></div></section>
+            <div className="home-today-card" aria-labelledby="home-today-title"><div className="home-today-copy"><h2 id="home-today-title">今日の勉強</h2><p><strong>{durationLabel(todayStudyTotalMinutes)}</strong><span> · {todaySessionCount}セッション</span></p></div><button ref={homeStudyButtonRef} className="start-button" disabled={!mounted || quickStarting} onClick={() => void startFromHome()}>{quickStarting ? "席を探しています…" : activeStudySession ? "勉強に戻る" : "勉強をはじめる"}</button></div>
+            <section className="home-reflection-card" aria-labelledby="home-reflection-title">
+              <div><h2 id="home-reflection-title">今日の学びをペットに話す</h2><p>{pendingReflectionLogs.length ? "振り返り待ち " + pendingReflectionLogs.length + "件" : "覚えたことを自分の言葉で話すと、ペットが質問を返してくれます。"}</p></div>
+              <button type="button" className="start-button home-reflection-action" onClick={() => { setRecordSection("talk"); changeView("records"); }}>振り返りをはじめる</button>
+            </section>
+            {presenceSharingOff && !presenceNoticeDismissed && <PresenceSharingNotice onSettings={openPresenceSettings} onDismiss={() => {
+              setPresenceNoticeDismissed(true);
+              homeStudyButtonRef.current?.focus();
+            }} />}
+            <section className="home-growth-card" aria-labelledby="home-growth-title">
+              <div><h2 id="home-growth-title">{petSpecies.find((pet) => pet.value === state.pet.species)?.label}と育つ</h2></div>
+              <div className="home-pet-level">
+                <PetGarden level={state.pet.level} species={state.pet.species} decoration={state.pet.equippedPetCosmetic} mood={streak.snapshot?.petMood} />
+                <span>
+                  <b>レベル {state.pet.level}</b><small>{state.pet.experience} / {xpGoal} XP</small>
+                  {streak.snapshot && <small>{petMoodLabels[streak.snapshot.petMood]}</small>}
+                </span>
+              </div>
+              <div className="experience-track"><span style={{ width: `${Math.min(100, state.pet.experience / xpGoal * 100)}%` }} /></div>
+              <div className="home-badge-progress">
+                <span>累計 {durationLabel(totalStudyMinutes)} · 次の学習バッジ {durationLabel(nextBadgeMinutes)}</span>
+                <div className="experience-track"><span style={{ width: `${badgeProgress}%` }} /></div>
+              </div>
+            </section>
+            <StudyStreakCard snapshot={streak.snapshot} today={streak.today} error={streak.error || streakAuthFailed} onRetry={streakAuthFailed ? () => window.location.reload() : streak.refresh} />
           </section>
           <div className="home-insights-grid">
-            <section className="weekly-goal-card" aria-labelledby="weekly-goal-title"><div className="weekly-goal-heading"><div><h2 id="weekly-goal-title">今週の目標</h2></div><button type="button" className="quiet-button" onClick={() => { setCustomGoalHours(weeklyGoalMinutes ? String(weeklyGoalMinutes / 60) : "3"); setWeeklyGoalEditorOpen((open) => !open); }}>{weeklyGoalEditorOpen ? "閉じる" : weeklyGoalMinutes ? "目標を変更" : "目標を選ぶ"}</button></div>
+            <section className="weekly-goal-card" aria-labelledby="weekly-goal-title"><div className="weekly-goal-heading"><div><h2 id="weekly-goal-title">今週の目標</h2></div><button type="button" className="quiet-button" aria-expanded={weeklyGoalEditorOpen} disabled={!mounted} onClick={toggleWeeklyGoalEditor}>{weeklyGoalEditorOpen ? "閉じる" : weeklyGoalMinutes ? "目標を変更" : "目標を選ぶ"}</button></div>
             {weeklyGoalMinutes ? <><div className="weekly-goal-summary"><strong>{durationLabel(Math.floor(weekStudySeconds / 60))}</strong><span>/ {durationLabel(weeklyGoalMinutes)} · {minutesUntilWeeklyGoal ? `あと${durationLabel(minutesUntilWeeklyGoal)}` : "目標達成"} · {Math.round(weeklyGoalProgress)}%</span></div><div className="goal-progress-track" role="progressbar" aria-label="週間目標の進み具合" aria-valuemin={0} aria-valuemax={weeklyGoalMinutes} aria-valuenow={Math.min(weeklyGoalMinutes, Math.floor(weekStudySeconds / 60))}><span style={{ width: `${weeklyGoalProgress}%` }} /></div></> : null}
-            {weeklyGoalEditorOpen && <div className="weekly-goal-editor"><div className="weekly-goal-presets" role="group" aria-label="週間目標のプリセット">{weeklyGoalOptions.map((minutes) => <button type="button" key={minutes} onClick={() => void saveWeeklyGoal(minutes)}>{durationLabel(minutes)}</button>)}</div><form onSubmit={(event) => { event.preventDefault(); void saveWeeklyGoal(Math.round(Number(customGoalHours) * 60)); }}><label htmlFor="custom-weekly-goal">自分で設定（15分単位）</label><div><input id="custom-weekly-goal" type="number" min="0.25" max="168" step="0.25" value={customGoalHours} onChange={(event) => setCustomGoalHours(event.target.value)} /><span>時間 / 週</span><button className="quiet-button" type="submit">保存</button></div></form><button type="button" className="goal-skip-button" onClick={() => void saveWeeklyGoal(null)}>今は設定しない</button></div>}
+            {weeklyGoalEditorOpen && <div className="weekly-goal-editor"><div className="weekly-goal-presets" role="group" aria-label="週間目標のプリセット">{weeklyGoalOptions.map((minutes) => <button type="button" key={minutes} onClick={() => void saveWeeklyGoal(minutes)}>{durationLabel(minutes)}</button>)}</div><form onSubmit={(event) => { event.preventDefault(); void saveWeeklyGoal(Number(customGoalHours) * 60, true); }}><label htmlFor="custom-weekly-goal">自分で設定（15分単位）</label><div><input id="custom-weekly-goal" type="number" min="0.25" max="168" step="0.25" value={customGoalHours} onChange={(event) => setCustomGoalHours(event.target.value)} /><span>時間 / 週</span><button className="quiet-button" type="submit">保存</button></div></form><button type="button" className="goal-skip-button" onClick={() => void saveWeeklyGoal(null)}>今は設定しない</button></div>}
             </section>
             <section className="chart-card"><div className="subcard-heading"><div><h2>今週の日ごとの学習時間</h2></div><span>{loggedDays}日</span></div><div className="weekly-chart" role="img" aria-label={`今週の日ごとの学習時間。合計${durationLabel(Math.floor(weekStudySeconds / 60))}`}><div className="chart-grid-lines"><span>90分</span><i /><span>60分</span><i /><span>30分</span><i /><span>0</span></div><div className="chart-column-list">{weekData.map((day) => { const minutes = day.minutes + (day.date.toDateString() === now.toDateString() ? Math.floor(getStudySeconds(timerSeconds, state.timerMode) / 60) : 0); return <div className={`chart-column ${day.date.toDateString() === now.toDateString() ? "is-today" : ""}`} key={day.label} title={`${day.label}曜日：${minutes}分`}><span className="chart-value">{minutes ? `${minutes}分` : ""}</span><div className="column-track"><i style={{ height: `${Math.min(100, minutes / Math.max(30, ...weekData.map((entry) => entry.minutes), minutes) * 100)}%` }} /></div><small>{day.label}</small></div>; })}</div>{weekMinutes === 0 && timerSeconds === 0 && <p className="weekly-chart-empty-note">今週の学習記録はありません。</p>}</div></section>
           </div>
@@ -1062,20 +1307,13 @@ export default function StudyApp() {
         {view === "lobby" && <section className="content-view room-lobby" aria-labelledby="lobby-title">
           <button type="button" className="quiet-button lobby-home-back" onClick={() => changeView("home")}>← ホームへ戻る</button>
           <div className="page-title-row"><div><h1 id="lobby-title">部屋を選ぶ</h1></div></div>
-          {historyLoadedKey === roomHistoryKey(cloudUserId) && recentRooms.length > 0 && <details className="recent-rooms"><summary>最近入った部屋</summary><ul>{recentRooms.map((visit) => <li key={`${visit.kind}:${visit.id}`}><div><b>{visit.name}</b><small>{visit.kind === "solo" ? "自分だけ" : visit.kind === "invite" ? "友だちルーム · コードで再参加" : `みんなの部屋 · 定員 ${visit.capacity}人`}</small></div><button type="button" className="quiet-button" onClick={() => {
-            if (visit.kind === "solo") { enterSoloRoom(); return; }
-            if (visit.kind === "invite") { setRoomLobbyMode("invite"); document.getElementById("invite-room-tab")?.focus(); return; }
-            const option = Object.values(publicRoomOptions).flat().find((room) => room.id === visit.id);
-            if (option) enterPublicRoom(option);
-            else toast("この部屋は現在選べません。下の一覧から別の部屋を選んでください。");
-          }}>{visit.kind === "invite" ? "コードで参加" : "もう一度入る"}</button></li>)}</ul></details>}
           <div className="room-type-tabs" role="tablist" aria-label="部屋の種類">
-            <button type="button" role="tab" id="public-room-tab" aria-controls="public-room-panel" aria-selected={roomLobbyMode === "public"} tabIndex={roomLobbyMode === "public" ? 0 : -1} className={roomLobbyMode === "public" ? "is-active" : ""} onKeyDown={(event) => handleRoomTabKeyDown(event, "public")} onClick={() => setRoomLobbyMode("public")}><b>みんなの部屋</b></button>
-            <button type="button" role="tab" id="invite-room-tab" aria-controls="invite-room-panel" aria-selected={roomLobbyMode === "invite"} tabIndex={roomLobbyMode === "invite" ? 0 : -1} className={roomLobbyMode === "invite" ? "is-active" : ""} onKeyDown={(event) => handleRoomTabKeyDown(event, "invite")} onClick={() => setRoomLobbyMode("invite")}><b>友だちルーム</b></button>
-            <button type="button" role="tab" id="solo-room-tab" aria-controls="solo-room-panel" aria-selected={roomLobbyMode === "solo"} tabIndex={roomLobbyMode === "solo" ? 0 : -1} className={roomLobbyMode === "solo" ? "is-active" : ""} onKeyDown={(event) => handleRoomTabKeyDown(event, "solo")} onClick={() => setRoomLobbyMode("solo")}><b>ひとりで勉強</b></button>
+            {roomLobbyTabs.map(({ id, label }) => <button type="button" role="tab" key={id} id={`${id}-room-tab`} aria-controls={`${id}-room-panel`} aria-selected={roomLobbyMode === id} tabIndex={roomLobbyMode === id ? 0 : -1} className={roomLobbyMode === id ? "is-active" : ""} onKeyDown={(event) => handleRoomTabKeyDown(event, id)} onClick={() => setRoomLobbyMode(id)}><b>{label}</b></button>)}
           </div>
           <>
-            <div id="public-room-panel" role="tabpanel" aria-labelledby="public-room-tab" hidden={roomLobbyMode !== "public"} tabIndex={0}><section className="capacity-picker" aria-label="部屋の定員を選ぶ"><span>部屋の定員</span><div role="group" aria-label="部屋の人数">{capacityOptions.map((capacity) => <button type="button" key={capacity} className={selectedCapacity === capacity ? "is-selected" : ""} aria-pressed={selectedCapacity === capacity} onClick={() => setSelectedCapacity(capacity)}>{capacity}人</button>)}</div></section>
+            <div id="public-room-panel" role="tabpanel" aria-labelledby="public-room-tab" hidden={roomLobbyMode !== "public"} tabIndex={0}>
+            {presenceSharingOff && <PresenceSharingNotice onSettings={openPresenceSettings} />}
+            <section className="capacity-picker" aria-label="部屋の定員を選ぶ"><span>部屋の定員</span><div role="group" aria-label="部屋の人数">{capacityOptions.map((capacity) => <button type="button" key={capacity} className={selectedCapacity === capacity ? "is-selected" : ""} aria-pressed={selectedCapacity === capacity} onClick={() => setSelectedCapacity(capacity)}>{capacity}人</button>)}</div></section>
             <div className="lobby-room-heading"><h2>入る部屋を選ぶ</h2><span>定員 {selectedCapacity}人・3つの部屋</span></div><div className="room-choice-grid capacity-room-grid">
               {publicRoomOptions[selectedCapacity].map((room) => <article className="room-choice-card" key={room.id}>
                 <div className={`room-choice-art is-${room.theme}`} aria-hidden="true"><span>{room.theme === "cafe" ? "☕" : room.theme === "library" ? "▤" : room.theme === "evening" ? "▥" : "⌂"}</span><i /><i /><b>{room.capacity}</b></div>
@@ -1084,25 +1322,28 @@ export default function StudyApp() {
               </article>)}
             </div>
             </div>
-          </><div id="invite-room-panel" role="tabpanel" aria-labelledby="invite-room-tab" hidden={roomLobbyMode !== "invite"} tabIndex={0} className="invite-room-section">{roomLobbyMode === "invite" && <FriendsPanel roomPicker enabled={Boolean(cloudUserId)} canInvite={Boolean(cloudUserId) && accountPreferences?.sharePresence === true} onEnter={enterFriendRoom} onBeforeEnter={confirmRoomEntry} />}<InviteRoomPanel onOpenSettings={() => changeView("settings")} seats={["席 A1", "席 A2", "席 B1", "席 B2"]} enabled={isSupabaseConfigured() && Boolean(cloudUserId) && accountPreferences?.sharePresence === true} onEnter={enterFriendRoom} onBeforeEnter={confirmRoomEntry} /></div><div id="solo-room-panel" role="tabpanel" aria-labelledby="solo-room-tab" hidden={roomLobbyMode !== "solo"} tabIndex={0} className="solo-room-panel"><article className="room-choice-card solo-room-card solo-room-choice"><div className="room-choice-art" aria-hidden="true"><span>☼</span><i /><i /><b>1</b></div><h2>ひとりの集中室</h2><p>ほかの人に在室状態は表示されません。自分のペースで、静かに勉強できます。</p><span className="lobby-capacity-label">自分だけ・在室非公開</span><button className="quiet-button" onClick={enterSoloRoom}>ひとりの集中室へ <b aria-hidden="true">→</b></button></article></div>
+          </><div id="invite-room-panel" role="tabpanel" aria-labelledby="invite-room-tab" hidden={roomLobbyMode !== "invite"} tabIndex={0} className="invite-room-section">{roomLobbyMode === "invite" && <FriendsPanel roomPicker enabled={Boolean(cloudUserId)} canInvite={Boolean(cloudUserId) && accountPreferences?.sharePresence === true} onEnter={enterFriendRoom} onBeforeEnter={confirmRoomEntry} />}<InviteRoomPanel onOpenSettings={openPresenceSettings} seats={["席 A1", "席 A2", "席 B1", "席 B2"]} enabled={isSupabaseConfigured() && Boolean(cloudUserId) && accountPreferences?.sharePresence === true} onEnter={enterFriendRoom} onBeforeEnter={confirmRoomEntry} /></div><div id="solo-room-panel" role="tabpanel" aria-labelledby="solo-room-tab" hidden={roomLobbyMode !== "solo"} tabIndex={0} className="solo-room-panel"><article className="room-choice-card solo-room-card solo-room-choice"><div className="room-choice-art" aria-hidden="true"><span>☼</span><i /><i /><b>1</b></div><h2>ひとりの集中室</h2><p>ほかの人に在室状態は表示されません。自分のペースで、静かに勉強できます。</p><span className="lobby-capacity-label">自分だけ・在室非公開</span><button className="quiet-button" onClick={() => enterSoloRoom()}>ひとりの集中室へ <b aria-hidden="true">→</b></button></article></div>
+          <div id="recent-room-panel" role="tabpanel" aria-labelledby="recent-room-tab" hidden={roomLobbyMode !== "recent"} tabIndex={0} className="recent-rooms">{renderRecentRooms()}</div>
         </section>}
 
         {view === "room" && <section className="immersive-room" aria-label={state.roomName}>
-          <div className="immersive-room-top"><button type="button" className="room-exit-button" onClick={leaveRoom} aria-label="部屋を出る">← <span>部屋一覧</span></button>{state.roomKind === "solo" ? <div className="room-status"><i />ひとりの集中室</div> : <details className="room-members-menu"><summary className="room-status"><i />{roomCount} / {state.capacity}人 <span>参加者</span></summary><div className="room-members-popover"><b>部屋のみんな · 今日の勉強時間</b>{otherRoomMembers.length ? <ul>{otherRoomMembers.map((member) => <li key={member.user_id}><div><strong>{member.nickname}</strong><small>{member.seat_id}</small></div><p>{member.is_studying ? "勉強中" : "在室中"}</p><span>{member.today_study_minutes === null ? "今日の勉強時間は非公開" : `今日 ${durationLabel(member.today_study_minutes)}`}</span></li>)}</ul> : <p className="room-members-empty">ほかの参加者はいません。</p>}</div></details>}</div>
-          <div className="immersive-room-scene"><RoomSceneBoundary><RoomScene reduceMotion={reduceMotion} seats={seatOptions} selectedSeat={seatChosen ? state.seat : null} busySeats={busySeats} ownAppearance={state.pet.avatarAppearance} ownAvatarCosmetic={state.pet.equippedAvatarCosmetic} pets={roomPets} theme={timerPanelOpen && roomPanelTab === "makeover" ? roomMakeoverDraft : state.roomTheme} onSelectSeat={selectRoomSeat} /></RoomSceneBoundary></div>
+          <div className="immersive-room-top"><button type="button" className="room-exit-button" onClick={leaveRoom} aria-label="部屋を出る">← <span>部屋一覧</span></button>{state.roomKind === "solo" ? <div className="room-status"><i />ひとりの集中室</div> : presenceSharingOff ? <div className="room-status">在室非公開 · 個人学習</div> : <details className="room-members-menu" onToggle={(event) => { if (event.currentTarget.open) window.dispatchEvent(new Event("room-presence-refresh")); }}><summary className="room-status room-members-trigger">参加者 {roomCount} / {state.capacity}人 <span aria-hidden="true">▾</span></summary><div className="room-members-popover"><b>部屋のみんな · 今日の勉強時間</b>{otherRoomMembers.length ? <ul>{otherRoomMembers.map((member) => <li key={member.user_id}><div><button type="button" className="quiet-button room-profile-trigger" onClick={() => setRoomProfileId(member.user_id)}>{member.nickname}のプロフィール</button><small>{member.seat_id}</small></div><p>{member.is_studying ? "勉強中" : "在室中"}</p><span>{member.today_study_minutes === null ? "今日の勉強時間は非公開" : `今日 ${durationLabel(member.today_study_minutes)}`}</span></li>)}</ul> : <p className="room-members-empty">{cloudReady && !roomOwnUserId ? "着席すると、同じ部屋の参加者を確認できます。" : "ほかの参加者はいません。"}</p>}{roomPresenceError && <p role="status">{roomPresenceError}</p>}{roomOwnUserId && state.roomId && <RoomVoice key={state.roomId} roomId={state.roomId} />}</div></details>}</div>
+          {roomProfile && state.roomId && <RoomMemberProfile key={roomProfile.user_id} member={roomProfile} roomId={state.roomId} onClose={() => setRoomProfileId(null)} />}
+          <div className="immersive-room-scene"><RoomSceneBoundary><RoomScene reduceMotion={reduceMotion} seats={seatOptions} selectedSeat={seatChosen ? state.seat : null} busySeats={busySeats} members={otherRoomMembers} onOpenMember={setRoomProfileId} ownAppearance={state.pet.avatarAppearance} ownAvatarCosmetic={state.pet.equippedAvatarCosmetic} pets={roomPets} theme={timerPanelOpen && roomPanelTab === "makeover" ? roomMakeoverDraft : state.roomTheme} onSelectSeat={selectRoomSeat} /></RoomSceneBoundary></div>
           {!seatChosen && <div className="room-seat-prompt"><span>空席をタップして着席</span><button type="button" aria-expanded={seatPickerOpen} aria-controls="room-seat-picker" onClick={() => setSeatPickerOpen((open) => !open)}>{seatPickerOpen ? "席一覧を閉じる" : "席を一覧から選ぶ"}</button></div>}
-          <section className="room-seat-picker" id="room-seat-picker" aria-label="席を選ぶ" hidden={!seatPickerOpen || seatChosen}><div className="room-seat-picker-heading"><strong>座る席を選んでね</strong><span>{busySeats.length}席 使用中</span></div><div className="room-seat-picker-list">{seatOptions.map((seat) => { const occupied = busySeats.includes(seat); return <button type="button" key={seat} disabled={occupied} aria-label={occupied ? `${seat}、使用中` : `${seat}を選ぶ`} onClick={() => selectRoomSeat(seat)}><span>{seat}</span><small>{occupied ? "使用中" : "空席"}</small></button>; })}</div></section>
+          <section className="room-seat-picker" id="room-seat-picker" aria-label="席を選ぶ" hidden={!seatPickerOpen}><div className="room-seat-picker-heading"><strong>座る席を選んでね</strong><span>{busySeats.length}席 使用中</span><button type="button" className="quiet-button room-seat-picker-close" onClick={() => { setSeatPickerOpen(false); if (seatChosen) setTimerPanelOpen(true); }}>閉じる</button></div><div className="room-seat-picker-list">{seatOptions.map((seat) => { const occupied = busySeats.includes(seat); const selected = seatChosen && state.seat === seat; return <button type="button" key={seat} disabled={occupied} aria-pressed={selected} aria-label={occupied ? `${seat}、使用中` : `${seat}を選ぶ`} onClick={() => selectRoomSeat(seat)}><span>{seat}</span><small>{selected ? "自分の席" : occupied ? "使用中" : "空席"}</small></button>; })}</div></section>
           {seatChosen && !timerPanelOpen && !state.timerRunning && !manualBreakNow && <div className="room-selected-seat" role="status">席についたよ · {state.seat}</div>}
-          {(state.timerRunning || manualBreakNow) && !timerPanelOpen && <button type="button" className="room-live-timer" onClick={() => { setRoomPanelTab("settings"); setTimerPanelOpen(true); }} aria-label={`${manualBreakNow || breakNow ? "5分休憩" : state.timerMode === "pomodoro" ? "集中タイマー" : "タイマー"} ${clockLabel(manualBreakNow ? manualBreakRemainingSeconds : state.timerMode === "pomodoro" ? timerPhase.remainingSeconds : timerSeconds)}。タップして操作`}><span className="timer-running-dot" />{(manualBreakNow || breakNow) && <span className="timer-phase-label">休憩</span>}{clockLabel(manualBreakNow ? manualBreakRemainingSeconds : state.timerMode === "pomodoro" ? timerPhase.remainingSeconds : timerSeconds)}</button>}
-          {timerPanelOpen && <section className="room-bottom-sheet" aria-label={roomPanelTab === "settings" ? "学習設定" : "部屋の衣替え"}>
+          {(state.timerRunning || manualBreakNow) && (!timerPanelOpen || roomPanelTab === "chat") && <button type="button" className="room-live-timer" onClick={() => { setRoomPanelTab("settings"); setTimerPanelOpen(true); }} aria-label={`${manualBreakNow || breakNow ? "5分休憩" : state.timerMode === "pomodoro" ? "集中タイマー" : "タイマー"} ${clockLabel(manualBreakNow ? manualBreakRemainingSeconds : state.timerMode === "pomodoro" ? timerPhase.remainingSeconds : timerSeconds)}。タップして操作`}><span className="timer-running-dot" />{(manualBreakNow || breakNow) && <span className="timer-phase-label">休憩</span>}{clockLabel(manualBreakNow ? manualBreakRemainingSeconds : state.timerMode === "pomodoro" ? timerPhase.remainingSeconds : timerSeconds)}</button>}
+          {timerPanelOpen && <section className={roomPanelTab === "chat" ? "room-bottom-sheet room-chat-sheet" : "room-bottom-sheet"} aria-label={roomPanelTab === "chat" ? "チャット" : roomPanelTab === "settings" ? "学習設定" : "部屋の衣替え"}>
             <div className="room-sheet-grip" aria-hidden="true" />
-            <div className="room-sheet-heading"><div><h2>{roomPanelTab === "settings" ? "タイマー" : "部屋の衣替え"}</h2></div><button type="button" onClick={() => setTimerPanelOpen(false)} aria-label="パネルを閉じる">×</button></div>
-            {roomPanelTab === "settings" ? seatChosen ? <>
+            <div className="room-sheet-heading"><div><h2>{roomPanelTab === "chat" ? "部屋のチャット" : roomPanelTab === "settings" ? "タイマー" : "部屋の衣替え"}</h2></div><button type="button" onClick={() => setTimerPanelOpen(false)} aria-label="パネルを閉じる">×</button></div>
+            {roomPanelTab === "chat" ? (state.roomId && roomOwnUserId && sharedRoomRef.current === state.roomId ? <RoomChat key={state.roomId + roomOwnUserId} roomId={state.roomId} userId={roomOwnUserId} /> : <p className="room-sheet-note">チャットを使うには、在室共有をオンにして着席してください。</p>) : roomPanelTab === "settings" ? seatChosen ? <>
+              <button type="button" className="quiet-button room-change-seat" onClick={() => { setTimerPanelOpen(false); setSeatPickerOpen(true); }}>席を選び直す</button>
               <div className="room-session-fields"><label><span>教科</span><select value={state.subject} onChange={(event) => setState((current) => ({ ...current, subject: event.target.value as Subject }))} disabled={state.timerRunning}>{subjects.map((subject) => <option key={subject}>{subject}</option>)}</select></label><label><span>学習内容</span><input value={state.topic} maxLength={32} onChange={(event) => setState((current) => ({ ...current, topic: event.target.value }))} disabled={state.timerRunning} /></label></div>
-              <div className="room-timer-settings"><div className="timer-switch"><button className={state.timerMode === "free" ? "active" : ""} onClick={() => selectTimerMode("free")} disabled={activeStudySession}>自由計測</button><button className={state.timerMode === "pomodoro" ? "active" : ""} onClick={() => selectTimerMode("pomodoro")} disabled={activeStudySession}>ポモドーロ</button></div><div className="timer-clock" aria-live="off">{(state.timerMode === "pomodoro" || manualBreakNow) && <span className="timer-phase-label">{breakNow || manualBreakNow ? "5分休憩" : "集中"}</span>}{clockLabel(manualBreakNow ? manualBreakRemainingSeconds : state.timerMode === "pomodoro" ? timerPhase.remainingSeconds : timerSeconds)}</div>{(state.timerMode === "pomodoro" || manualBreakNow) && <div className={`pomodoro-progress ${breakNow || manualBreakNow ? "is-break" : ""}`} role="progressbar" aria-label={breakNow || manualBreakNow ? "5分休憩の進み具合" : "25分集中の進み具合"} aria-valuemin={0} aria-valuemax={manualBreakNow ? FREE_BREAK_SECONDS : timerPhase.durationSeconds} aria-valuenow={manualBreakNow ? manualBreakElapsedSeconds : timerPhase.elapsedSeconds}><span style={{ width: `${manualBreakNow ? Math.min(100, manualBreakElapsedSeconds / FREE_BREAK_SECONDS * 100) : progressPercent}%` }} /></div>}{manualBreakNow ? <p>休憩中。勉強時間には含みません。</p> : state.timerMode === "pomodoro" ? <p>集中25分・休憩5分</p> : null}<div className="room-timer-actions">{manualBreakNow ? <><button className="start-button" onClick={finishFreeBreak}>休憩を終えて勉強へ</button><button className="quiet-button" onClick={() => finishSession(true)}>終了して振り返り</button></> : !state.timerRunning ? <><button className="start-button" onClick={() => { finishingSessionRef.current = false; setState((current) => ({ ...current, timerRunning: true, timerStartedAt: Date.now() })); setTimerPanelOpen(false); }}><span>▶</span>{timerSeconds ? (breakNow ? "休憩を再開" : "勉強を再開") : "勉強をはじめる"}</button>{timerSeconds > 0 && <button className="quiet-button" onClick={() => finishSession(true)}>終了して振り返り</button>}</> : <><button className="quiet-button" onClick={() => setState((current) => ({ ...current, timerSeconds: getElapsedTimerSeconds(current), timerRunning: false, timerStartedAt: null }))}>一時停止</button>{state.timerMode === "free" && timerSeconds >= 60 && <button className="quiet-button" onClick={startFreeBreak}>5分休憩</button>}<button className="quiet-button" onClick={() => finishSession(true)}>終了して振り返り</button></>}</div></div>
+              <div className="room-timer-settings"><div className="timer-switch"><button className={state.timerMode === "free" ? "active" : ""} onClick={() => selectTimerMode("free")} disabled={activeStudySession}>自由計測</button><button className={state.timerMode === "pomodoro" ? "active" : ""} onClick={() => selectTimerMode("pomodoro")} disabled={activeStudySession}>ポモドーロ</button></div><div className="timer-clock" aria-live="off">{(state.timerMode === "pomodoro" || manualBreakNow) && <span className="timer-phase-label">{breakNow || manualBreakNow ? "5分休憩" : "集中"}</span>}{clockLabel(manualBreakNow ? manualBreakRemainingSeconds : state.timerMode === "pomodoro" ? timerPhase.remainingSeconds : timerSeconds)}</div>{(state.timerMode === "pomodoro" || manualBreakNow) && <div className={`pomodoro-progress ${breakNow || manualBreakNow ? "is-break" : ""}`} role="progressbar" aria-label={breakNow || manualBreakNow ? "5分休憩の進み具合" : "25分集中の進み具合"} aria-valuemin={0} aria-valuemax={manualBreakNow ? FREE_BREAK_SECONDS : timerPhase.durationSeconds} aria-valuenow={manualBreakNow ? manualBreakElapsedSeconds : timerPhase.elapsedSeconds}><span style={{ width: `${manualBreakNow ? Math.min(100, manualBreakElapsedSeconds / FREE_BREAK_SECONDS * 100) : progressPercent}%` }} /></div>}{manualBreakNow ? <p>休憩中。勉強時間には含みません。</p> : state.timerMode === "pomodoro" ? <p>集中25分・休憩5分</p> : null}<div className="room-timer-actions">{manualBreakNow ? <><button className="start-button" disabled={timerSaving} onClick={finishFreeBreak}>{manualBreakRemainingSeconds === 0 ? "休憩完了・勉強へ戻る" : "休憩を終えて勉強へ"}</button><button className="quiet-button" disabled={timerSaving} onClick={() => void finishSession(true)}>終了して振り返り</button></> : !state.timerRunning ? <><button className="start-button" disabled={timerSaving || (isSupabaseConfigured() && !cloudReady)} onClick={startStudyTimer}><span>▶</span>{timerSeconds ? (breakNow ? "休憩を再開" : "勉強を再開") : "勉強をはじめる"}</button>{activeStudySession && <button className="quiet-button" disabled={timerSaving} onClick={() => void finishSession(true)}>終了して振り返り</button>}</> : <><button className="quiet-button" disabled={timerSaving} onClick={pauseStudyTimer}>一時停止</button>{state.timerMode === "free" && timerSeconds >= 60 && <button className="quiet-button" disabled={timerSaving} onClick={startFreeBreak}>5分休憩</button>}<button className="quiet-button" disabled={timerSaving} onClick={() => void finishSession(true)}>終了して振り返り</button></>}</div></div>
             </> : <p className="room-sheet-note">空席を選ぶとタイマーが開きます。</p> : roomMakeoverControls}
           </section>}
-          <nav className="room-bottom-tabs" aria-label="部屋の操作"><button type="button" aria-pressed={timerPanelOpen && roomPanelTab === "settings" && seatChosen} onClick={() => { setRoomPanelTab("settings"); setTimerPanelOpen(true); }} disabled={!seatChosen}><span>◷</span><b>タイマー</b></button><button type="button" onClick={() => changeView("settings")}><span>⚙</span><b>設定</b></button></nav>
+          <nav className="room-bottom-tabs" aria-label="部屋の操作"><button type="button" aria-pressed={timerPanelOpen && roomPanelTab === "settings" && seatChosen} onClick={() => { setRoomPanelTab("settings"); setSeatPickerOpen(false); setTimerPanelOpen(true); }} disabled={!seatChosen}><span>◷</span><b>タイマー</b></button>{state.roomKind !== "solo" && isSupabaseConfigured() && <button type="button" className="room-chat-tab" aria-pressed={timerPanelOpen && roomPanelTab === "chat"} onClick={() => { setRoomPanelTab("chat"); setSeatPickerOpen(false); setTimerPanelOpen(true); }}><span aria-hidden="true">▤</span><b>チャット</b></button>}<button type="button" onClick={() => changeView("settings")}><span>⚙</span><b>設定</b></button></nav>
         </section>}
 
         {view === "pet" && <section className="content-view pet-page" aria-labelledby="pet-title">
@@ -1168,7 +1409,7 @@ export default function StudyApp() {
           {pendingReflectionLogs.length > 1 && <label className="dialogue-session-picker"><span>振り返る学習</span><select value={activeReflectionLog?.id ?? ""} disabled={reflectionSaving} onChange={event => { if (reflection.trim() && !window.confirm("入力中の文章を消して、別の学習記録に切り替えますか？")) return; setReflectionLogId(event.target.value); setReflection(""); }}>{pendingReflectionLogs.map(log => <option key={log.id} value={log.id}>{log.subject} · {log.topic} · {durationLabel(log.minutes)}</option>)}</select></label>}
 
           <section className="reflection-card reflection-notebook" aria-label="ペットとのおはなし"><div className="reflection-context"><b>{activeReflectionLog?.subject ?? state.subject}</b><small>{activeReflectionLog?.topic ?? (state.topic || "今日の学び")}</small>{!activeReflectionLog && <button disabled={reflectionSaving} onClick={() => changeView("room")}>教科を選ぶ</button>}</div>
-            <ReflectionForm key={`${activeReflectionLog?.id ?? "standalone"}:${activeReflectionLog?.subject ?? state.subject}:${activeReflectionLog?.topic ?? state.topic}`} pet={state.pet} body={reflection} onBodyChange={setReflection} subject={activeReflectionLog?.subject ?? state.subject} topic={activeReflectionLog?.topic ?? (state.topic || "今日の学び")} onSave={saveReflection} />
+            <ReflectionForm key={`${activeReflectionLog?.id ?? "standalone"}:${activeReflectionLog?.subject ?? state.subject}:${activeReflectionLog?.topic ?? state.topic}`} pet={state.pet} body={reflection} onBodyChange={setReflection} subject={activeReflectionLog?.subject ?? state.subject} topic={activeReflectionLog?.topic ?? (state.topic || "今日の学び")} onSave={saveReflection} nutrition={petNutrition.find((entry) => entry.subject === (activeReflectionLog?.subject ?? state.subject))?.count} />
           </section>
           </div>
           <div id="record-insights-panel" className="record-section-panel" role="tabpanel" aria-labelledby="record-insights-tab" hidden={recordSection !== "insights"}>
@@ -1223,8 +1464,21 @@ function Person({ avatar, name, subject, tone }: { avatar: string; name: string;
   return <div className="person-item"><span className={`person-avatar ${tone}`}>{avatar}</span><span><b>{name}</b><small>{subject}</small></span><i /></div>;
 }
 
-function PetGarden({ level, species = "sprout", decoration = null }: { level: number; species?: "sprout" | "cloud" | "ember"; decoration?: string | null }) {
-  return <div className={`pet-garden pet-display pet-${species}`}><PetPortrait level={level} species={species} decoration={decoration} /></div>;
+function PresenceSharingNotice({ onSettings, onDismiss }: { onSettings: () => void; onDismiss?: () => void }) {
+  return <section className="presence-sharing-notice" aria-label="在室状態の共有">
+    <div>
+      <h2>在室状態の共有はオフです</h2>
+      <p>みんなと勉強したいときは、共有をオンにすると同じ部屋の人に在室や学習中の状態が伝わります。ひとりで勉強するときはオフのままで使えます。</p>
+    </div>
+    <div className="presence-sharing-notice-actions">
+      <button type="button" className="quiet-button" onClick={onSettings}>共有設定を開く</button>
+      {onDismiss && <button type="button" className="quiet-button" onClick={onDismiss}>閉じる</button>}
+    </div>
+  </section>;
+}
+
+function PetGarden({ level, species = "sprout", decoration = null, mood }: { level: number; species?: "sprout" | "cloud" | "ember"; decoration?: string | null; mood?: StreakPetMood }) {
+  return <div className={`pet-garden pet-display pet-${species}`}><PetPortrait level={level} species={species} decoration={decoration} mood={mood} /></div>;
 }
 function StatCard({ label, value, unit, tone, symbol }: { label: string; value: number; unit: string; tone: string; symbol: string }) {
   return <article className={`stat-card ${tone}`}><span>{label}</span><strong>{value}<small>{unit}</small></strong><i>{symbol}</i></article>;

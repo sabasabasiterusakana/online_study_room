@@ -42,6 +42,7 @@ export default function RoomSafetyActions({ userId, nickname, roomId }: Props) {
     setBusy(false);
     if (error) { setMessage("ブロックできませんでした。時間をおいて再度お試しください。"); return; }
     window.dispatchEvent(new Event("room-presence-refresh"));
+    window.dispatchEvent(new CustomEvent("room-author-blocked", { detail: userId }));
     setMessage(`${nickname}さんをブロックしました。この部屋ではお互いの表示が隠れます。`);
     setOpen(false);
   }

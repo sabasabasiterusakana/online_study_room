@@ -1,0 +1,96 @@
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import { test } from "node:test";
+import { PGlite } from "@electric-sql/pglite";
+
+test("all migrations apply, and room chat and roster protect active membership, sharing and blocks", async () => {
+  const db = new PGlite();
+  const id = (number: number) => `00000000-0000-0000-0000-${String(number).padStart(12, "0")}`;
+  const [room, anotherRoom, alice, bob, outsider] = [id(1), id(2), id(100), id(101), id(102)];
+  try {
+    await db.exec(`
+      create role anon;
+      create role authenticated;
+      create role service_role;
+      create schema auth;
+      create schema realtime;
+      create table auth.users(id uuid primary key);
+      create function auth.uid() returns uuid language sql stable as $$
+        select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+      $$;
+      create table realtime.messages(id uuid, extension text);
+      alter table realtime.messages enable row level security;
+      create function realtime.topic() returns text language sql stable as $$
+        select current_setting('realtime.topic', true)
+      $$;
+    `);
+    const directory = "supabase/migrations";
+    for (const file of (await readdir(directory)).filter((name) => name.endsWith(".sql")).sort()) {
+      await db.exec(await readFile(`${directory}/${file}`, "utf8"));
+    }
+    await db.query("insert into auth.users values ($1), ($2), ($3)", [alice, bob, outsider]);
+    await db.query("insert into public.profiles(user_id, nickname, share_presence, share_study_details) values ($1,'Alice',true,false), ($2,'Bob',true,true), ($3,'Outsider',true,false)", [alice, bob, outsider]);
+    await db.query("insert into public.room_members(room_id,user_id,nickname,seat_id,subject,topic) values ($1,$2,'Alice','A1','英語','private'), ($1,$3,'Bob','A2','数学','public'), ($4,$5,'Outsider','A1','その他','')", [room, alice, bob, anotherRoom, outsider]);
+    await db.query("insert into public.study_logs (user_id, subject, minutes) values ($1,'英語',13), ($2,'数学',17)", [alice, bob]);
+
+    const login = (user: string) => db.query("select set_config('request.jwt.claim.sub', $1, false)", [user]);
+    const read = (roomId = room) => db.query<{ id: string; body: string; author_id: string }>("select * from public.get_room_chat($1)", [roomId]);
+    const roster = () => db.query<{ user_id: string; topic: string; today_study_minutes: number | null }>("select * from public.get_room_roster($1)", [room]);
+    const send = (nonce: string, body = "こんにちは", roomId = room) =>
+      db.query<{ message: string }>("select public.send_room_chat($1,$2,$3) as message", [roomId, nonce, body]);
+    const moderate = (message: string, action: string, roomId = room) =>
+      db.query("select public.moderate_room_chat($1,$2,$3)", [roomId, message, action]);
+    await db.exec("set role anon");
+    await assert.rejects(read(), /permission denied/);
+    await assert.rejects(send(id(201)), /permission denied/);
+    await db.exec("set role authenticated");
+    await login(alice);
+    await assert.rejects(db.query("select * from public.room_chat_messages"), /permission denied/);
+    await assert.rejects(db.query("delete from public.room_chat_messages"), /permission denied/);
+    await assert.rejects(send(id(201), "\n　 "), /Invalid message/);
+    await assert.rejects(send(id(201), "x".repeat(301)), /Invalid message/);
+    const first = (await send(id(201), " <b>plain text</b> ")).rows[0].message;
+    assert.equal((await send(id(201), "<b>plain text</b>")).rows[0].message, first);
+    await assert.rejects(send(id(201), "changed"), /already used/);
+    assert.deepEqual((await read()).rows.map(({ body, author_id }) => [body, author_id]), [["<b>plain text</b>", alice]]);
+    await assert.rejects(moderate(first, "report"), /Message unavailable/);
+    const members = (await roster()).rows;
+    assert.equal(members.find((member) => member.user_id === alice)?.topic, "");
+    assert.equal(members.find((member) => member.user_id === alice)?.today_study_minutes, null);
+    assert.equal(Number(members.find((member) => member.user_id === bob)?.today_study_minutes), 17);
+
+    await login(outsider);
+    await assert.rejects(read(), /Room membership required/);
+    await assert.rejects(send(id(202)), /Room membership required/);
+    await assert.rejects(moderate(first, "report", anotherRoom), /Message unavailable/);
+    await login(bob);
+    await moderate(first, "report");
+    await moderate(first, "report");
+    const bMessage = (await send(id(206), "同じ部屋")).rows[0].message;
+    await moderate(first, "block");
+    assert.equal((await read()).rows.some((message) => message.id === first), false);
+    await login(alice);
+    assert.equal((await read()).rows.some((message) => message.id === bMessage), false);
+    for (const key of [207, 208, 209, 210, 211]) await send(id(key));
+    await assert.rejects(send(id(212)), /Chat rate limit/);
+    assert.equal((await send(id(201), "<b>plain text</b>")).rows[0].message, first);
+
+    await db.exec("reset role");
+    const reports = (await db.query<{ details: string }>("select details from public.room_reports where chat_message_id = $1", [first])).rows;
+    assert.deepEqual(reports, [{ details: "チャットの通報：<b>plain text</b>" }]);
+    await db.query("update public.room_chat_messages set created_at = now() - interval '25 hours' where id = $1", [first]);
+    await db.query("update public.room_members set updated_at = now() - interval '3 minutes' where user_id = $1", [bob]);
+    await db.exec("set role authenticated");
+    await login(bob);
+    await assert.rejects(read(), /Room membership required/);
+    await assert.rejects(roster(), /Room membership required/);
+    assert.equal((await db.query<{ allowed: boolean }>("select public.can_access_room_presence_topic('room:' || $1) as allowed", [room])).rows[0].allowed, false);
+    await login(alice);
+    assert.equal((await read()).rows.some((message) => message.id === first), false);
+    await db.exec("reset role");
+    await db.query("update public.profiles set share_presence = false where user_id = $1", [alice]);
+    assert.equal((await db.query("select 1 from public.room_members where user_id = $1", [alice])).rows.length, 0);
+    await db.exec("set role authenticated");
+    await assert.rejects(read(), /Room membership required/);
+  } finally { await db.close(); }
+});

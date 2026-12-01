@@ -10,6 +10,7 @@ export type ReflectionDependencies = {
   reserve: (requestId: string) => Promise<"allowed" | "duplicate" | "daily_limit" | "monthly_limit">;
   validateSize: (input: ReflectionRequest) => boolean;
   generate: (input: ReflectionRequest) => Promise<ReflectionReply>;
+  storeReview: (input: ReflectionRequest, reply: ReflectionReply) => Promise<void>;
 };
 
 export async function handleReflection(request: Request, dependencies: ReflectionDependencies) {
@@ -41,6 +42,7 @@ export async function handleReflection(request: Request, dependencies: Reflectio
     if (reservation !== "allowed") throw new ReflectionFailure(reservation, reservation === "duplicate" ? 409 : 429);
     const reply = parseReflectionReply(await dependencies.generate(input), input.stage);
     if (!reply) throw new ReflectionFailure("unavailable");
+    if (reply.assessment) await dependencies.storeReview(input, reply);
     return json({ ...reply, source: "openai" });
   } catch (error) {
     // Never serialize provider exceptions: they can contain submitted text/credentials.

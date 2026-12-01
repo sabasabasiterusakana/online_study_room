@@ -5,6 +5,12 @@ export const subjectNutrition: Record<Subject, string> = {
   国語: "ものがたり", 社会: "つながり", その他: "好奇心",
 };
 
+export function getPetSpeechStage(nutrition: number) {
+  if (nutrition >= 8) return "fluent";
+  if (nutrition >= 3) return "growing";
+  return "first";
+}
+
 // Nutrition is a view of saved reflections, so edits/retries never double-award it.
 export function getPetNutrition(logs: readonly { id: string; subject: Subject; body: string; saved: boolean }[]) {
   const seen = new Set<string>();

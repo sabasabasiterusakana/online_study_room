@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { normalizePetProgress } from "../packages/study-core/src/index";
-import { loadStudyData, saveStudyData, saveLessonReflection, type CloudStudyLog } from "../lib/supabase/study-data";
+import { loadStudyData, saveManualStudyLog, savePetSpecies, saveLessonReflection, type CloudStudyLog } from "../lib/supabase/study-data";
 
 type Query = { table: string; columns?: string; rows?: Record<string, unknown>[] | Record<string, unknown> };
 function fakeClient(handle: (query: Query) => { data?: unknown; error: { code: string } | null }) {
@@ -12,6 +11,7 @@ function fakeClient(handle: (query: Query) => { data?: unknown; error: { code: s
       select(columns: string) { query.columns = columns; return chain; },
       eq() { return chain; }, order() { return chain; }, limit() { return chain; }, maybeSingle() { return chain; },
       upsert(rows: Query["rows"]) { query.rows = rows; return chain; },
+      update(rows: Query["rows"]) { query.rows = rows; return chain; },
       then(resolve: (value: unknown) => unknown) { return Promise.resolve(handle(query)).then(resolve); },
     };
     return chain;
@@ -33,66 +33,43 @@ test("old DB loads old records without conversation columns", async () => {
   assert.equal(columns.length, 3);
 });
 
-test("old DB manual save retries the legacy columns", async () => {
-  const attempts: Query[] = [];
-  const client = fakeClient((query) => {
-    attempts.push(query);
-    if (query.table === "study_logs" && Array.isArray(query.rows) && "reaction" in query.rows[0]) return { error: { code: "PGRST204" } };
-    return { error: null };
-  });
-  await saveStudyData(client, "owner", [log], normalizePetProgress(undefined));
-  const writes = attempts.filter((query) => query.table === "study_logs");
-  assert.equal(writes.length, 3);
-  assert.equal("reaction" in (writes[2].rows as Record<string, unknown>[])[0], false);
+test("legacy saves omit duration, AI assessment and growth", async () => {
+  const writes: Query[] = [];
+  const client = fakeClient(query => { writes.push(query); return { error: null }; });
+  await saveManualStudyLog(client, "owner", { ...log, studySeconds: 90 }, false);
+  await saveManualStudyLog(client, "owner", log, true);
+  await savePetSpecies(client, "owner", "cloud");
+  assert.deepEqual(writes[0].rows, { id: log.id, user_id: "owner", subject: log.subject, topic: log.topic, body: log.body, saved: true });
+  assert.deepEqual(writes[1].rows, { body: log.body, saved: true });
+  assert.deepEqual(Object.keys(writes[2].rows!).sort(), ["pet_species", "updated_at", "user_id"]);
 });
 
-test("AI conversations are never silently discarded on an old DB", async () => {
-  let attempts = 0;
-  const client = fakeClient(() => { attempts++; return { error: { code: "PGRST204" } }; });
-  await assert.rejects(saveStudyData(client, "owner", [{ ...log, responseSource: "openai", question: "例を教えて？" }], normalizePetProgress(undefined)));
-  assert.equal(attempts, 2);
-});
-
-test("conversation fields are restored and sent back on saves", async () => {
-  let saved: Record<string, unknown> | undefined;
+test("conversation fields and trusted assessment are restored", async () => {
   const client = fakeClient((query) => {
-    if (query.rows) {
-      if (query.table === "study_logs") saved = (query.rows as Record<string, unknown>[])[0];
-      return { error: null };
-    }
     if (query.table !== "study_logs") return { data: query.table === "pet_progress" ? null : [], error: null };
     return { data: [{ id: log.id, subject: log.subject, topic: log.topic, body: log.body, feedback: "最後の返事", reaction: "最初の反応", question: "質問", answer: "回答", response_source: "openai", assessment: { accuracy: "supported", specificity: "concrete", accuracyReason: "主張の理由", specificityReason: "具体的な内容" }, created_at: log.createdAt, minutes: 1, saved: true }], error: null };
   });
   const result = await loadStudyData(client, "owner");
-  await saveStudyData(client, "owner", result.logs, result.pet);
-  assert.equal(saved?.answer, "回答");
-  assert.equal(saved?.question, "質問");
-  assert.equal(saved?.feedback, "最後の返事");
-  assert.equal(saved?.response_source, "openai");
-  assert.deepEqual(saved?.assessment, result.logs[0].assessment);
+  assert.equal(result.logs[0].responseSource, "openai");
+  assert.equal(result.logs[0].assessment?.specificity, "concrete");
 });
 
-test("background persistence never overwrites reflection XP", async () => {
-  let savedPet: Record<string, unknown> | undefined;
-  const client = fakeClient((query) => { if (query.table === "pet_progress") savedPet = query.rows as Record<string, unknown>; return { error: null }; });
-  await saveStudyData(client, "owner", [], normalizePetProgress(undefined), { preserveGrowth: true });
-  assert.equal("level" in savedPet!, false);
-  assert.equal("experience" in savedPet!, false);
-  assert.equal(savedPet?.user_id, "owner");
+test("reflection save forwards the review ID while discarding the browser assessment", async () => {
+  const review = { accuracy: "supported", specificity: "concrete", accuracyReason: "Verified", specificityReason: "Example" } as const;
+  const client = { rpc(name: string, args?: { p_log: Record<string, unknown> }) {
+    if (name === "study_reward_version") return Promise.resolve({ data: 1, error: null });
+    assert.equal(args?.p_log.reviewRequestId, "review-1");
+    assert.equal(Object.hasOwn(args!.p_log, "assessment"), false);
+    return Promise.resolve({ data: { level: 2, experience: 45, experienceGained: 10, levelsGained: 0, assessment: null }, error: null });
+  } } as unknown as SupabaseClient;
+  assert.equal((await saveLessonReflection(client, { ...log, assessment: review }, "review-1")).assessment, null);
 });
 
-test("quality assessment is not silently discarded when its migration is missing", async () => {
-  let attempts = 0;
-  const client = fakeClient(() => { attempts++; return { error: { code: "PGRST204" } }; });
-  await assert.rejects(saveStudyData(client, "owner", [{ ...log, responseSource: "openai", assessment: { accuracy: "supported", specificity: "concrete", accuracyReason: "内容の理由", specificityReason: "具体性の理由" } }], normalizePetProgress(undefined)));
-  assert.equal(attempts, 1);
-});
-
-test("reflection save checks time-XP migration and preserves network errors", async () => {
+test("reflection save requires trusted rewards migration and preserves network errors", async () => {
   const calls: string[] = [];
   const client = { rpc(name: string) { calls.push(name); return Promise.resolve({ data: null, error: { code: "PGRST202" } }); } } as unknown as SupabaseClient;
-  await assert.rejects(saveLessonReflection(client,log), /Time XP migration required/);
-  assert.deepEqual(calls,["reflection_time_version"]);
+  await assert.rejects(saveLessonReflection(client,log), { code: "PGRST202" });
+  assert.deepEqual(calls,["study_reward_version"]);
   const offline = { code: "NETWORK", message: "offline" };
   const networkClient = { rpc() { return Promise.resolve({ data:null,error:offline }); } } as unknown as SupabaseClient;
   await assert.rejects(saveLessonReflection(networkClient,log), error => error === offline);

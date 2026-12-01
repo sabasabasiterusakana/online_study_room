@@ -19,7 +19,12 @@ export async function GET(request: Request) {
   const { data: profile, error: profileError } = await supabase.from("profiles").select("user_id").eq("user_id", user.id).maybeSingle();
   if (profileError) return NextResponse.redirect(new URL("/login?error=profile", url.origin));
   if (!profile) {
-    const { error: insertError } = await supabase.from("profiles").insert({ user_id: user.id, nickname: "まなび手" });
+    const { error: insertError } = await supabase.from("profiles").upsert({
+      user_id: user.id,
+      nickname: "まなび手",
+      share_presence: false,
+      share_study_details: false,
+    }, { onConflict: "user_id", ignoreDuplicates: true });
     if (insertError) return NextResponse.redirect(new URL("/login?error=profile", url.origin));
   }
   return NextResponse.redirect(new URL(nextPath, url.origin));

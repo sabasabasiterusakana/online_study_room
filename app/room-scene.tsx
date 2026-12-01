@@ -6,6 +6,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { BufferGeometry, CanvasTexture, Float32BufferAttribute, MOUSE, PerspectiveCamera, Sprite, SpriteMaterial, TOUCH } from "three";
 import { type AvatarAppearance } from "@manabi/study-core";
 import type { RoomTheme } from "@/lib/room-makeover";
+import type { RoomPresence } from "@/lib/supabase/presence";
 import { createRoomLayout, reconcileRoomLayout, getRoomCameraDistance, getSeatPose, getSeatAvatarPosition, isRoomLayoutSnapshot, LIBRARY_TABLE_SIZE, type RoomObject, type RoomObjectKind, type SeatPosition, type SeatStyle } from "@/lib/room-layout";
 import { AvatarModel } from "./avatar-model";
 import { PetModel } from "./pet-model";
@@ -16,6 +17,8 @@ type Props = {
   busySeats: string[];
   ownAppearance: AvatarAppearance;
   ownAvatarCosmetic: string | null;
+  members: RoomPresence[];
+  onOpenMember: (userId: string) => void;
   pets: { seat: string; level: number; species?: "sprout" | "cloud" | "ember"; avatarCosmetic: string | null; petCosmetic: string | null; appearance: AvatarAppearance }[];
   theme: RoomTheme;
   reduceMotion?: boolean;
@@ -35,7 +38,7 @@ const themeColors: Record<RoomTheme, { background: string; floor: string; wall: 
   cafe: { background: "#eee5d8", floor: "#c7ad8c", wall: "#f3e9da", desk: "#916746", chair: "#798773", rug: "#d9c7ad", shelf: "#76523d" },
 };
 
-export default function RoomScene({ seats, selectedSeat, busySeats, ownAppearance, ownAvatarCosmetic, pets, theme, reduceMotion = false, onSelectSeat }: Props) {
+export default function RoomScene({ seats, selectedSeat, busySeats, ownAppearance, ownAvatarCosmetic, members, onOpenMember, pets, theme, reduceMotion = false, onSelectSeat }: Props) {
   const [systemReduceMotion, setSystemReduceMotion] = useState(false);
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -88,10 +91,12 @@ export default function RoomScene({ seats, selectedSeat, busySeats, ownAppearanc
           if (!seat) return null;
           return <Desk key={seat} seat={seat} label={getSeatLabel(index, layout.seatStyles[index])} position={position} rotation={layout.rotations[index]} theme={theme} seatStyle={layout.seatStyles[index]} selected={selectedSeat === seat} occupied={busySeats.includes(seat)} onClick={() => onSelectSeat(seat)} />;
         })}
-        {positions.map((position, index) => busySeats.includes(seats[index]) && seats[index] !== selectedSeat
-          ? <Avatar key={`member-${seats[index]}`} position={position} rotation={layout.rotations[index]} sitting reducedMotion={reducedMotion} seatStyle={layout.seatStyles[index]} color={index % 2 ? "#d0a66f" : "#8b9e83"} accessory={pets.find((pet) => pet.seat === seats[index])?.avatarCosmetic} appearance={pets.find((pet) => pet.seat === seats[index])?.appearance} />
-          : null)}
-        <Avatar position={selectedIndex >= 0 ? positions[selectedIndex] : waitingPosition} rotation={selectedIndex >= 0 ? layout.rotations[selectedIndex] : 0} reducedMotion={reducedMotion} sitting={selectedIndex >= 0} seatStyle={selectedIndex >= 0 ? layout.seatStyles[selectedIndex] : "desk"} color="#d49a78" accessory={ownAvatarCosmetic} appearance={ownAppearance} />
+        {members.map((member) => {
+          const index = seats.indexOf(member.seat_id);
+          if (index < 0) return null;
+          return <Avatar key={member.user_id} position={positions[index]} rotation={layout.rotations[index]} sitting startsAtTarget reducedMotion={reducedMotion} seatStyle={layout.seatStyles[index]} accessory={member.avatar_cosmetic} appearance={member.avatar_appearance} onOpen={() => onOpenMember(member.user_id)} />;
+        })}
+        <Avatar position={selectedIndex >= 0 ? positions[selectedIndex] : waitingPosition} rotation={selectedIndex >= 0 ? layout.rotations[selectedIndex] : 0} reducedMotion={reducedMotion} sitting={selectedIndex >= 0} seatStyle={selectedIndex >= 0 ? layout.seatStyles[selectedIndex] : "desk"} accessory={ownAvatarCosmetic} appearance={ownAppearance} />
         {pets.map((pet) => {
           const index = seats.indexOf(pet.seat);
           if (index < 0) return null;
@@ -730,40 +735,60 @@ function SofaSeat({ theme }: { theme: RoomTheme }) {
   </group>;
 }
 
-function Avatar({ position, rotation = 0, offset = true, reducedMotion = false, sitting = false, seatStyle = "desk", color, accessory, appearance }: { position: [number, number, number]; rotation?: number; offset?: boolean; reducedMotion?: boolean; sitting?: boolean; seatStyle?: SeatStyle; color: string; accessory?: string | null; appearance?: AvatarAppearance | null }) {
+function Avatar({ position, rotation = 0, startsAtTarget = false, reducedMotion = false, sitting = false, seatStyle = "desk", accessory, appearance, onOpen }: {
+  position: SeatPosition; rotation?: number; startsAtTarget?: boolean; reducedMotion?: boolean; sitting?: boolean;
+  seatStyle?: SeatStyle; accessory?: string | null; appearance?: AvatarAppearance | null; onOpen?: () => void;
+}) {
   const group = useRef<import("three").Group>(null);
-  const initialPosition = useRef([0, 0, -0.9] as const).current;
   const target = useMemo(() => sitting ? getSeatAvatarPosition(position, rotation, seatStyle)
-    : [position[0] + (offset ? Math.sin(rotation) * 0.85 : 0), position[1], position[2] + (offset ? Math.cos(rotation) * 0.85 : 0)] as SeatPosition, [position, rotation, offset, sitting, seatStyle]);
+    : position, [position, rotation, sitting, seatStyle]);
+  const initialPosition = useRef(startsAtTarget ? target : waitingPosition).current;
   const targetRef = useRef(target);
   const movingRef = useRef(false);
-  const [arrived, setArrived] = useState(false);
+  const [arrived, setArrived] = useState(startsAtTarget);
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => {
+    const avatar = group.current;
+    if (!avatar) return;
     targetRef.current = target;
+    if (reducedMotion || avatar.position.distanceToSquared({ x: target[0], y: target[1], z: target[2] }) < 0.0001) {
+      avatar.position.set(...target);
+      avatar.rotation.y = rotation + Math.PI;
+      movingRef.current = false;
+      setArrived(true);
+      invalidate();
+      return;
+    }
     movingRef.current = true;
     setArrived(false);
     invalidate();
-  }, [invalidate, target]);
+  }, [invalidate, reducedMotion, rotation, target]);
   useFrame((_, delta) => {
     if (!group.current || !movingRef.current) return;
-    const nextTarget = targetRef.current;
-    const step = reducedMotion ? 1 : Math.min(1, delta * 3.5);
-    group.current.position.x += (nextTarget[0] - group.current.position.x) * step;
-    group.current.position.y += (nextTarget[1] - group.current.position.y) * step;
-    group.current.position.z += (nextTarget[2] - group.current.position.z) * step;
-    const distance = Math.hypot(nextTarget[0] - group.current.position.x, nextTarget[1] - group.current.position.y, nextTarget[2] - group.current.position.z);
-    if (distance < 0.01) {
-      group.current.position.x = nextTarget[0];
-      group.current.position.y = nextTarget[1];
-      group.current.position.z = nextTarget[2];
+    const [x, y, z] = targetRef.current;
+    const avatar = group.current;
+    const dx = x - avatar.position.x;
+    const dz = z - avatar.position.z;
+    const distance = Math.hypot(dx, dz);
+    const step = Math.min(delta, 0.05) * 3.2;
+    if (distance <= Math.max(0.01, step)) {
+      avatar.position.set(x, y, z);
+      avatar.rotation.y = rotation + Math.PI;
       movingRef.current = false;
       setArrived(true);
       return;
     }
+    avatar.position.x += dx / distance * step;
+    avatar.position.z += dz / distance * step;
+    avatar.position.y = 0;
+    avatar.rotation.y = Math.atan2(dx, dz);
     invalidate();
   });
-  return <group ref={group} position={initialPosition} rotation={[0, rotation + Math.PI, 0]}>
-    <AvatarModel appearance={appearance} sitting={sitting && arrived} accessory={accessory} />
+  return <group ref={group} position={initialPosition} rotation={[0, rotation + Math.PI, 0]} onClick={onOpen ? (event) => {
+    if (event.delta > 5) return;
+    event.stopPropagation();
+    onOpen();
+  } : undefined}>
+    <AvatarModel appearance={appearance} sitting={sitting && arrived} walking={!arrived && !reducedMotion} accessory={accessory} />
   </group>;
 }

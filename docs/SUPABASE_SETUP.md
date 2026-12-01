@@ -5,10 +5,32 @@
 ## 1. プロジェクトとデータベース
 
 1. Supabaseでプロジェクトを作成します。
-2. Supabase DashboardのSQL Editorで、`supabase/migrations/` 内の未適用SQLをファイル名順に実行します。最新は [`20261119000001_friends_competition.sql`](../supabase/migrations/20261119000001_friends_competition.sql) です。適用済みmigrationを繰り返し実行しないでください。
+2. Supabase DashboardのSQL Editorで、`supabase/migrations/` 内の未適用SQLをファイル名順に実行します。最新は [`20261201000006_server_study_timer.sql`](../supabase/migrations/20261201000006_server_study_timer.sql) です。適用済みmigrationを繰り返し実行しないでください。
 3. migrationはプロフィール、本人専用の学習ログとペット状態、学習ポイントの台帳と装飾品、4席の公開ルーム、公開設定、検証付き座席予約、招待ルーム、ルーム単位のRealtime権限、通報・ブロック機能を作成します。
 
 学習ログは本人だけが読めます。在室情報は同じ公開ルームの参加者に限って共有し、学習本文はRealtimeへ送信しません。公開ルームへの参加、座席の重複防止、在室情報の更新時刻はDB関数で検証・管理します。
+
+新しいプロフィールの在室共有と学習内容の共有はオフが初期値です。既存プロフィールの保存値を引き継ぎます。
+
+同室チャットと参加者表示の権限更新には、`20261201000003_room_chat.sql` と `20261201000004_secure_room_roster.sql` を適用します。新しいクライアントは、Realtimeでは更新通知だけを送り、チャット本文や参加者の詳細は権限を確認するRPCで読み込みます。チャットは直近24時間の最大50件を表示し、期限を過ぎたデータは送信時に順次削除します。通報時の本文の写しは管理者用の通報記録に保存されます。
+
+### 試用前の学習報酬とタイマーの更新
+
+チャットと参加者表示の更新後、[`20261201000005_trusted_study_rewards.sql`](../supabase/migrations/20261201000005_trusted_study_rewards.sql) と [`20261201000006_server_study_timer.sql`](../supabase/migrations/20261201000006_server_study_timer.sql) を順に適用し、新しいアプリを公開します。AIを使う環境はサーバー専用の `OPENAI_API_KEY` と `SUPABASE_SERVICE_ROLE_KEY` を設定します。AI判定は送信IDと説明・質問・回答等の照合値で紐付け、未使用の判定は24時間以内に1件の振り返りへ保存できます。期限を過ぎた一時データは次回以降の保存時に順次削除されます。
+
+ログイン時の勉強時間はサーバーのタイマーで計測し、休憩を除いた時間からポイントと時間XPを計算します。週間の勉強時間ランキングはこのタイマーの記録を集計します。以前の学習記録は本人の履歴に残り、獲得済みのポイントとXPも引き継ぎます。切り替え前に各自が計測を終了しておくと、端末にだけ開始時刻が残るセッションを避けられます。
+
+### 試用の運営設定
+
+承認済みの運営者名・問い合わせメール・通報担当者の役割を `TRIAL_OPERATOR_NAME`・`TRIAL_CONTACT_EMAIL`・`TRIAL_MODERATOR_ROLES` に設定し、再ビルド後に `/privacy` を確認します。通報を扱うアカウントのSupabase Auth UUIDだけをサーバー専用の `MODERATOR_USER_IDS` に登録します。試用前に担当者と一般参加者の各アカウントで管理画面 `/admin/reports` の権限を確認します。保存期間の設定 `TRIAL_REPORT_RETENTION` は公開用の表示文言です。保存期間を案内する際は、試用運用で実際の削除手順も確定します。
+
+### 自習室の音声通話
+
+同室者へのフレンド申請と音声通話には、`20261201000000_room_friend_requests.sql` から `20261201000002_order_room_voice_signals.sql` までをファイル名順に適用します。音声通話を有効にするWeb環境では、[coturnの共有秘密による認証](https://github.com/coturn/coturn/blob/master/README.turnserver)に対応した中継先の `turn:` または `turns:` URLを `VOICE_TURN_URLS` に、共有秘密を `VOICE_TURN_SECRET` に設定します。どちらもサーバー環境変数に置きます。ブラウザーに渡すのは着席を確認してから発行する期限付き認証情報です。公開前に2利用者でマイクの初期状態、双方向音声、ミュート、退出・ブロック時の切断を確認します。
+
+SQL Editorで `room_voice_allowed(uuid, uuid) does not exist` と `room_voice_send already exists` が出る場合は、送信用関数だけが先に作成されている可能性があります。修正済み [`20261201000001_room_voice.sql`](../supabase/migrations/20261201000001_room_voice.sql) の全体を実行し、続けて [`20261201000002_order_room_voice_signals.sql`](../supabase/migrations/20261201000002_order_room_voice_signals.sql) を実行してください。この2本は既存の音声通話データを保持して再実行できます。その後、同室チャットと参加者表示以降の未適用ファイルを番号順に実行してください。
+
+連続記録のmigrationはWeb版の公開前に適用します。本人の初回取得時に集計開始日を保存し、保存済みの学習ログを使って連続日数とおやすみの葉を集計します。追加の環境変数や定期実行は不要です。アカウント削除時には集計開始日も削除されます。
 
 ### 2026-11-19：時間XP・フレンド・競争機能の更新
 
@@ -86,7 +108,7 @@ Before launch, verify invite creation, joining, expiry, occupied seats, report s
 ## AIペットの接続（2026-10-26）
 
 1. 既存migrationをファイル名順に適用してから、[`20261026000000_ai_reflection.sql`](../supabase/migrations/20261026000000_ai_reflection.sql) の全体をSupabase DashboardのSQL Editorで実行します。会話の保存項目、利用枠、経験値を一度だけ付ける保存関数を追加します。このmigrationにService role keyは不要です。
-2. `.env.local` に `OPENAI_API_KEY=発行したキー` を追加します。`NEXT_PUBLIC_` を付けません。公開時はホスティング環境にも設定します。
+2. `.env.local` に `OPENAI_API_KEY=発行したキー` と `SUPABASE_SERVICE_ROLE_KEY=サーバー専用キー` を追加します。`NEXT_PUBLIC_` を付けません。公開時はホスティング環境にも設定します。
 3. 開発サーバーを再起動し、Googleログイン後、「ふりかえる」で説明 → まめの質問 → 回答 → 最終フィードバック → 保存を試します。回答は省略可能です。
 4. 記録を再読み込みし、説明・反応・質問・回答・フィードバックが残ることを確認します。通信失敗後の保存再試行で経験値が二重に増えないことも確認します。
 

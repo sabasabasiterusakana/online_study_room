@@ -1,4 +1,4 @@
-import { parseReflectionAssessment, type ReflectionAssessment, type Subject } from "@manabi/study-core";
+import { parseReflectionAssessment, type PetProgress, type ReflectionAssessment, type Subject } from "@manabi/study-core";
 
 export type ReflectionSource = "openai" | "manual";
 export type ReflectionRequest = {
@@ -9,12 +9,14 @@ export type ReflectionRequest = {
   body: string;
   question?: string;
   answer?: string;
+  species?: PetProgress["species"];
+  speechStage?: "first" | "growing" | "fluent";
 };
 export type ReflectionReply = { reaction: string; question: string; feedback: string; assessment?: ReflectionAssessment | null };
 export const reflectionMessages: Record<string, string> = {
   unauthenticated: "AIを使うにはログインしてください。入力はそのまま残っています。",
   not_configured: "AIの接続設定がありません。AIを使わずに保存できます。",
-  migration_required: "AIの準備が必要です。Supabaseで20261026000001_reflection_quality.sqlまでのmigrationを適用してください。AIを使わずに保存できます。",
+  migration_required: "AIを使うには、管理者によるデータベースの更新が必要です。AIを使わずに保存できます。",
   daily_limit: "今日のAI利用上限に達しました。明日また使えます。今はAIを使わずに保存できます。",
   monthly_limit: "今月のAI利用上限に達しました。来月また使えます。今はAIを使わずに保存できます。",
   duplicate: "この送信はすでに受け付けました。返事が届かない場合は再試行するか、AIを使わずに保存してください。",
@@ -36,7 +38,9 @@ export function parseReflectionRequest(value: unknown): ReflectionRequest | null
     || typeof item.subject !== "string" || !subjects.includes(item.subject)
     || typeof item.topic !== "string" || item.topic.length > 120
     || typeof item.body !== "string" || !item.body.trim() || item.body.length > 700) return null;
-  const base = { requestId: item.requestId, stage: item.stage, subject: item.subject as Subject, topic: item.topic.trim(), body: item.body.trim() };
+  const species = item.species === "cloud" || item.species === "ember" ? item.species : "sprout";
+  const speechStage = item.speechStage === "growing" || item.speechStage === "fluent" ? item.speechStage : "first";
+  const base = { requestId: item.requestId, stage: item.stage, subject: item.subject as Subject, topic: item.topic.trim(), body: item.body.trim(), species, speechStage } satisfies ReflectionRequest;
   if (item.stage === "feedback") {
     if (typeof item.question !== "string" || !item.question.trim() || item.question.length > 200
       || typeof item.answer !== "string" || !item.answer.trim() || item.answer.length > 700) return null;

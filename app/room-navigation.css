@@ -92,7 +92,49 @@
   margin-bottom: 24px;
 }
 
-.recent-rooms > summary, .settings-group > summary {
+.immersive-room .room-members-trigger {
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--green);
+  cursor: pointer;
+}
+.immersive-room .room-members-menu { position: relative; }
+.immersive-room .room-members-popover { inset-inline: auto 0; }
+.immersive-room .room-profile-trigger { min-height: 44px; padding-inline: 10px; height: auto; }
+.room-change-seat { min-height: 44px; }
+.room-seat-picker .room-seat-picker-close { min-height: 44px; padding-inline: 10px; }
+.room-member-facts { display: grid; gap: 8px; margin: 16px 0; }
+.room-member-facts > div { display: grid; grid-template-columns: 6em minmax(0, 1fr); gap: 8px; }
+.room-member-facts dd { margin: 0; overflow-wrap: anywhere; }
+.room-safety-dialog > .room-safety-actions { margin-top: 16px; }
+.room-voice { display: grid; gap: 8px; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+.room-voice .quiet-button { min-height: 44px; height: auto; }
+.room-voice p { margin: 0; font-size: 13px; color: var(--text-secondary); }
+.room-voice audio { width: 100%; }
+.room-chat-sheet { max-height: min(64dvh, 510px); }
+.study-app .room-bottom-tabs:has(.room-chat-tab) button { width: 33.333%; }
+.room-chat { display: grid; gap: 10px; }
+.room-chat p { margin: 0; }
+.room-chat-note, .room-chat-message-meta, .room-chat-compose > div > span { color: var(--text-secondary); font-size: 13px; }
+.room-chat-status, .room-chat-compose > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.room-chat-transcript { max-height: min(32dvh, 300px); overflow: auto; overscroll-behavior: contain; border-block: 1px solid var(--line); }
+.room-chat-transcript ul { list-style: none; padding: 0; margin: 0; }
+.room-chat-transcript li { padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.room-chat-transcript li:last-child { border: 0; }
+.room-chat-transcript li p { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 4px; }
+.room-chat-message-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; overflow-wrap: anywhere; }
+.room-chat-message-meta b { color: var(--ink); }
+.room-chat-message-actions summary { min-height: 44px; align-content: center; cursor: pointer; color: var(--green); font-size: 13px; }
+.room-chat-message-actions button + button { margin-inline-start: 8px; }
+.room-chat button { min-height: 44px; height: auto; }
+.room-chat-compose { display: grid; gap: 5px; }
+.room-chat-compose textarea { width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: 6px; padding: 8px; font-size: 16px; background: var(--paper); }
+.room-chat :is(summary, textarea, [tabindex]):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+
+.settings-group > summary {
   min-height: 44px;
   padding-block: 10px;
   cursor: pointer;
@@ -101,7 +143,7 @@
   font-weight: 700;
 }
 
-.recent-rooms > summary:focus-visible, .settings-group > summary:focus-visible {
+.settings-group > summary:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
@@ -133,19 +175,6 @@
   color: var(--ink);
   font-size: 14px;
   line-height: 1.8;
-}
-
-.recent-rooms-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.recent-rooms-heading h2 {
-  margin: 0;
-  color: var(--ink);
-  font-size: 17px;
 }
 
 .recent-rooms ul {

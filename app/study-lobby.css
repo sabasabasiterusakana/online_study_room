@@ -2,7 +2,7 @@
 .room-lobby { max-width: 1040px; }
 .room-lobby .page-title-row { margin-bottom: 24px; }
 .room-lobby .page-subtitle, .room-lobby .lobby-panel-intro { margin: 10px 0 0; color: var(--text-secondary); font-size: 15px; line-height: 1.7; }
-.room-lobby .room-type-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 24px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.room-lobby .room-type-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 24px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
 .room-lobby .room-type-tabs button { min-width: 0; min-height: 48px; padding: 12px 4px; border: 0; border-radius: 8px; background: transparent; color: var(--text-secondary); }
 .room-lobby .room-type-tabs button b { margin: 0; }
 .study-app .room-lobby .room-type-tabs button { min-height: 48px; text-align: center; }
@@ -65,4 +65,7 @@
   .room-lobby .solo-room-choice { grid-template-columns: 64px minmax(0, 1fr); gap: 12px 14px; padding: 18px; }
   .room-lobby .solo-room-choice .room-choice-art { width: 64px; height: 100px; }
   .room-lobby .solo-room-choice h2 { font-size: 20px; }
+}
+@media(max-width:440px) {
+  .room-lobby .room-type-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
