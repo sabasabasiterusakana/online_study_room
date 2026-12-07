@@ -17,7 +17,7 @@ def pic(x,y,w,h,path,crop=(0,0,0,0)):
 def base(n,sub):
     return [rect(0,0,1600,900,BLUE),text(44,24,1500,64,'3. 課題解決策と作品説明',42,'FFFFFF',True),
       text(48,98,1450,40,sub,24,'FFFFFF'),
-      text(48,858,1400,25,'まなびの森  |  AIに教えて、学びを育てる',17,'FFFFFF'),
+      text(48,858,1400,25,'まなびあいの森  |  AIに教えて、学びを育てる',17,'FFFFFF'),
       text(1460,854,100,30,f'{n} / 3',21,'FFFFFF')]
 
 s=base(1,'「勉強した」から、「自分の言葉で説明できる」へ。')
@@ -133,7 +133,7 @@ overrides=[('/ppt/presentation.xml','presentationml.presentation.main'),('/ppt/s
 files['[Content_Types].xml']=f'<Types xmlns="{NS}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>'+''.join(f'<Override PartName="{p}" ContentType="application/vnd.openxmlformats-officedocument.{c}+xml"/>' for p,c in overrides)+'</Types>'
 with zipfile.ZipFile(OUT/'manabi-contest.pptx','w',zipfile.ZIP_DEFLATED) as z:
     for path,data in files.items(): z.writestr(path,data)
-(OUT/'preview.html').write_text('<!doctype html><html lang="ja"><meta charset="utf-8"><title>まなびの森｜応募スライド</title><style>body{margin:24px;background:#263748;font-family:sans-serif;color:white}img{display:block;width:100%;max-width:1600px;margin:24px auto;box-shadow:0 4px 20px #0004}@media print{body{margin:0;background:white}img{margin:0;break-after:page;box-shadow:none}@page{size:landscape;margin:0}}</style>'+''.join(f'<img src="slide-{i}.svg" alt="課題解決策と作品説明 {i}/3">' for i in range(1,4))+'</html>',encoding='utf-8')
+(OUT/'preview.html').write_text('<!doctype html><html lang="ja"><meta charset="utf-8"><title>まなびあいの森｜応募スライド</title><style>body{margin:24px;background:#263748;font-family:sans-serif;color:white}img{display:block;width:100%;max-width:1600px;margin:24px auto;box-shadow:0 4px 20px #0004}@media print{body{margin:0;background:white}img{margin:0;break-after:page;box-shadow:none}@page{size:landscape;margin:0}}</style>'+''.join(f'<img src="slide-{i}.svg" alt="課題解決策と作品説明 {i}/3">' for i in range(1,4))+'</html>',encoding='utf-8')
 # Parse every XML part and check all internal relationship targets resolve.
 import xml.etree.ElementTree as ET, posixpath
 for path,data in files.items():

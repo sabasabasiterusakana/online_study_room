@@ -39,7 +39,7 @@ export default function AuthPanel({ nextPath, accountDeleted = false, authError 
 
   return <main className="login-page">
     <section className="login-card" aria-labelledby="login-title">
-      <Link className="login-brand" href="/" aria-label="まなびの森へ戻る"><span className="brand-leaves" aria-hidden="true"><i /><i /><i /></span><span><strong>まなびの森</strong><small>STUDY GROVE</small></span></Link>
+      <Link className="login-brand" href="/" aria-label="まなびあいの森へ戻る"><span className="brand-leaves" aria-hidden="true"><i /><i /><i /></span><span><strong>まなびあいの森</strong><small>STUDY GROVE</small></span></Link>
       <p className="kicker"><i /> YOUR QUIET PLACE TO LEARN</p>
       <h1 id="login-title">今日の一歩を、<br />ここから。</h1>
       <p className="login-copy">ニックネームで参加できます。学習記録はあなたのアカウントに保存されます。</p>

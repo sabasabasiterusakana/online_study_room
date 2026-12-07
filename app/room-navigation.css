@@ -35,10 +35,6 @@
   font-size: 14px;
 }
 
-.lobby-home-back {
-  margin-bottom: 18px;
-}
-
 .room-entry-steps {
   display: flex;
   flex-wrap: wrap;
@@ -115,7 +111,6 @@
 .room-voice p { margin: 0; font-size: 13px; color: var(--text-secondary); }
 .room-voice audio { width: 100%; }
 .room-chat-sheet { max-height: min(64dvh, 510px); }
-.study-app .room-bottom-tabs:has(.room-chat-tab) button { width: 33.333%; }
 .room-chat { display: grid; gap: 10px; }
 .room-chat p { margin: 0; }
 .room-chat-note, .room-chat-message-meta, .room-chat-compose > div > span { color: var(--text-secondary); font-size: 13px; }

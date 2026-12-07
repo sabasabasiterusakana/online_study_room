@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { calculatePetGrowth, getStudyTimeExperience, getSubjectDistribution, getTokyoWeekBounds, normalizePetProgress, type Subject } from "../packages/study-core/src/index";
+import { calculatePetGrowth, getLocalStudyWeek, getStudyTimeExperience, getSubjectDistribution, getTokyoWeekBounds, normalizePetProgress, type Subject } from "../packages/study-core/src/index";
 
 test("time XP is bounded, ignores invalid duration and does not change content assessment", () => {
   for (const [seconds, xp] of [[-5,0],[299,0],[300,1],[1500,5],[9000,30],[86400,30],[Infinity,0],[NaN,0]]) assert.equal(getStudyTimeExperience(seconds), xp);
@@ -19,4 +19,17 @@ test("subject percentages include all six subjects and sum to 100; Tokyo week ex
   assert.equal(data.totalSeconds, 1800);
   assert.equal(data.entries.reduce((sum, entry) => sum + entry.percent, 0), 100);
   assert.equal(getSubjectDistribution([], now).totalSeconds, 0);
+});
+
+test("weekly totals add exact seconds together and retain legacy minute-only records", () => {
+  const monday = new Date(2026, 10, 30, 12);
+  const current = { subject: "数学" as const, createdAt: monday.toISOString(), minutes: 2, studySeconds: 90 };
+  const legacy = { ...current, minutes: 5, studySeconds: 0 };
+  const outsideWeek = { ...legacy, createdAt: new Date(2026, 10, 29, 12).toISOString() };
+  const logs = [current, current, legacy, outsideWeek];
+  const days = getLocalStudyWeek(logs, monday);
+  assert.deepEqual(days.map(day => day.seconds), [480, 0, 0, 0, 0, 0, 0]);
+  assert.equal(days[0].sessions, 3);
+  const nowInTokyo = new Date("2026-11-30T06:00:00Z");
+  assert.equal(getSubjectDistribution([{ ...legacy, createdAt: nowInTokyo.toISOString() }], nowInTokyo).totalSeconds, 300);
 });

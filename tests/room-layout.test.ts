@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createRoomLayout, getRoomCameraDistance, getSeatAvatarPosition, getSeatPose, getRoomObjectRadius, isFloorObject, isRoomLayoutSnapshot, reconcileRoomLayout, LIBRARY_TABLE_SIZE } from "../lib/room-layout";
 
+import { roomMakeoverOptions } from "../lib/room-makeover";
+import { createWalkGrid, seatWalkRoute } from "../lib/seat-walk";
+
 test("all room sets and capacities produce complete finite layouts, including solo makeovers", () => {
-  for (const theme of ["garden", "library", "evening", "cafe"] as const) for (const count of [1, 4, 8, 12, 16, 24]) {
+  for (const { value: theme } of roomMakeoverOptions) for (const count of [1, 4, 8, 12, 16, 24]) {
     const layout = createRoomLayout(theme, count);
     assert.equal(layout.positions.length, count, `${theme}/${count}`);
     assert.ok(isRoomLayoutSnapshot(layout, count), `${theme}/${count} valid snapshot`);
@@ -67,7 +70,7 @@ test("cached layouts cannot replace authored walls, tables, seats or introduce e
 });
 
 test("floor details clear actual seated avatars as well as desk anchors", () => {
-  for (const theme of ["garden", "library", "evening", "cafe"] as const) for (const count of [1, 4, 8, 12, 16, 24]) {
+  for (const { value: theme } of roomMakeoverOptions) for (const count of [1, 4, 8, 12, 16, 24]) {
     const layout = createRoomLayout(theme, count);
     const details = layout.objects.filter((object) => isFloorObject(object) && !object.id.startsWith("table-") && !object.id.startsWith("counter-") && !["back-shelf", "side-shelf"].includes(object.kind));
     for (const object of details) layout.positions.forEach((position, index) => {
@@ -96,5 +99,22 @@ test("all room corners project inside the camera at portrait and landscape aspec
       const point = new Vector3(x, y, z).project(camera);
       assert.ok(Math.abs(point.x) < 1 && Math.abs(point.y) < 1, `${count}/${aspect}: room clipped`);
     }
+  }
+});
+
+test("walking between library seats goes around the reading table", () => {
+  const grid = createWalkGrid({ width: 6, depth: 5, positions: [], rotations: [], seatStyles: [], tables: [[0,0,0]], counters: [],
+    objects: [{ id: "table", kind: "library-table", position: [0,0,0], rotation: 0 }] });
+  const target: [number,number,number] = [0,0,1.6];
+  const route = seatWalkRoute(grid,[0,0,-1.6],target);
+  assert.deepEqual(route.at(-1), target);
+  assert.ok(route.some(([x]) => Math.abs(x) > 1.175));
+  let from = [0,0,-1.6];
+  for (const corner of route) {
+    for (let i=0; i<=20; i++) {
+      const t=i/20, x=from[0]+(corner[0]-from[0])*t, z=from[2]+(corner[2]-from[2])*t;
+      assert.ok(Math.abs(x)>1.175 || Math.abs(z)>0.6);
+    }
+    from = corner;
   }
 });

@@ -1,7 +1,7 @@
 export type Subject = "数学" | "英語" | "理科" | "国語" | "社会" | "その他";
 export { subjectNutrition, getPetNutrition, getPetSpeechStage } from "./pet-nutrition";
 export { formatTokyoDay, getTokyoDay, getTokyoMidnight, getStudyDays, getStreakStartDay, getStudyStreak, type StudyStreak, type StreakPetMood } from "./study-streak";
-export { getTokyoWeekBounds, getSubjectDistribution } from "./study-statistics";
+export { getLocalStudyWeek, getRecordedStudySeconds, getTokyoWeekBounds, getSubjectDistribution } from "./study-statistics";
 
 export type TimerMode = "free" | "pomodoro";
 
@@ -194,7 +194,7 @@ export interface StudyRewardTransaction {
   createdAt: string;
 }
 
-export type CosmeticCategory = "avatar" | "pet";
+export type CosmeticCategory = "avatar" | "pet" | "room";
 export interface StudyCosmetic {
   id: string;
   category: CosmeticCategory;
@@ -211,6 +211,31 @@ export const studyCosmetics: StudyCosmetic[] = [
   { id: "pet-flower-crown", category: "pet", name: "花かんむり", description: "まめの頭に小さな花が咲く", price: 30, icon: "✿" },
   { id: "pet-coral-scarf", category: "pet", name: "さんご色のスカーフ", description: "首もとを彩るやわらかなスカーフ", price: 45, icon: "〰" },
   { id: "pet-golden-sprout", category: "pet", name: "金色の新芽", description: "育ったまめに似合う金色の芽", price: 55, icon: "✳" },
+  { id: "avatar-ink-beret", category: "avatar", name: "インク色のベレー", description: "紺のフェルトに小さなつまみ", price: 55, icon: "●" },
+  { id: "avatar-straw-hat", category: "avatar", name: "麦わら帽子", description: "広いつばに若草色のリボン", price: 65, icon: "☀" },
+  { id: "avatar-acorn-cap", category: "avatar", name: "どんぐり帽", description: "茶色い帽子に木の軸をひとつ", price: 50, icon: "♧" },
+  { id: "avatar-cat-ears", category: "avatar", name: "ねこの耳飾り", description: "左右に並ぶ三角の耳", price: 60, icon: "△" },
+  { id: "avatar-headphones", category: "avatar", name: "森色ヘッドホン", description: "深緑のイヤーパッドで耳を包む", price: 70, icon: "♫" },
+  { id: "avatar-cherry-clip", category: "avatar", name: "さくらんぼクリップ", description: "赤い実がふたつ揺れる髪飾り", price: 35, icon: "🍒" },
+  { id: "avatar-pencil-clip", category: "avatar", name: "えんぴつピン", description: "黄色いミニえんぴつを髪に留める", price: 35, icon: "✎" },
+  { id: "avatar-blue-bow", category: "avatar", name: "空色リボン", description: "サイドを飾る水色の蝶結び", price: 40, icon: "🎀" },
+  { id: "avatar-daisy", category: "avatar", name: "ひなぎくの髪留め", description: "白い花びらと黄色の花芯", price: 45, icon: "✿" },
+  { id: "avatar-crystal", category: "avatar", name: "水晶の髪飾り", description: "青緑の小さな結晶を重ねる", price: 50, icon: "◇" },
+  { id: "pet-bowtie", category: "pet", name: "蝶ネクタイ", description: "紺色の蝶結びでおめかし", price: 35, icon: "🎀" },
+  { id: "pet-kerchief", category: "pet", name: "山吹の三角巾", description: "胸元に山吹色の三角スカーフ", price: 40, icon: "▽" },
+  { id: "pet-bell", category: "pet", name: "すずの首輪", description: "赤い首輪に金のすず", price: 45, icon: "🔔" },
+  { id: "pet-satchel", category: "pet", name: "旅のかばん", description: "斜めがけの小さな革かばん", price: 60, icon: "▣" },
+  { id: "pet-medal", category: "pet", name: "星のメダル", description: "リボンから下がる金の星", price: 50, icon: "★" },
+  { id: "pet-paper-hat", category: "pet", name: "折り紙かぶと", description: "折り目が見える青いかぶと", price: 55, icon: "△" },
+  { id: "pet-berry", category: "pet", name: "木いちご飾り", description: "葉っぱに寄り添う赤い木の実", price: 35, icon: "🍓" },
+  { id: "pet-sailor", category: "pet", name: "水兵のえり", description: "白い線の入った藍色のえり", price: 45, icon: "⚓" },
+  { id: "pet-crown", category: "pet", name: "小さな王冠", description: "三つの山と緑の宝石", price: 70, icon: "♕" },
+  { id: "pet-butterfly", category: "pet", name: "ちょうちょ飾り", description: "頭にとまった藤色のちょう", price: 50, icon: "🦋" },
+  { id: "room-coast", category: "room", name: "海辺の読書室", description: "丸窓から海を望む木の部屋", price: 80, icon: "⚓" },
+  { id: "room-stars", category: "room", name: "星見の書斎", description: "夜空に星座を描いた観測室", price: 100, icon: "✦" },
+  { id: "room-glasshouse", category: "room", name: "植物標本室", description: "格子窓と葉の標本が並ぶ温室", price: 75, icon: "❧" },
+  { id: "room-atelier", category: "room", name: "絵描きのアトリエ", description: "色見本とキャンバスのある工房", price: 85, icon: "🎨" },
+  { id: "room-tea", category: "room", name: "庭の茶室", description: "障子越しの光と畳の自習室", price: 90, icon: "🍵" },
 ];
 
 export function normalizePetProgress(value: Partial<PetProgress> | null | undefined): PetProgress {

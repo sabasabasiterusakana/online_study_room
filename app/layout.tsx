@@ -15,7 +15,7 @@ import "./reflection-dialogue.css";
 import "./settings-view.css";
 
 export const metadata: Metadata = {
-  title: "まなびの森 — オンライン自習室",
+  title: "まなびあいの森 — オンライン自習室",
   description: "仲間と集中し、学びをペットの成長に変えるオンライン自習室。",
 };
 

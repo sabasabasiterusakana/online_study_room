@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-type Report = { id: string; reporter_id: string; reported_user_id: string; room_id: string; category: string; details: string; status: string; created_at: string };
+type Report = { id: string; reporter_id: string | null; reported_user_id: string | null; room_id: string | null; category: string; details: string; status: string; created_at: string; suspended_until: string | null };
 const categoryNames: Record<string, string> = { harassment: "嫌がらせ・迷惑行為", inappropriate_name: "不適切な表示名", privacy: "個人情報の公開", other: "その他" };
 const statusNames: Record<string, string> = { new: "未確認", reviewing: "確認中", resolved: "対応済み", dismissed: "対応不要" };
 
@@ -24,10 +24,10 @@ export default function ReportsPage() {
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  async function updateStatus(id: string, status: string) {
+  async function updateReport(id: string, change: { status: string } | { suspend: boolean }) {
     setBusyId(id);
     try {
-      const response = await fetch("/api/moderation/reports", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status }) });
+      const response = await fetch("/api/moderation/reports", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, ...change }) });
       if (!response.ok) { setMessage("状態を更新できませんでした。"); return; }
       await load();
     } catch {
@@ -40,6 +40,14 @@ export default function ReportsPage() {
   return <main className="moderation-page"><header><p className="kicker">SAFETY REVIEW</p><h1>通報の確認</h1><p>通報内容はこの管理画面からのみ確認できます。対応状況を更新してください。</p></header>
     {message && <p className="moderation-message" role="status">{message}</p>}
     <div className="moderation-tools"><a href="/">ホームへ</a><button className="quiet-button" disabled={loading || !!busyId} onClick={() => void load()}>{loading ? "読み込み中…" : "再読み込み"}</button></div>
-    <div className="moderation-list">{reports.map((report) => <article key={report.id} className="moderation-card"><div className="moderation-card-top"><strong>{categoryNames[report.category] ?? "その他"}</strong><time dateTime={report.created_at}>{new Date(report.created_at).toLocaleString("ja-JP")}</time></div><p>{report.details || "補足はありません"}</p><dl><div><dt>通報者ID</dt><dd>{report.reporter_id}</dd></div><div><dt>対象者ID</dt><dd>{report.reported_user_id}</dd></div><div><dt>ルームID</dt><dd>{report.room_id}</dd></div></dl><div className="moderation-card-actions"><span>状態：{statusNames[report.status] ?? report.status}</span><select aria-label="対応状況" value={report.status} disabled={busyId === report.id} onChange={(event) => void updateStatus(report.id, event.target.value)}>{Object.entries(statusNames).map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></div></article>)}</div>
+    <div className="moderation-list">{reports.map((report) => <article key={report.id} className="moderation-card"><div className="moderation-card-top"><strong>{categoryNames[report.category] ?? "その他"}</strong><time dateTime={report.created_at}>{new Date(report.created_at).toLocaleString("ja-JP")}</time></div><p>{report.details || "補足はありません"}</p><dl><div><dt>通報者ID</dt><dd>{report.reporter_id ?? "退会済み"}</dd></div><div><dt>対象者ID</dt><dd>{report.reported_user_id ?? "退会済み"}</dd></div><div><dt>ルームID</dt><dd>{report.room_id ?? "削除済み"}</dd></div></dl><div className="moderation-card-actions"><span>状態：{statusNames[report.status] ?? report.status}</span><select aria-label="対応状況" value={report.status} disabled={busyId === report.id} onChange={(event) => void updateReport(report.id, { status: event.target.value })}>{Object.entries(statusNames).map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select>
+      {report.reported_user_id && <button type="button" className="quiet-button" disabled={!!busyId} onClick={() => {
+        const suspend = !report.suspended_until;
+        if (window.confirm(suspend ? "対象者の共有ルーム利用を24時間停止しますか？" : "対象者の共有ルーム利用停止を解除しますか？")) {
+          void updateReport(report.id, { suspend });
+        }
+      }}>{report.suspended_until ? "利用停止を解除" : "共有ルーム利用を24時間停止"}</button>}
+      {report.suspended_until && <small>停止期限 {new Date(report.suspended_until).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" })}</small>}
+    </div></article>)}</div>
   </main>;
 }

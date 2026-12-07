@@ -1,3 +1,5 @@
+import { parseRoomTheme, type RoomTheme } from "./room-makeover";
+
 export const ACTIVE_SESSION_KEY_PREFIX = "manabi-active-session-v1:";
 
 export function getActiveSessionStorageKey(userId: string) {
@@ -13,7 +15,7 @@ export function getRoomSeatOptions(capacity: number): string[] {
 type ActiveSession = {
   subject: import("@manabi/study-core").Subject; topic: string;
   roomId: string | null; roomName: string; roomKind: "open" | "invite" | "solo";
-  roomTheme: "garden" | "library" | "evening" | "cafe"; capacity: number; seat: string;
+  roomTheme: RoomTheme; capacity: number; seat: string;
   timerMode: import("@manabi/study-core").TimerMode;
   timerSeconds: number; timerRunning: boolean; timerStartedAt: number | null;
   timerBreakSeconds: number; timerBreakStartedAt: number | null;
@@ -33,7 +35,7 @@ export function parseActiveSession(raw: string | null, now = Date.now()): Active
   try {
     const s = JSON.parse(raw) as ActiveSession;
     if (!s || !["数学", "英語", "理科", "国語", "社会", "その他"].includes(s.subject)
-      || !["open", "invite", "solo"].includes(s.roomKind) || !["garden", "library", "evening", "cafe"].includes(s.roomTheme)
+      || !["open", "invite", "solo"].includes(s.roomKind) || !parseRoomTheme(s.roomTheme)
       || !["free", "pomodoro"].includes(s.timerMode) || ![1, 4, 8, 12, 16, 24].includes(s.capacity)
       || typeof s.topic !== "string" || s.topic.length > 32 || typeof s.roomName !== "string" || s.roomName.length > 80
       || typeof s.seat !== "string" || s.seat.length > 20

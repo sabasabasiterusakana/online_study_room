@@ -51,7 +51,7 @@ body, .app-shell, .app-main { background: var(--paper); color: var(--ink); }
 .app-sidebar .nav-item[aria-current="page"],
 .mobile-tabs .nav-item[aria-current="page"],
 .room-type-tabs button[aria-selected="true"],
-.cosmetic-filters button[aria-selected="true"],
+.cosmetic-filters button[aria-pressed="true"],
 .character-category-nav button[aria-pressed="true"],
 .app-topbar .topbar-tools button[aria-current="page"],
 .room-bottom-tabs button[aria-pressed="true"] {
@@ -64,7 +64,7 @@ body, .app-shell, .app-main { background: var(--paper); color: var(--ink); }
 .app-sidebar .nav-item[aria-current="page"] > *,
 .mobile-tabs .nav-item[aria-current="page"] > *,
 .room-type-tabs button[aria-selected="true"] > *,
-.cosmetic-filters button[aria-selected="true"] > *,
+.cosmetic-filters button[aria-pressed="true"] > *,
 .character-category-nav button[aria-pressed="true"] > *,
 .room-bottom-tabs button[aria-pressed="true"] > * { color: inherit; }
 .mobile-tabs .nav-item[aria-current="page"] { border-radius: 8px; }

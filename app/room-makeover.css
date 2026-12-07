@@ -1,5 +1,63 @@
 .study-app .room-bottom-tabs button {
-  width: 50%;
+  flex: 1 1 0;
+  width: auto;
+}
+
+.immersive-room .room-makeover-sheet {
+  max-height: min(46dvh, 310px);
+}
+
+.room-makeover-select {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.room-makeover-select select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.room-makeover-select select:focus-visible,
+.room-makeover-choice:has(input:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.room-sheet-heading {
+  gap: 8px;
+}
+
+.room-sheet-heading > .room-sheet-timer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: auto;
+  min-width: max-content;
+  min-height: 44px;
+  margin-left: auto;
+  padding-inline: 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--green);
+  font: 700 13px var(--mono);
+}
+
+.room-sheet-heading > .room-sheet-timer > span:not(.timer-running-dot) {
+  font: 700 11px var(--sans);
 }
 
 .room-makeover-panel {
@@ -14,7 +72,21 @@
 .room-makeover-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
   gap: 8px;
+}
+
+.room-makeover-grid .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .room-makeover-choice {
@@ -33,6 +105,7 @@
   background: #fffdf7;
   color: var(--ink);
   text-align: left;
+  cursor: pointer;
   transition: border-color .16s ease, background-color .16s ease, transform .16s ease;
 }
 
@@ -42,7 +115,7 @@
   transform: translateY(-1px);
 }
 
-.room-makeover-choice[aria-checked="true"] {
+.room-makeover-choice:has(input:checked) {
   border: 2px solid var(--green);
   padding: 7px;
   background: #edf3e9;
@@ -123,6 +196,14 @@
   --makeover-object: #9c553d;
 }
 
+.room-makeover-choice.is-room-coast { --makeover-wall: #e2efea; --makeover-floor: #ccb594; --makeover-object: #497781; }
+.room-makeover-choice.is-room-stars { --makeover-wall: #b3bed0; --makeover-floor: #9299aa; --makeover-object: #38445e; }
+.room-makeover-choice.is-room-glasshouse { --makeover-wall: #d4e1cc; --makeover-floor: #c9bba0; --makeover-object: #527452; }
+.room-makeover-choice.is-room-atelier { --makeover-wall: #f2e4d5; --makeover-floor: #d7bca6; --makeover-object: #995f49; }
+.room-makeover-choice.is-room-tea { --makeover-wall: #e9e4cc; --makeover-floor: #c6bf8d; --makeover-object: #72674c; }
+
+.cosmetic-shop-toolbar, .cosmetic-filters { flex-wrap: wrap; }
+
 .room-makeover-privacy {
   margin: 0;
   padding-left: 20px;
@@ -152,7 +233,7 @@
   font-size: 13px;
 }
 
-.room-makeover-actions .start-button:disabled {
+.room-makeover-actions button:disabled {
   opacity: .52;
   cursor: default;
 }
@@ -169,7 +250,7 @@
     padding: 7px;
   }
 
-  .room-makeover-choice[aria-checked="true"] {
+  .room-makeover-choice:has(input:checked) {
     padding: 6px;
   }
 

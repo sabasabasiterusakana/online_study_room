@@ -1,3 +1,5 @@
+import { studyCosmetics } from "@manabi/study-core";
+
 /** Approved concept B: one silhouette definition for portraits and 3D models. */
 export type PetSpecies = "sprout" | "cloud" | "ember";
 export type PetPart = { points: number[][]; color: string; layer?: "detail" | "body" };
@@ -8,7 +10,7 @@ export const petPalette = {
 };
 export function petStage(level: number) { return level >= 10 ? 2 : level >= 5 ? 1 : 0; }
 export function petDecorationName(decoration?: string | null) {
-  return ({ "pet-flower-crown": "花かんむり", "pet-coral-scarf": "さんご色のスカーフ", "pet-golden-sprout": "金色の新芽" } as Record<string,string>)[decoration ?? ""] ?? "";
+  return studyCosmetics.find(item => item.category === "pet" && item.id === decoration)?.name ?? "";
 }
 
 /** Large outline cues survive the small room view; shared by SVG and 3D. */
@@ -41,6 +43,55 @@ export function petAccessoryParts(species: PetSpecies, decoration?: string | nul
       add(outline,index===1 ? "#f5d995" : "#dd937b");
       add(Array.from({length:8},(_,i)=>[x+Math.cos(i*Math.PI/4)*4.5,cy+Math.sin(i*Math.PI/4)*4.5]),"#996832");
     }
+  }
+  const neck = species === "cloud" ? 28 : 34;
+  const head = species === "cloud" ? -33 : -25;
+  const patch = (points: number[][], color: string, y: number) => add(points.map(([px,py]) => [px,py+y]),color);
+  const disk = (x: number, y: number, r: number, color: string) =>
+    add(Array.from({length:10},(_,i) => [x+r*Math.cos(i*Math.PI/5), y+r*Math.sin(i*Math.PI/5)]),color);
+  switch (decoration) {
+    case "pet-bowtie":
+      patch([[-23,-7],[0,-1],[23,-7],[23,10],[0,4],[-23,10]],"#476178",neck);
+      patch([[-5,-4],[5,-4],[6,6],[-5,6]],"#87a6ad",neck);
+      break;
+    case "pet-kerchief":
+      patch([[-31,-5],[32,-5],[15,2],[0,19],[-18,3]],"#d3a448",neck);
+      patch([[-24,-4],[26,-4],[5,2],[-13,0]],"#f3d38a",neck);
+      break;
+    case "pet-bell":
+      patch([[-33,-6],[32,-6],[28,1],[-29,1]],"#a2584e",neck);
+      disk(0,neck+6,9,"#dfb452"); patch([[-6,6],[6,6],[3,9],[-3,9]],"#926f3e",neck);
+      break;
+    case "pet-satchel":
+      add([[-29,-6],[-25,-10],[31,31],[26,35]],"#866448");
+      patch([[10,-7],[36,-8],[38,12],[12,14]],"#a77b50",neck);
+      patch([[10,-7],[36,-8],[34,1],[15,4]],"#d0a16b",neck);
+      break;
+    case "pet-medal":
+      patch([[-18,-6],[-8,-6],[0,3],[8,-6],[18,-6],[1,13]],"#688a94",neck);
+      add(Array.from({length:10},(_,i)=>{const a=i*Math.PI/5-Math.PI/2,r=i%2 ? 5 : 11;return [r*Math.cos(a),neck+10+r*Math.sin(a)];}),"#ddad4a");
+      break;
+    case "pet-paper-hat":
+      patch([[-40,7],[0,-25],[39,7]],"#7092ac",head);
+      patch([[-39,7],[-25,-13],[0,2],[25,-13],[38,7],[0,15]],"#aac5ce",head);
+      break;
+    case "pet-berry":
+      disk(-27,head,7,"#b05a65"); disk(-19,head+5,7,"#9a4655"); disk(-13,head-2,7,"#c86e69");
+      patch([[-23,-4],[-33,-18],[-18,-13],[-14,-4]],"#668455",head);
+      break;
+    case "pet-sailor":
+      patch([[-32,-8],[-18,-5],[0,3],[18,-5],[32,-8],[24,5],[0,15],[-25,5]],"#496b83",neck);
+      patch([[-28,-3],[0,8],[28,-3],[25,1],[0,12],[-25,1]],"#f0e6d2",neck);
+      break;
+    case "pet-crown":
+      patch([[-24,4],[-29,-19],[-12,-10],[0,-27],[12,-10],[28,-19],[23,4]],"#dbad50",head);
+      patch([[-24,0],[24,0],[22,7],[-22,7]],"#b38644",head); disk(0,head-7,4,"#578777");
+      break;
+    case "pet-butterfly":
+      patch([[19,-4],[6,-20],[4,-8],[10,-1],[6,6],[13,9],[20,1]],"#ab86af",head);
+      patch([[20,-4],[30,-21],[38,-17],[35,-5],[28,-1],[33,7],[25,9],[20,1]],"#c6a5c4",head);
+      patch([[17,-8],[22,-8],[22,5],[18,6]],"#786475",head);
+      break;
   }
   return parts;
 }

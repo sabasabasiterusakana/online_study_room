@@ -8,6 +8,7 @@ import { type AvatarAppearance } from "@manabi/study-core";
 import type { RoomTheme } from "@/lib/room-makeover";
 import type { RoomPresence } from "@/lib/supabase/presence";
 import { createRoomLayout, reconcileRoomLayout, getRoomCameraDistance, getSeatPose, getSeatAvatarPosition, isRoomLayoutSnapshot, LIBRARY_TABLE_SIZE, type RoomObject, type RoomObjectKind, type SeatPosition, type SeatStyle } from "@/lib/room-layout";
+import { createWalkGrid, seatWalkRoute } from "@/lib/seat-walk";
 import { AvatarModel } from "./avatar-model";
 import { PetModel } from "./pet-model";
 
@@ -36,6 +37,11 @@ const themeColors: Record<RoomTheme, { background: string; floor: string; wall: 
   library: { background: "#e7e8df", floor: "#c7c5b9", wall: "#ecece3", desk: "#88745e", chair: "#727d70", rug: "#c4c9bc", shelf: "#879184" },
   evening: { background: "#e9eee8", floor: "#c9d1c6", wall: "#eef1e9", desk: "#9b805f", chair: "#7f927f", rug: "#d3ddcf", shelf: "#85947f" },
   cafe: { background: "#eee5d8", floor: "#c7ad8c", wall: "#f3e9da", desk: "#916746", chair: "#798773", rug: "#d9c7ad", shelf: "#76523d" },
+  "room-coast": { background: "#dcebea", floor: "#ccb594", wall: "#e2efea", desk: "#9e7555", chair: "#67939a", rug: "#a5c8c5", shelf: "#718f90" },
+  "room-stars": { background: "#c9d0dc", floor: "#9299aa", wall: "#69758c", desk: "#8e7666", chair: "#788598", rug: "#9da6b5", shelf: "#555e73" },
+  "room-glasshouse": { background: "#e1ecdc", floor: "#c9bba0", wall: "#d4e1cc", desk: "#927657", chair: "#789375", rug: "#afc8a6", shelf: "#67836e" },
+  "room-atelier": { background: "#f1e5d9", floor: "#d7bca6", wall: "#f2e4d5", desk: "#aa795b", chair: "#ab7968", rug: "#dac7a5", shelf: "#9a775e" },
+  "room-tea": { background: "#e8e6d7", floor: "#c6bf8d", wall: "#e9e4cc", desk: "#896648", chair: "#748366", rug: "#acb58a", shelf: "#826546" },
 };
 
 export default function RoomScene({ seats, selectedSeat, busySeats, ownAppearance, ownAvatarCosmetic, members, onOpenMember, pets, theme, reduceMotion = false, onSelectSeat }: Props) {
@@ -72,6 +78,7 @@ export default function RoomScene({ seats, selectedSeat, busySeats, ownAppearanc
     if (readyLayoutKey !== layoutKey) return;
     try { window.localStorage.setItem(layoutKey, JSON.stringify(layout)); } catch { /* Keep the authored room available if storage is unavailable. */ }
   }, [layout, layoutKey, readyLayoutKey]);
+  const walkGrid = useMemo(() => createWalkGrid(layout), [layout]);
   const positions = layout.positions;
   const selectedIndex = selectedSeat === null ? -1 : seats.indexOf(selectedSeat);
   const framing = Math.max(layout.width, layout.depth);
@@ -85,7 +92,8 @@ export default function RoomScene({ seats, selectedSeat, busySeats, ownAppearanc
         <directionalLight position={[-4, 8, 5]} intensity={1.9} color="#fffdf4" />
         <RoomCameraControls width={layout.width} depth={layout.depth} reducedMotion={reducedMotion} />
         <RoomProps theme={theme} width={layout.width} depth={layout.depth} />
-        {layout.objects.map((object) => <RoomObjectModel key={object.id} object={object} theme={theme} width={layout.width} depth={layout.depth} />)}
+        {layout.objects.filter(object => !isSideWallFixture(object)).map((object) => <RoomObjectModel key={object.id} object={object} theme={theme} width={layout.width} depth={layout.depth} />)}
+        <SideWall width={layout.width} depth={layout.depth} theme={theme} fixtures={layout.objects.filter(isSideWallFixture)} />
         {positions.map((position, index) => {
           const seat = seats[index];
           if (!seat) return null;
@@ -94,9 +102,9 @@ export default function RoomScene({ seats, selectedSeat, busySeats, ownAppearanc
         {members.map((member) => {
           const index = seats.indexOf(member.seat_id);
           if (index < 0) return null;
-          return <Avatar key={member.user_id} position={positions[index]} rotation={layout.rotations[index]} sitting startsAtTarget reducedMotion={reducedMotion} seatStyle={layout.seatStyles[index]} accessory={member.avatar_cosmetic} appearance={member.avatar_appearance} onOpen={() => onOpenMember(member.user_id)} />;
+          return <Avatar walkGrid={walkGrid} key={member.user_id} position={positions[index]} rotation={layout.rotations[index]} sitting startsAtTarget reducedMotion={reducedMotion} seatStyle={layout.seatStyles[index]} accessory={member.avatar_cosmetic} appearance={member.avatar_appearance} onOpen={() => onOpenMember(member.user_id)} />;
         })}
-        <Avatar position={selectedIndex >= 0 ? positions[selectedIndex] : waitingPosition} rotation={selectedIndex >= 0 ? layout.rotations[selectedIndex] : 0} reducedMotion={reducedMotion} sitting={selectedIndex >= 0} seatStyle={selectedIndex >= 0 ? layout.seatStyles[selectedIndex] : "desk"} accessory={ownAvatarCosmetic} appearance={ownAppearance} />
+        <Avatar walkGrid={walkGrid} position={selectedIndex >= 0 ? positions[selectedIndex] : waitingPosition} rotation={selectedIndex >= 0 ? layout.rotations[selectedIndex] : 0} reducedMotion={reducedMotion} sitting={selectedIndex >= 0} seatStyle={selectedIndex >= 0 ? layout.seatStyles[selectedIndex] : "desk"} accessory={ownAvatarCosmetic} appearance={ownAppearance} />
         {pets.map((pet) => {
           const index = seats.indexOf(pet.seat);
           if (index < 0) return null;
@@ -176,8 +184,23 @@ function RoomProps({ theme, width, depth }: { theme: RoomTheme; width: number; d
     <mesh position={[0, -0.18, 0]} receiveShadow><boxGeometry args={[width, 0.3, depth]} /><meshStandardMaterial color={colors.floor} /></mesh>
     <FloorDetails theme={theme} width={width} depth={depth} />
     <mesh position={[0, 1.28, backZ]}><boxGeometry args={[width, 2.8, 0.14]} /><meshStandardMaterial color={colors.wall} /></mesh>
-    <mesh position={[width / 2 - 0.07, 1.28, 0]}><boxGeometry args={[0.14, 2.8, depth]} /><meshStandardMaterial color={colors.wall} /></mesh>
+    <mesh position={[width / 2 - 0.07, 0.035, 0]}><boxGeometry args={[0.14, 0.13, depth]} /><meshStandardMaterial color={colors.shelf} /></mesh>
   </>;
+}
+
+function isSideWallFixture(object: RoomObject) {
+  return object.id === "wall-clock" || object.id === "notice-board" || object.id === "side-shelf";
+}
+
+function SideWall({ width, depth, theme, fixtures }: { width: number; depth: number; theme: RoomTheme; fixtures: RoomObject[] }) {
+  const wall = useRef<import("three").Group>(null);
+  useFrame(({ camera }) => {
+    if (wall.current) wall.current.visible = camera.position.x < width / 2;
+  });
+  return <group ref={wall}>
+    <mesh position={[width / 2 - 0.07, 1.28, 0]}><boxGeometry args={[0.14, 2.8, depth]} /><meshStandardMaterial color={themeColors[theme].wall} /></mesh>
+    {fixtures.map(object => <RoomObjectModel key={object.id} object={object} theme={theme} width={width} depth={depth} />)}
+  </group>;
 }
 
 function RoomObjectModel({ object, theme, width, depth }: { object: RoomObject; theme: RoomTheme; width: number; depth: number }) {
@@ -245,7 +268,44 @@ function CafeTable({ position, long = false }: { position: SeatPosition; long?: 
   </group>;
 }
 
+function RoomSetWindow({ theme }: { theme: RoomTheme }) {
+  const panel = (x: number, y: number, z: number, w: number, h: number, color: string) =>
+    <mesh position={[x, y, z]}><boxGeometry args={[w, h, 0.05]} /><meshStandardMaterial color={color} /></mesh>;
+  if (theme === "room-coast") return <>{[-1.5, 0, 1.5].map(x => <group key={x} position={[x, 0, 0]}>
+    <mesh><circleGeometry args={[0.66, 24]} /><meshBasicMaterial color="#bcdde2" /></mesh>
+    <mesh position={[0, 0, 0.02]}><circleGeometry args={[0.66, 24, Math.PI, Math.PI]} /><meshBasicMaterial color="#729ca3" /></mesh>
+    <mesh position={[0, 0, 0.045]}><torusGeometry args={[0.69, 0.07, 5, 24]} /><meshStandardMaterial color="#a68155" /></mesh>
+    {panel(-0.12, -0.23, 0.035, 0.36, 0.025, "#dbe9db")}
+  </group>)}</>;
+  if (theme === "room-stars") {
+    const stars = [[-1.93,0.35],[-1.2,-0.1],[-0.5,0.48],[0.03,0.15],[0.9,0.38],[1.62,-0.38]];
+    return <>{panel(0,0,0,4.8,1.78,"#38445e")}{stars.map(([x,y],i) => {
+      const next = stars[i+1];
+      return <group key={x}><mesh position={[x,y,0.08]}><octahedronGeometry args={[0.09]} /><meshBasicMaterial color="#f2d99e" /></mesh>
+        {next && <mesh position={[(x+next[0])/2,(y+next[1])/2,0.05]} rotation={[0,0,Math.atan2(next[1]-y,next[0]-x)]}><boxGeometry args={[Math.hypot(next[0]-x,next[1]-y),0.024,0.02]} /><meshBasicMaterial color="#aebad3" /></mesh>}
+      </group>;
+    })}</>;
+  }
+  if (theme === "room-atelier") return <>{["#ac6954","#be964e","#658c84"].map((paint,i) => <group key={paint} position={[(i-1)*1.35,0,0]} rotation={[0,0,(i-1)*0.045]}>
+    {panel(0,0,0,1.13,1.48,"#aa835c")}{panel(0,0,0.06,1.02,1.37,"#f8edce")}
+    <mesh position={[0,0.15,0.1]}><circleGeometry args={[0.3, i === 0 ? 3 : i === 1 ? 4 : 20]} /><meshBasicMaterial color={paint} /></mesh>
+    {panel(0,-0.38,0.12,0.47,0.05,paint)}
+  </group>)}</>;
+  const tea = theme === "room-tea";
+  const wood = tea ? "#876c50" : "#718a74";
+  return <>{panel(0,0,0,4.85,1.8,tea ? "#f1dfba" : "#c1dcd0")}
+    {[-2.4,-1.6,-0.8,0,0.8,1.6,2.4].map(x => <group key={x}>{panel(x,0,0.09,0.042,1.8,wood)}</group>)}
+    {[-0.88,0,0.88].map(y => <group key={y}>{panel(0,y,0.1,4.85,0.045,wood)}</group>)}
+    {tea ? <group position={[1.5,0,0.16]}>{panel(0,0,0,0.67,1.56,"#8a9373")}{panel(0,0,0.05,0.55,1.32,"#f0e6ca")}
+      <mesh position={[0,0.17,0.09]}><ringGeometry args={[0.15,0.19,18]} /><meshBasicMaterial color="#595f50" /></mesh></group>
+    : [-1.4,0,1.4].map(x => <group key={x} position={[x,-0.75,0.2]}>
+      {panel(0,0.55,0,0.04,1.2,"#5e7859")}{[0,1,2,3].map(i => <mesh key={i} position={[i%2 ? 0.14 : -0.14,0.26+i*0.21,0.04]} rotation={[0,0,i%2 ? -0.7 : 0.7]} scale={[0.12,0.28,0.06]}><icosahedronGeometry args={[1,0]} /><meshStandardMaterial color={i%2 ? "#63895f" : "#90a56e"} /></mesh>)}
+    </group>)}
+  </>;
+}
+
 function StudyWallFeature({ theme }: { theme: RoomTheme }) {
+  if (theme.startsWith("room-")) return <group position={[0, 1.53, -2.21]}><RoomSetWindow theme={theme} /></group>;
   if (theme === "library") return <group>
     <mesh position={[0, 1.57, -2.275]}><boxGeometry args={[4.9, 1.9, 0.045]} /><meshStandardMaterial color="#a9977d" /></mesh>
     <mesh position={[0, 1.57, -2.245]}><boxGeometry args={[4.72, 1.72, 0.025]} /><meshStandardMaterial color="#736b53" /></mesh>
@@ -308,6 +368,10 @@ function CafeCounter({ position }: { position: SeatPosition }) {
 }
 
 function FloorDetails({ theme, width, depth }: { theme: RoomTheme; width: number; depth: number }) {
+  if (theme === "room-tea") return <group>
+    {Array.from({length: Math.ceil(width / 1.25) - 1}, (_, i) => <mesh key={i} position={[-width/2+(i+1)*1.25,-0.024,0]}><boxGeometry args={[0.055,0.01,depth]} /><meshStandardMaterial color="#7f8868" /></mesh>)}
+    {Array.from({length: Math.ceil(depth / 2.5) - 1}, (_, i) => <mesh key={i} position={[0,-0.023,-depth/2+(i+1)*2.5]}><boxGeometry args={[width,0.01,0.035]} /><meshStandardMaterial color="#8d9373" /></mesh>)}
+  </group>;
   const seam = theme === "garden" ? "#b9aa8c" : theme === "library" ? "#b5b3a8" : "#b5c0b1";
   if (theme === "cafe") return <group>
     {Array.from({ length: Math.floor(width / 0.9) }, (_, i) => -width / 2 + (i + 1) * 0.9).map((x) => <mesh key={`x-${x}`} position={[x, -0.024, 0]}><boxGeometry args={[0.018, 0.008, depth - 0.3]} /><meshBasicMaterial color="#ae9578" /></mesh>)}
@@ -663,7 +727,11 @@ function Desk({ seat, label, position, rotation, theme, seatStyle, selected, occ
   return <group
     position={position}
     rotation={[0, rotation, 0]}
-    onClick={(event) => { event.stopPropagation(); if (!occupied) onClick(); }}
+    onClick={(event) => {
+      if (event.delta > 5) return;
+      event.stopPropagation();
+      if (!occupied) onClick();
+    }}
     onPointerOver={(event) => { event.stopPropagation(); if (!occupied) { setHovered(true); document.body.style.cursor = "pointer"; } }}
     onPointerOut={() => { setHovered(false); document.body.style.cursor = ""; }}
   >
@@ -735,56 +803,70 @@ function SofaSeat({ theme }: { theme: RoomTheme }) {
   </group>;
 }
 
-function Avatar({ position, rotation = 0, startsAtTarget = false, reducedMotion = false, sitting = false, seatStyle = "desk", accessory, appearance, onOpen }: {
-  position: SeatPosition; rotation?: number; startsAtTarget?: boolean; reducedMotion?: boolean; sitting?: boolean;
+function Avatar({ walkGrid, position, rotation = 0, startsAtTarget = false, reducedMotion = false, sitting = false, seatStyle = "desk", accessory, appearance, onOpen }: {
+  walkGrid: ReturnType<typeof createWalkGrid>; position: SeatPosition; rotation?: number; startsAtTarget?: boolean; reducedMotion?: boolean; sitting?: boolean;
   seatStyle?: SeatStyle; accessory?: string | null; appearance?: AvatarAppearance | null; onOpen?: () => void;
 }) {
   const group = useRef<import("three").Group>(null);
   const target = useMemo(() => sitting ? getSeatAvatarPosition(position, rotation, seatStyle)
     : position, [position, rotation, sitting, seatStyle]);
   const initialPosition = useRef(startsAtTarget ? target : waitingPosition).current;
-  const targetRef = useRef(target);
-  const movingRef = useRef(false);
+  const path = useRef<SeatPosition[]>([]);
+  const stride = useRef(0);
+  const settling = useRef(false);
+  const initialRotation = useRef(rotation + Math.PI).current;
   const [arrived, setArrived] = useState(startsAtTarget);
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => {
     const avatar = group.current;
     if (!avatar) return;
-    targetRef.current = target;
+    settling.current = false;
     if (reducedMotion || avatar.position.distanceToSquared({ x: target[0], y: target[1], z: target[2] }) < 0.0001) {
       avatar.position.set(...target);
       avatar.rotation.y = rotation + Math.PI;
-      movingRef.current = false;
+      path.current = [];
       setArrived(true);
       invalidate();
       return;
     }
-    movingRef.current = true;
+    path.current = seatWalkRoute(walkGrid, [avatar.position.x, 0, avatar.position.z], target);
+    stride.current = 0;
     setArrived(false);
     invalidate();
-  }, [invalidate, reducedMotion, rotation, target]);
+  }, [invalidate, reducedMotion, rotation, target, walkGrid]);
   useFrame((_, delta) => {
-    if (!group.current || !movingRef.current) return;
-    const [x, y, z] = targetRef.current;
     const avatar = group.current;
-    const dx = x - avatar.position.x;
-    const dz = z - avatar.position.z;
+    if (!avatar || (!path.current.length && !settling.current)) return;
+    const dt = Math.min(delta, 0.05);
+    const waypoint = path.current[0] ?? target;
+    const dx = waypoint[0] - avatar.position.x, dz = waypoint[2] - avatar.position.z;
     const distance = Math.hypot(dx, dz);
-    const step = Math.min(delta, 0.05) * 3.2;
-    if (distance <= Math.max(0.01, step)) {
-      avatar.position.set(x, y, z);
-      avatar.rotation.y = rotation + Math.PI;
-      movingRef.current = false;
-      setArrived(true);
-      return;
+    const facing = settling.current ? rotation + Math.PI : Math.atan2(dx,dz);
+    const turn = Math.atan2(Math.sin(facing-avatar.rotation.y), Math.cos(facing-avatar.rotation.y));
+    avatar.rotation.y += Math.sign(turn)*Math.min(Math.abs(turn),dt*10);
+    if (settling.current) {
+      if (Math.abs(turn) < 0.06) {
+        avatar.rotation.y = facing;
+        avatar.position.set(...target);
+        settling.current = false;
+        setArrived(true);
+      }
+    } else {
+      const step = Math.min(distance, dt * (Math.abs(turn) > 0.8 ? 0.85 : 2.25));
+      if (distance > 0) {
+        avatar.position.x += dx/distance*step;
+        avatar.position.z += dz/distance*step;
+      }
+      stride.current += step;
+      avatar.position.y = 0.035*Math.abs(Math.sin(stride.current*5));
+      if (distance-step < 0.001) {
+        path.current.shift();
+        settling.current = path.current.length === 0;
+      }
     }
-    avatar.position.x += dx / distance * step;
-    avatar.position.z += dz / distance * step;
-    avatar.position.y = 0;
-    avatar.rotation.y = Math.atan2(dx, dz);
     invalidate();
   });
-  return <group ref={group} position={initialPosition} rotation={[0, rotation + Math.PI, 0]} onClick={onOpen ? (event) => {
+  return <group ref={group} position={initialPosition} rotation={[0, initialRotation, 0]} onClick={onOpen ? (event) => {
     if (event.delta > 5) return;
     event.stopPropagation();
     onOpen();

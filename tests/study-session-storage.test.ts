@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { getActiveSessionStorageKey, getElapsedTimerSeconds, getRoomSeatOptions, hasActiveTimer, parseActiveSession, serializeActiveSession } from "../lib/study-session-storage";
+import { studyTimer } from "../lib/supabase/study-data";
 
 test("active timer snapshots restore timestamps and exclude logs/profile/pet", () => {
   const session = { subject: "数学" as const, topic: "比例", roomId: null, roomKind: "solo" as const, roomName: "ひとりの集中室", roomTheme: "garden" as const, capacity: 1, seat: "席 A1", timerMode: "free" as const, timerSeconds: 90, timerRunning: true, timerStartedAt: 1000, timerBreakSeconds: 0, timerBreakStartedAt: null };
@@ -48,4 +50,21 @@ test("restoration canonicalizes legacy seats and never resumes study and a manua
   assert.equal(pomodoro.timerRunning, true);
   assert.equal(parseActiveSession(JSON.stringify({ ...session, capacity: 1 })), null);
   assert.equal(getRoomSeatOptions(999).length, 0);
+});
+
+test("an incomplete server reply does not look like a confirmed stop", async () => {
+  const client = (data: unknown) => ({
+    rpc: () => ({ abortSignal: () => Promise.resolve({ data, error: null }) }),
+  }) as unknown as SupabaseClient;
+  await assert.rejects(studyTimer(client({}), "status"), /Invalid timer response/);
+  await assert.rejects(studyTimer(client({ timer: { id: "timer", elapsedMs: -1 } }), "status"), /Invalid timer response/);
+  await assert.rejects(studyTimer(client({ log: null }), "status"), /Invalid timer response/);
+  await assert.rejects(studyTimer(client({ log: {} }), "finish"), /Invalid timer response/);
+  assert.equal((await studyTimer(client({ timer: null }), "status")).timer, null);
+  assert.equal((await studyTimer(client({ log: null }), "finish")).finished, true);
+  const receipt = await studyTimer(client({ log: {
+    id: "saved-session", subject: "数学", topic: "比例", body: "",
+    created_at: "2026-12-02T00:00:00Z", minutes: 2, study_seconds: 90, saved: false,
+  } }), "finish");
+  assert.equal(receipt.log?.studySeconds, 90);
 });

@@ -38,10 +38,18 @@ test("legacy saves omit duration, AI assessment and growth", async () => {
   const client = fakeClient(query => { writes.push(query); return { error: null }; });
   await saveManualStudyLog(client, "owner", { ...log, studySeconds: 90 }, false);
   await saveManualStudyLog(client, "owner", log, true);
-  await savePetSpecies(client, "owner", "cloud");
   assert.deepEqual(writes[0].rows, { id: log.id, user_id: "owner", subject: log.subject, topic: log.topic, body: log.body, saved: true });
   assert.deepEqual(writes[1].rows, { body: log.body, saved: true });
-  assert.deepEqual(Object.keys(writes[2].rows!).sort(), ["pet_species", "updated_at", "user_id"]);
+  assert.equal(writes.length, 2);
+});
+
+test("pet selection uses the authenticated species RPC", async () => {
+  const client = { rpc(name: string, args: unknown) {
+    assert.equal(name, "save_pet_species");
+    assert.deepEqual(args, { p_species: "cloud" });
+    return Promise.resolve({ error: null });
+  } } as unknown as SupabaseClient;
+  await savePetSpecies(client, "cloud");
 });
 
 test("conversation fields and trusted assessment are restored", async () => {

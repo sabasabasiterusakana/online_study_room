@@ -6,7 +6,7 @@ import { PGlite } from "@electric-sql/pglite";
 test("all migrations apply, and room chat and roster protect active membership, sharing and blocks", async () => {
   const db = new PGlite();
   const id = (number: number) => `00000000-0000-0000-0000-${String(number).padStart(12, "0")}`;
-  const [room, anotherRoom, alice, bob, outsider] = [id(1), id(2), id(100), id(101), id(102)];
+  const [room, anotherRoom, alice, bob, outsider, publicRoom] = [id(900), id(901), id(100), id(101), id(102), id(1)];
   try {
     await db.exec(`
       create role anon;
@@ -30,7 +30,8 @@ test("all migrations apply, and room chat and roster protect active membership, 
     }
     await db.query("insert into auth.users values ($1), ($2), ($3)", [alice, bob, outsider]);
     await db.query("insert into public.profiles(user_id, nickname, share_presence, share_study_details) values ($1,'Alice',true,false), ($2,'Bob',true,true), ($3,'Outsider',true,false)", [alice, bob, outsider]);
-    await db.query("insert into public.room_members(room_id,user_id,nickname,seat_id,subject,topic) values ($1,$2,'Alice','A1','英語','private'), ($1,$3,'Bob','A2','数学','public'), ($4,$5,'Outsider','A1','その他','')", [room, alice, bob, anotherRoom, outsider]);
+    await db.query("insert into public.rooms(id, name, visibility, capacity, invite_code_digest, invite_expires_at) values ($1,'Invite','invite',4,md5('a'),now()+interval '1 day'),($2,'Other','invite',4,md5('b'),now()+interval '1 day')", [room, anotherRoom]);
+    await db.query("insert into public.room_members(room_id,user_id,nickname,seat_id,subject,topic) values ($1,$2,'Alice','席 A1','英語','private'), ($1,$3,'Bob','席 A2','数学','public'), ($4,$5,'Outsider','席 A1','その他','')", [room, alice, bob, anotherRoom, outsider]);
     await db.query("insert into public.study_logs (user_id, subject, minutes) values ($1,'英語',13), ($2,'数学',17)", [alice, bob]);
 
     const login = (user: string) => db.query("select set_config('request.jwt.claim.sub', $1, false)", [user]);
@@ -44,6 +45,16 @@ test("all migrations apply, and room chat and roster protect active membership, 
     await assert.rejects(read(), /permission denied/);
     await assert.rejects(send(id(201)), /permission denied/);
     await db.exec("set role authenticated");
+    await login(alice);
+    await assert.rejects(db.query("select public.join_public_room($1,'invalid seat label')", [publicRoom]), /Invalid seat/);
+    await db.query("select public.join_public_room($1,'席 A1')", [publicRoom]);
+    await login(bob);
+    await db.query("select public.join_public_room($1,'席 A2')", [publicRoom]);
+    await assert.rejects(db.query("select public.move_room_seat($1,'S01')", [publicRoom]), /Invalid seat/);
+    await assert.rejects(send(id(205), "こんにちは", publicRoom), /Room membership required/);
+    assert.equal((await db.query<{ allowed: boolean }>("select public.room_voice_authorized($1) as allowed", [publicRoom])).rows[0].allowed, false);
+    await assert.rejects(db.query("select public.request_room_friend($1,$2)", [publicRoom, alice]), /Room member unavailable/);
+    assert.equal((await db.query("select * from public.get_room_roster($1)", [publicRoom])).rows.length, 2);
     await login(alice);
     await assert.rejects(db.query("select * from public.room_chat_messages"), /permission denied/);
     await assert.rejects(db.query("delete from public.room_chat_messages"), /permission denied/);
@@ -85,6 +96,13 @@ test("all migrations apply, and room chat and roster protect active membership, 
     await assert.rejects(read(), /Room membership required/);
     await assert.rejects(roster(), /Room membership required/);
     assert.equal((await db.query<{ allowed: boolean }>("select public.can_access_room_presence_topic('room:' || $1) as allowed", [room])).rows[0].allowed, false);
+    await db.query("select public.update_room_presence($1,'数学','',false,0)", [room]);
+    assert.equal((await roster()).rows.some((member) => member.user_id === bob), true);
+    await db.exec("reset role");
+    await db.query("delete from public.room_members where room_id=$1 and user_id=$2", [room,bob]);
+    await db.exec("set role authenticated");
+    await db.query("select public.update_room_presence($1,'数学','',false,0)", [room]);
+    assert.equal((await roster()).rows.some((member) => member.user_id === bob), true);
     await login(alice);
     assert.equal((await read()).rows.some((message) => message.id === first), false);
     await db.exec("reset role");
@@ -92,5 +110,18 @@ test("all migrations apply, and room chat and roster protect active membership, 
     assert.equal((await db.query("select 1 from public.room_members where user_id = $1", [alice])).rows.length, 0);
     await db.exec("set role authenticated");
     await assert.rejects(read(), /Room membership required/);
+    await db.exec("reset role");
+    const reportId = (await db.query<{ id: string }>("select id from public.room_reports where chat_message_id=$1", [first])).rows[0].id;
+    await db.exec("set role authenticated");
+    await assert.rejects(db.query("select public.suspend_reported_room_user($1,true)", [reportId]), /permission denied/);
+    await db.exec("set role service_role");
+    await db.query("select public.suspend_reported_room_user($1,true)", [reportId]);
+    await db.exec("reset role");
+    await db.query("update public.profiles set share_presence=true where user_id=$1", [alice]);
+    await db.exec("set role authenticated");
+    await assert.rejects(db.query("select public.join_public_room($1,'席 B1')", [publicRoom]), /Room access suspended/);
+    await db.exec("reset role");
+    await db.query("delete from auth.users where id in ($1,$2)", [alice,bob]);
+    assert.deepEqual((await db.query("select reporter_id,reported_user_id from public.room_reports where id=$1", [reportId])).rows, [{ reporter_id: null, reported_user_id: null }]);
   } finally { await db.close(); }
 });

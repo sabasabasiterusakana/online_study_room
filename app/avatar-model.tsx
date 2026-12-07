@@ -69,7 +69,8 @@ export function LowPolyAvatar({ look, sitting = false, walking = false, accessor
     <group position={[0, HEAD_Y, 0]}>
       <Head look={look} skinShade={skinShade} />
       <Hair style={look.hairStyle} fringe={look.fringeStyle} color={look.hairColor} />
-      <StyleAccessory look={look} />
+      {!(accessory && ["avatar-ink-beret","avatar-straw-hat","avatar-acorn-cap","avatar-cat-ears","avatar-headphones"].includes(accessory)
+        && ["cap","beanie","headband"].includes(look.accessoryStyle)) && <StyleAccessory look={look} />}
       <PurchasedAccessory kind={accessory} hairStyle={look.hairStyle} />
     </group>
   </group>;
@@ -268,6 +269,39 @@ function ShapedBand({ shape, y, height, grow, color }: { shape: HairShape; y: nu
 
 function PurchasedAccessory({ kind, hairStyle }: { kind?: string | null; hairStyle: AvatarHairStyle }) {
   const shape = hairShapes[hairStyle];
+  const fit = shape.scale * (1 + shape.bumps * 0.6);
+  if (kind === "avatar-ink-beret" || kind === "avatar-straw-hat" || kind === "avatar-acorn-cap") {
+    const straw = kind === "avatar-straw-hat", beret = kind === "avatar-ink-beret";
+    const shell: HairShape = { ...shape, scale: fit * (beret ? 1.22 : 1.12), edge: [0.24,0.2,0.18,0.16,0.16], top: shape.top + 0.1, tips: 0, bumps: 0 };
+    return <group>
+      <ShapedShell shape={shell} color={straw ? "#d3ae6b" : beret ? "#44556a" : "#98714e"} />
+      {straw ? <><Part color="#ddbe82" position={[0,0.25,0]} scale={[1,1,0.89]}><cylinderGeometry args={[0.73*fit,0.72*fit,0.047,16]} /></Part>
+        <ShapedBand shape={shell} y={0.26} height={0.07} grow={1.015} color="#73835b" /></>
+      : <Part color={beret ? "#394759" : "#6b513e"} position={[0,shell.top+0.04,0]} rotation={[0,0,-0.21]}><cylinderGeometry args={[0.038,0.05,beret ? 0.09 : 0.16,6]} /></Part>}
+    </group>;
+  }
+  if (kind === "avatar-cat-ears") return <>{SIDES.map(side => <group key={side} position={[side*0.31*fit,shape.top,0]} rotation={[0,0,-side*0.19]}>
+    <Part color="#615750"><coneGeometry args={[0.2,0.35,4,1,false,Math.PI/4]} /></Part>
+    <Part color="#cb9c87" position={[0,-0.035,0.1]}><coneGeometry args={[0.105,0.18,3]} /></Part>
+  </group>)}</>;
+  if (kind === "avatar-headphones") return <group>
+    <Part color="#404e46" position={[0,0.08,0]} scale={[1, (shape.top+0.03)/(0.52*fit),0.8]}><torusGeometry args={[0.52*fit,0.045,6,18,Math.PI]} /></Part>
+    {SIDES.map(side => <Part key={side} color="#65816e" position={[side*0.51*fit,0.07,0]} scale={[0.075,0.18,0.14]}><sphereGeometry args={[1,8,6]} /></Part>)}
+  </group>;
+  if (kind && ["avatar-cherry-clip","avatar-pencil-clip","avatar-blue-bow","avatar-daisy","avatar-crystal"].includes(kind)) {
+    return <group position={[-0.35*fit,0.24,0.34*fit]} rotation={[0,-0.5,0.14]}>
+      {kind === "avatar-cherry-clip" && SIDES.map(side => <group key={side}>
+        <Part color="#678355" position={[side*0.042,0.04,0]} rotation={[0,0,side*0.45]}><boxGeometry args={[0.02,0.15,0.02]} /></Part>
+        <Part color="#b54d4a" position={[side*0.077,-0.038,0.03]}><icosahedronGeometry args={[0.071,1]} /></Part></group>)}
+      {kind === "avatar-pencil-clip" && <group rotation={[0,0,-0.95]}>
+        <Part color="#d8aa4a"><cylinderGeometry args={[0.045,0.045,0.3,6]} /></Part>
+        <Part color="#715848" position={[0,0.19,0]}><coneGeometry args={[0.045,0.09,6]} /></Part>
+        <Part color="#cc8b83" position={[0,-0.18,0]}><cylinderGeometry args={[0.045,0.045,0.06,6]} /></Part></group>}
+      {kind === "avatar-blue-bow" && <>{SIDES.map(side => <Part key={side} color="#83b4c2" position={[side*0.09,0,0]} rotation={[0,0,side*Math.PI/2]}><coneGeometry args={[0.095,0.18,4]} /></Part>)}<Part color="#537f97"><octahedronGeometry args={[0.055]} /></Part></>}
+      {kind === "avatar-daisy" && <>{Array.from({length:6},(_,i) => <Part key={i} color="#f2ecce" position={[Math.cos(i*Math.PI/3)*0.08,Math.sin(i*Math.PI/3)*0.08,0]}><icosahedronGeometry args={[0.064,0]} /></Part>)}<Part color="#d1a249" position={[0,0,0.04]}><icosahedronGeometry args={[0.055,0]} /></Part></>}
+      {kind === "avatar-crystal" && SIDES.map(side => <Part key={side} color={side===1 ? "#649d9a" : "#98c6c1"} position={[side*0.05,0,0]} rotation={[0,0,-side*0.32]} scale={[0.07,side===1 ? 0.18 : 0.12,0.06]}><octahedronGeometry /></Part>)}
+    </group>;
+  }
   if (kind === "avatar-leaf-cap") return <Part color="#789768" position={[0, shape.top + 0.1, 0]} rotation={[0, 0, -0.25]}><coneGeometry args={[0.13, 0.26, 5]} /></Part>;
   if (kind === "avatar-round-glasses") return <group position={[0, 0, 0.37]}>
     {SIDES.map((side) => <Part key={side} color="#775d42" position={[side * 0.135, 0, 0]}><torusGeometry args={[0.075, 0.013, 4, 8]} /></Part>)}

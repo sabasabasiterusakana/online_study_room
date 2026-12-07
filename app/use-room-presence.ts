@@ -106,6 +106,9 @@ export function useRoomPresence({ roomId, roomVisibility, subject, topic, seat, 
     const version = ++connectionVersion.current;
     lastSeatRef.current = "";
     let channel: RealtimeChannel | null = null;
+    let renewPresence: (() => Promise<void>) | null = null;
+    let reconnectTimer: number | undefined;
+    let retriedChannel = false;
 
     let connecting = false;
     async function connect() {
@@ -128,14 +131,16 @@ export function useRoomPresence({ roomId, roomVisibility, subject, topic, seat, 
         });
         if (disposed) return;
         if (joinError) {
-          setError(isOccupiedSeatError(joinError.message)
+          setError(joinError.message.includes("Room access suspended")
+            ? "共有ルームの利用は一時停止中です。"
+            : isOccupiedSeatError(joinError.message)
             ? "その席は埋まりました。別の席を選んでください。"
             : joinError.message.includes("full")
               ? "自習室は満席です。時間をおいてお試しください。"
               : joinError.message.includes("Room membership required")
                 ? "招待ルームへの参加状態が切れました。部屋一覧から招待コードを入力し直してください。"
                 : "自習室へ参加できませんでした。公開設定と通信状態を確認してください。");
-          onSeatRejectedRef.current(null);
+          if (!identityRef.current) onSeatRejectedRef.current(null);
           return;
         }
         const identity = { id: user.id };
@@ -157,29 +162,43 @@ export function useRoomPresence({ roomId, roomVisibility, subject, topic, seat, 
           );
         };
         refreshRef.current = refresh;
+        let renewing = false;
+        const renew = async () => {
+          if (disposed || renewing) return;
+          renewing = true;
+          try {
+            const updated = await mutationQueue(async () => {
+              if (disposed) return false;
+              const payload = payloadRef.current;
+              if (await syncPresenceRow(supabase!, payload, roomId)) return true;
+              if (roomVisibility !== "public") return false;
+              const { error } = await reserveSeat(supabase!, roomId, roomVisibility, lastSeatRef.current);
+              return !error && await syncPresenceRow(supabase!, payload, roomId);
+            });
+            if (disposed || channel !== roomChannel) return;
+            if (!updated) {
+              setError("在室を再開できませんでした。席が埋まっている場合は空席を選び直してください。");
+              return;
+            }
+            setError("");
+            void signalRefresh(roomChannel).catch(() => undefined);
+            await refresh();
+          } finally { renewing = false; }
+        };
+        renewPresence = renew;
         channel.on("presence", { event: "sync" }, () => {
           void refresh();
         });
         channel.subscribe((status) => {
           if (disposed) return;
           if (status === "SUBSCRIBED" && channel) {
+            retriedChannel = false;
             channelRef.current = channel;
             subscribedRef.current = true;
             void moveSeat(supabase!, channel, true);
             void refresh();
             if (heartbeatRef.current === null) {
-              heartbeatRef.current = window.setInterval(() => {
-                void (async () => {
-                  if (disposed) return;
-                  const updated = await syncPresenceRow(supabase!, payloadRef.current, roomId);
-                  if (disposed) return;
-                  if (!updated) {
-                    setError("在室状態を更新できませんでした。データベースの更新と通信状態を確認してください。");
-                    return;
-                  }
-                  await refresh();
-                })();
-              }, 60_000);
+              heartbeatRef.current = window.setInterval(() => { void renew().catch(() => undefined); }, 60_000);
             }
           }
           if (!disposed && channel && (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED")) {
@@ -187,17 +206,19 @@ export function useRoomPresence({ roomId, roomVisibility, subject, topic, seat, 
             subscribedRef.current = false;
             channelRef.current = null;
             refreshRef.current = null;
-            identityRef.current = null;
             setOwnUserId(null);
             setMembers([]);
             setBusySeats([]);
-            onSeatRejectedRef.current(null);
+            renewPresence = null;
             if (heartbeatRef.current !== null) window.clearInterval(heartbeatRef.current);
             heartbeatRef.current = null;
-            void mutationQueue(async () => { await supabase!.rpc("leave_room", { target_room_id: roomId }); }).catch(() => undefined);
             const failedChannel = channel;
             channel = null;
             if (failedChannel) void supabase!.removeChannel(failedChannel);
+            if (!retriedChannel && !document.hidden) {
+              retriedChannel = true;
+              reconnectTimer = window.setTimeout(() => { void connect(); }, 2_000);
+            }
           }
         });
       } catch {
@@ -212,14 +233,25 @@ export function useRoomPresence({ roomId, roomVisibility, subject, topic, seat, 
     }
 
     connectRef.current = connect;
+    function resumePresence() {
+      if (document.hidden) return;
+      if (subscribedRef.current) void renewPresence?.().catch(() => undefined);
+      else void connect();
+    }
+    document.addEventListener("visibilitychange", resumePresence);
+    window.addEventListener("online", resumePresence);
     void connect();
     return () => {
       disposed = true;
+      document.removeEventListener("visibilitychange", resumePresence);
+      window.removeEventListener("online", resumePresence);
+      window.clearTimeout(reconnectTimer);
       if (connectionVersion.current === version) connectionVersion.current++;
       if (connectRef.current === connect) connectRef.current = null;
       subscribedRef.current = false;
       channelRef.current = null;
       refreshRef.current = null;
+      renewPresence = null;
       if (heartbeatRef.current !== null) window.clearInterval(heartbeatRef.current);
       heartbeatRef.current = null;
       const identity = identityRef.current;

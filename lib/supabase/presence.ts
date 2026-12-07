@@ -1,4 +1,4 @@
-import { defaultAvatarAppearance, normalizeAvatarAppearance, type AvatarAppearance } from "@manabi/study-core";
+import { studyCosmetics, defaultAvatarAppearance, normalizeAvatarAppearance, type AvatarAppearance } from "@manabi/study-core";
 
 export type RoomPresence = {
   user_id: string;
@@ -18,8 +18,8 @@ export type RoomPresence = {
 };
 
 const subjects = ["数学", "英語", "理科", "国語", "社会", "その他"];
-const avatarCosmetics = ["avatar-leaf-cap", "avatar-round-glasses", "avatar-sun-pin"];
-const petCosmetics = ["pet-flower-crown", "pet-coral-scarf", "pet-golden-sprout"];
+const avatarCosmetics = studyCosmetics.filter(item => item.category === "avatar").map(item => item.id);
+const petCosmetics = studyCosmetics.filter(item => item.category === "pet").map(item => item.id);
 
 export function sanitizePresence(value: unknown): RoomPresence | null {
   if (!value || typeof value !== "object") return null;

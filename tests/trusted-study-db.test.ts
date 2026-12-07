@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { test } from "node:test";
+import { studyCosmetics } from "@manabi/study-core";
 import { PGlite } from "@electric-sql/pglite";
 
 test("Postgres owns rewards, binds AI reviews and records elapsed study time", async () => {
@@ -54,18 +55,26 @@ test("Postgres owns rewards, binds AI reviews and records elapsed study time", a
     )).rows[0].result;
     assert.deepEqual(await save(id(6)), { experienceGained: 10, timeExperience: 0, assessment: null, level: 2, experience: 45, levelsGained: 0 });
     assert.equal((await save(id(6))).experienceGained, 0);
-    assert.equal((await save(historicalId)).experienceGained, 10);
+    await assert.rejects(db.query("update public.pet_progress set pet_species='cloud' where user_id=$1", [alice]), denied);
+    await db.query("select public.save_pet_species('cloud')");
+    await assert.rejects(db.query("select public.save_pet_species('invalid')"), { code: "22023" });
+    assert.equal((await db.query<{ pet_species: string }>("select pet_species from public.pet_progress where user_id=$1", [alice])).rows[0].pet_species, "cloud");
+    await assert.rejects(db.query("select public.reserve_reflection_call($1)", [id(30)]), denied);
+    await assert.rejects(db.query("select public.reserve_trial_reflection_call($1,$2)", [alice,id(30)]), denied);
     await db.exec("set role service_role");
     await db.query("select public.store_reflection_review($1,$2,$3,$4)", [alice, reviewId, lesson, review]);
     await asUser(bob);
     assert.equal((await save(id(7), { reviewRequestId: reviewId })).experienceGained, 10);
     await asUser(alice);
     assert.equal((await save(id(8), { reviewRequestId: reviewId, body: "別の文章" })).experienceGained, 10);
-    const credited = await save(id(9), { reviewRequestId: reviewId, assessment: { ...review, accuracy: "uncertain" } });
+    const credited = await save(id(9), { topic: `${lesson.topic}　`, reviewRequestId: reviewId, assessment: { ...review, accuracy: "uncertain" } });
     assert.equal(credited.experienceGained, 35);
     assert.deepEqual(credited.assessment, review);
     assert.equal((await save(id(9), { reviewRequestId: reviewId })).experienceGained, 0);
-    assert.equal((await save(id(10), { reviewRequestId: reviewId })).experienceGained, 10);
+    assert.equal((await save(id(10), { reviewRequestId: reviewId })).experienceGained, 0);
+    await db.query("delete from public.study_logs where id=$1", [id(6)]);
+    assert.equal((await save(historicalId)).experienceGained, 0);
+    assert.equal((await db.query("select 1 from public.study_logs where id=$1 and saved", [historicalId])).rows.length, 1);
 
     type TimerResult = { timer?: { id: string; version: number; status: string } | null; log?: { study_seconds: number; minutes: number; server_timed: boolean } };
     const timer = async (operation: string, session: string | null = null, version: number | null = null, mode: string | null = null) => (await db.query<{ result: TimerResult }>(
@@ -99,6 +108,36 @@ test("Postgres owns rewards, binds AI reviews and records elapsed study time", a
     assert.deepEqual((await db.query("select points from public.pet_progress where user_id=$1", [alice])).rows, [{ points: 31 }]);
     const ranking = await db.query<{ minutes: number }>("select (public.get_friend_competition()->'entries'->0->>'minutes')::integer as minutes");
     assert.equal(ranking.rows[0].minutes, 31);
+    await timer("start", id(21), null, "free");
+    await db.exec("reset role");
+    await db.query("update public.study_timers set changed_at=clock_timestamp()-interval '24 hours' where user_id=$1", [alice]);
+    await asUser(alice);
+    assert.equal((await timer("finish", id(21), 0)).log?.study_seconds, 7200);
+    await db.exec("set role service_role");
+    const reserve = async (request: number) => (await db.query<{ result: string }>(
+      "select public.reserve_trial_reflection_call($1,$2) as result", [alice,id(request)],
+    )).rows[0].result;
+    for (const request of [30,31,32,33]) assert.equal(await reserve(request), "allowed");
+    assert.equal(await reserve(34), "daily_limit");
+    assert.equal(await reserve(30), "duplicate");
+    await db.exec("reset role");
+    await db.exec("insert into public.reflection_api_usage(request_id) select gen_random_uuid() from generate_series(1,1246)");
+    await db.exec("set role service_role");
+    assert.equal(await reserve(35), "monthly_limit");
+
+    await db.exec("reset role");
+    const budget = studyCosmetics.reduce((total, item) => total + item.price, 0);
+    await db.query("update public.pet_progress set points=$1 where user_id=$2", [budget, alice]);
+    await asUser(alice);
+    for (const item of studyCosmetics) {
+      const balance = await db.query<{ balance: number }>("select public.purchase_study_cosmetic($1) as balance", [item.id]);
+      assert.ok(balance.rows[0].balance >= 0);
+      if (item.category !== "room") await db.query("select public.equip_study_cosmetic($1,$2)", [item.category,item.id]);
+    }
+    const inventory = (await db.query<{points: number; owned_cosmetics: string[]}>("select points, owned_cosmetics from public.pet_progress where user_id=$1",[alice])).rows[0];
+    assert.equal(inventory.points,0);
+    assert.deepEqual(inventory.owned_cosmetics,studyCosmetics.map(item => item.id));
+    await assert.rejects(db.query("select public.purchase_study_cosmetic('room-coast')"), /already owned/);
   } finally {
     await db.close();
   }

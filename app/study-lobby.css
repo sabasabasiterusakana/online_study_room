@@ -15,9 +15,6 @@
 .room-lobby .capacity-picker > span { font-size: 15px; }
 .room-lobby .capacity-picker [role=group] button { min-height: 44px; font-size: 14px; }
 .room-lobby .capacity-picker [role=group] button[aria-pressed=true] { color: #fff; background: var(--green); border-color: var(--green); box-shadow: inset 0 -3px #ffffff80; }
-.lobby-room-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-.lobby-room-heading h2 { margin: 0; font-size: 20px; }
-.lobby-room-heading > span { color: var(--text-secondary); font-size: 13px; }
 .room-lobby .capacity-room-grid { margin-top: 16px; gap: 16px; }
 .room-lobby .capacity-room-grid .room-choice-card { display: flex; align-items: stretch; min-height: 0; padding: 18px; gap: 12px; }
 .room-lobby .room-choice-art { margin: 0; height: 112px; }
@@ -57,7 +54,6 @@
   .room-lobby .capacity-room-grid .room-choice-art { grid-column: 1; grid-row: 1 / 4; width: 64px; height: 96px; }
   .room-lobby .capacity-room-grid .room-choice-art > i { width: 30px; height: 27px; border-width: 3px; }
   .room-lobby .capacity-room-grid .room-choice-art > span { right: 8px; font-size: 22px; }
-  .room-lobby .capacity-room-grid .room-choice-art > b { display: none; }
   .room-lobby .room-choice-card h3 { grid-column: 2; margin: 0; font-size: 18px; }
   .room-lobby .capacity-room-grid .lobby-capacity-label { grid-column: 2; }
   .room-lobby .capacity-room-grid .start-button { grid-column: 1 / -1; margin-top: 4px; }

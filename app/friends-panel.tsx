@@ -30,6 +30,7 @@ export default function FriendsPanel({ enabled, canInvite, onEnter, onBeforeEnte
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [entries, setEntries] = useState<Standing[]>([]);
   const [weekStart, setWeekStart] = useState("");
+  const [rankingError, setRankingError] = useState("");
   const [metric, setMetric] = useState<"time" | "growth">("time");
   const [code, setCode] = useState("");
   const [ownCode, setOwnCode] = useState("");
@@ -48,14 +49,27 @@ export default function FriendsPanel({ enabled, canInvite, onEnter, onBeforeEnte
     const request = ++generation.current;
     setLoading(true);
     try {
-      const [social, competition] = await Promise.all([client.rpc("get_friend_dashboard"), roomPicker ? Promise.resolve({ data: { entries: [], weekStart: "" }, error: null }) : client.rpc("get_friend_competition")]);
-      if (social.error) throw social.error;
-      if (competition.error) throw competition.error;
+      const [social, competition] = await Promise.allSettled([
+        client.rpc("get_friend_dashboard").abortSignal(AbortSignal.timeout(8000)),
+        roomPicker ? Promise.resolve({ data: { entries: [], weekStart: "" }, error: null })
+          : client.rpc("get_friend_competition").abortSignal(AbortSignal.timeout(8000)),
+      ]);
       if (request !== generation.current) return;
-      setDashboard(social.data as Dashboard);
-      setEntries(competition.data.entries as Standing[]);
-      setWeekStart(competition.data.weekStart as string);
+      if (social.status === "rejected") throw social.reason;
+      if (social.value.error || !social.value.data) throw social.value.error ?? new Error("Missing friends");
+      setDashboard(social.value.data as Dashboard);
       setError("");
+
+      const standings = competition.status === "fulfilled" && !competition.value.error ? competition.value.data : null;
+      if (!Array.isArray(standings?.entries)) {
+        setRankingError("ランキングを読み込めませんでした。時間をおいて再読み込みしてください。");
+        setEntries([]);
+        setWeekStart("");
+      } else {
+        setRankingError("");
+        setEntries(standings.entries as Standing[]);
+        setWeekStart(typeof standings.weekStart === "string" && Number.isFinite(Date.parse(standings.weekStart)) ? standings.weekStart : "");
+      }
     } catch (reason) {
       if (request === generation.current) { setError(socialError(reason)); setDashboard(null); setEntries([]); }
     } finally { if (request === generation.current) setLoading(false); }
@@ -146,12 +160,13 @@ export default function FriendsPanel({ enabled, canInvite, onEnter, onBeforeEnte
 
         </div>}
         {!roomPicker && <div id="friend-panel-ranking" className="friend-tab-panel" role="tabpanel" aria-labelledby="friend-tab-ranking" hidden={tab !== "ranking"} tabIndex={0}>
-        <section className="friend-competition" aria-labelledby="competition-heading"><h3 id="competition-heading">今週のフレンドランキング</h3><p>日本時間・月曜0時から日曜まで{weekStart && `（${date(weekStart)}開始）`}。自己申告の学習記録に基づく参考順位です。</p>
-          {!dashboard.preferences.competition ? <p>下の「共有設定」から週間ランキングへの参加を選べます。</p> : <>
+        <section className="friend-competition" aria-labelledby="competition-heading"><h3 id="competition-heading">今週のフレンドランキング</h3><p>日本時間・月曜0時から日曜まで{weekStart && `（${date(weekStart)}開始）`}。記録された勉強時間と振り返りの経験値で集計します。</p>
+          {!dashboard.preferences.competition ? <p>下の「共有設定」から週間ランキングへの参加を選べます。</p> : rankingError ? <p className="social-error" role="status">{rankingError}</p> : <>
             <div className="social-metrics" role="group" aria-label="順位の基準"><button aria-pressed={metric === "time"} onClick={() => setMetric("time")}>勉強時間</button><button aria-pressed={metric === "growth"} onClick={() => setMetric("growth")}>ペットの成長率</button></div>
             {standings.length ? <ol className="social-standings">{standings.map(row => <li key={row.id}><strong>{metric === "time" ? row.timeRank : row.growthRank}位</strong><b>{row.nickname}</b><span>{metric === "time" ? `${row.minutes}分` : `${row.growthRate}%`}<small>今週 +{row.experience} XP</small></span></li>)}</ol> : <p>参加中の記録はまだありません。</p>}
           </>}
-        </section>        </div>}
+        </section>
+        </div>}
         {!roomPicker && <details className="friend-sharing"><summary>共有設定<span>在室状態・ランキングへの参加</span></summary>
         <fieldset className="social-preferences"><legend>フレンドへの共有</legend>
           <label><input type="checkbox" checked={dashboard.preferences.presence} disabled={busy} onChange={e => changePreference("presence", e.target.checked)} /><span>自習室にいるか・勉強中かをフレンドに表示する</span></label>

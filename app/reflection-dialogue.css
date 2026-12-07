@@ -124,3 +124,26 @@
   .dialogue-transcript { padding-block: 8px; }
   .is-talk-screen .app-topbar, .is-talk-screen .record-section-tabs { display: none; }
 }
+
+.reflection-subject-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.reflection-subject-choice select {
+  min-height: 40px;
+  padding-inline: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.reflection-subject-choice select:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}

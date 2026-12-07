@@ -1,4 +1,4 @@
-import type { RoomTheme } from "./room-makeover";
+import { getRoomFloorPlan, type BaseRoomTheme, type RoomTheme } from "./room-makeover";
 
 export type SeatPosition = [number, number, number];
 export type SeatStyle = "desk" | "sofa" | "reading-chair" | "library-chair" | "library-armchair" | "library-bench" | "cafe-stool" | "cafe-backless-stool" | "cafe-chair" | "school-chair" | "school-stool";
@@ -274,7 +274,7 @@ type ClusterKind = "desk-pair" | "desk-four" | "classroom-four" | "library-pair"
 type ClusterForm = "row" | "facing" | "offset" | "around" | "staggered" | "side-lounge";
 type RoomCluster = { x: number; z: number; kind: ClusterKind; form?: ClusterForm; rotation?: number };
 
-function createClusteredRoomLayout(theme: RoomTheme, count: number): RoomLayout | null {
+function createClusteredRoomLayout(theme: BaseRoomTheme, count: number): RoomLayout | null {
   if (count === 1) {
     if (theme === "library") return makeRoomLayout(6.6, 4.8, [spot(0, 1, 0, "library-chair")], [[0, 0, 0]]);
     if (theme === "cafe") return makeRoomLayout(6.6, 4.8, [spot(0, -0.3, 0, "cafe-stool")], [], [[0, 0, 0.35]]);
@@ -284,7 +284,7 @@ function createClusteredRoomLayout(theme: RoomTheme, count: number): RoomLayout 
   const dimensions = count === 4 ? [9.4, 7.6] : count === 8 ? [11.8, 10.2] : count === 12 ? [14, 12] : count === 16 ? [15.2, 13.2] : [16.4, 14.6];
   const [width, depth] = dimensions;
   const tableKind: RoomObjectKind = theme === "library" ? "library-table" : theme === "garden" ? "garden-table" : theme === "evening" ? "evening-table" : "cafe-table";
-  const plans: Record<RoomTheme, Record<number, RoomCluster[]>> = {
+  const plans: Record<BaseRoomTheme, Record<number, RoomCluster[]>> = {
     garden: {
       4: [{ x: -2.25, z: -0.3, kind: "desk-pair" }, { x: 2.2, z: 0.35, kind: "sofa-pair" }],
       8: [{ x: -2.8, z: -2.5, kind: "desk-pair", form: "row" }, { x: 2.8, z: -2.5, kind: "desk-pair", form: "offset" }, { x: -2.7, z: 2.5, kind: "sofa-pair", form: "facing" }, { x: 2.7, z: 2.5, kind: "sofa-pair", form: "row" }],
@@ -391,7 +391,8 @@ function createClusteredRoomLayout(theme: RoomTheme, count: number): RoomLayout 
   return { ...base, objects: rugs };
 }
 
-export function createRoomLayout(theme: RoomTheme, count: number): RoomLayout {
+export function createRoomLayout(selectedTheme: RoomTheme, count: number): RoomLayout {
+  const theme = getRoomFloorPlan(selectedTheme);
   const planned = createClusteredRoomLayout(theme, count) ?? roomLayouts[`${theme}-${count}`];
   const base = planned ?? makeRoomLayout(6.6, 4.8, Array.from({ length: Math.max(1, Math.min(count, 4)) }, (_, index) => spot(-1.5 + index, 0, 0, theme === "library" ? "library-chair" : theme === "cafe" ? "cafe-stool" : "desk")));
   const backZ = -base.depth / 2 + 0.07;
@@ -414,7 +415,7 @@ export function createRoomLayout(theme: RoomTheme, count: number): RoomLayout {
   );
   // Give each shared surface a few small, useful objects so table tops do not look bare.
   const tableHeight = theme === "garden" ? 0.46 : theme === "library" ? 0.86 : theme === "evening" ? 0.78 : 0.77;
-  const tabletopSets: Record<RoomTheme, RoomObjectKind[]> = {
+  const tabletopSets: Record<BaseRoomTheme, RoomObjectKind[]> = {
     garden: ["open-book", "mug", "small-plant", "notebook", "water-bottle", "charging-dock"],
     library: ["book-stack", "table-clock", "notebook", "headphones", "globe", "mug", "stationery-tray"],
     evening: ["notebook", "pencil-cup", "table-clock", "water-bottle", "sticky-notes", "eraser", "calculator", "stationery-tray", "printer"],
@@ -447,7 +448,7 @@ export function createRoomLayout(theme: RoomTheme, count: number): RoomLayout {
   const front = base.depth / 2 - 1.15;
   const sideBack = -base.depth * 0.27;
   const sideFront = base.depth * 0.27;
-  const floorPlans: Record<RoomTheme, Array<{ x: number; z: number; kind: RoomObjectKind; rotation?: number }>> = {
+  const floorPlans: Record<BaseRoomTheme, Array<{ x: number; z: number; kind: RoomObjectKind; rotation?: number }>> = {
     garden: [
       { x: left, z: back, kind: "plant" }, { x: right, z: back + 0.35, kind: "low-bookcase" },
       { x: left + 0.25, z: front, kind: "shoe-cubby" }, { x: right, z: front - 0.3, kind: "floor-lamp" },

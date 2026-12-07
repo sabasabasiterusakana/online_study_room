@@ -92,10 +92,8 @@ export async function saveManualStudyLog(supabase: SupabaseClient, userId: strin
   if (error) throw error;
 }
 
-export async function savePetSpecies(supabase: SupabaseClient, userId: string, species: PetProgress["species"]) {
-  const { error } = await supabase.from("pet_progress").upsert({
-    user_id: userId, pet_species: species, updated_at: new Date().toISOString(),
-  }, { onConflict: "user_id" });
+export async function savePetSpecies(supabase: SupabaseClient, species: PetProgress["species"]) {
+  const { error } = await supabase.rpc("save_pet_species", { p_species: species });
   if (error) throw error;
 }
 
@@ -110,26 +108,48 @@ export async function saveLessonReflection(supabase: SupabaseClient, log: Lesson
   if (error) throw error;
   if (!data || ![data.level, data.experience, data.experienceGained, data.levelsGained].every(Number.isFinite)) throw new Error("Invalid save result");
   return { level: Number(data.level), experience: Number(data.experience), experienceGained: Number(data.experienceGained),
-    levelsGained: Number(data.levelsGained), assessment: parseReflectionAssessment(data.assessment) };
+    levelsGained: Number(data.levelsGained), assessment: parseReflectionAssessment(data.assessment),
+    dailyXpLimitReached: data.dailyXpLimitReached === true };
 }
 
 export type ServerTimer = {
   id: string; mode: TimerMode; status: "running" | "paused" | "break"; version: number; elapsedMs: number; phaseAgeMs: number;
 };
 
+function isServerTimer(value: unknown): value is ServerTimer {
+  if (!value || typeof value !== "object") return false;
+  const timer = value as Partial<ServerTimer>;
+  return typeof timer.id === "string" && timer.id.length > 0
+    && (timer.mode === "free" || timer.mode === "pomodoro")
+    && (timer.status === "running" || timer.status === "paused" || timer.status === "break")
+    && [timer.version, timer.elapsedMs, timer.phaseAgeMs].every(number => typeof number === "number" && Number.isSafeInteger(number) && number >= 0);
+}
+
 export async function studyTimer(supabase: SupabaseClient, action: "status" | "start" | "resume" | "pause" | "break" | "finish", args: {
   p_id?: string; p_version?: number; p_mode?: TimerMode; p_subject?: Subject; p_topic?: string;
 } = {}) {
   const { data, error } = await supabase.rpc("study_timer", { p_action: action, ...args }).abortSignal(AbortSignal.timeout(8000));
   if (error) throw error;
-  if (!data || typeof data !== "object") throw new Error("Invalid timer response");
-  const timer = (data.timer ?? null) as ServerTimer | null;
-  const row = data.log;
+  const hasTimer = data && Object.hasOwn(data, "timer");
+  const finished = action === "finish" && data && Object.hasOwn(data, "log");
+  if ((!hasTimer && !finished) || (hasTimer && data.timer !== null && !isServerTimer(data.timer))) {
+    throw new Error("Invalid timer response");
+  }
+  const timer: ServerTimer | null = hasTimer ? data.timer : null;
+  const row = finished ? data.log : null;
+  if (row !== null && (
+    typeof row?.id !== "string" || typeof row.subject !== "string" || typeof row.topic !== "string"
+    || typeof row.body !== "string" || !Number.isFinite(Date.parse(row.created_at))
+    || !Number.isSafeInteger(row.minutes) || row.minutes < 1
+    || !Number.isSafeInteger(row.study_seconds) || row.study_seconds < 60 || typeof row.saved !== "boolean"
+  )) {
+    throw new Error("Invalid timer response");
+  }
   const log: CloudStudyLog | null = row ? {
     id: row.id, subject: row.subject, topic: row.topic, body: row.body, createdAt: row.created_at,
     minutes: row.minutes, studySeconds: row.study_seconds, saved: row.saved,
   } : null;
-  return { timer, log, finished: Object.hasOwn(data, "log") };
+  return { timer, log, finished: Boolean(finished) };
 }
 
 export async function loadStudyRewards(supabase: SupabaseClient, userId: string) {

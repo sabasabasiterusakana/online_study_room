@@ -7,9 +7,9 @@ import {
   roomMakeoverOptions,
 } from "../lib/room-makeover";
 
-test("room makeover accepts only the four supported sets", () => {
-  assert.deepEqual(roomMakeoverOptions.map((option) => option.value), ["garden", "library", "evening", "cafe"]);
-  for (const value of ["garden", "library", "evening", "cafe"]) assert.equal(parseRoomTheme(value), value);
+test("room makeover accepts the four original sets and five shop sets", () => {
+  assert.deepEqual(roomMakeoverOptions.map((option) => option.value), ["garden", "library", "evening", "cafe", "room-coast", "room-stars", "room-glasshouse", "room-atelier", "room-tea"]);
+  for (const {value} of roomMakeoverOptions) assert.equal(parseRoomTheme(value), value);
   for (const value of [null, undefined, "", "seasonal", 1, {}, true]) assert.equal(parseRoomTheme(value), null);
 });
 
