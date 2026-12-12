@@ -1491,6 +1491,9 @@ export default function StudyApp() {
   const timerStateLabel = timerSaving ? "更新中" : manualBreakNow ? "休憩中" : state.timerRunning ? (breakNow ? "休憩中" : "計測中") : activeStudySession ? "一時停止中" : "計測前";
   const timerShortcutLabel = `${timerStateLabel} ${roomClockText}。タイマーを開く`;
   const petName = petSpecies.find(pet => pet.value === state.pet.species)?.label ?? "ペット";
+  const latestReflection = pendingReflectionLogs[0];
+  const reflectionIsNext = !activeStudySession && Boolean(latestReflection);
+  const completionPoints = sessionSummary?.log ? getStudyPoints(getRecordedStudySeconds(sessionSummary.log)) : 0;
 
   return (
     <div ref={talkFrameRef} className={`study-app ${view === "room" ? "is-immersive" : ""} ${view === "records" && recordSection === "talk" ? "is-talk-screen" : ""} ${reduceMotion ? "is-reduced-motion" : ""}`}>
@@ -1571,25 +1574,30 @@ export default function StudyApp() {
             <h1 id="home-title">今日の学習</h1>
             <div className="learning-day-total"><span>今日の勉強</span><strong>{durationLabel(todayStudyTotalMinutes)}</strong><span>{todaySessionCount}回</span></div>
           </header>
+          <section className="home-next-action" aria-labelledby="home-next-title">
+            <div>
+              <h2 id="home-next-title">次の操作</h2>
+              {activeStudySession && <p>{state.roomName} · {timerStateLabel} <strong>{roomClockText}</strong></p>}
+              {reflectionIsNext && latestReflection && <p>{latestReflection.subject} · {latestReflection.topic} <span>振り返り待ち {pendingReflectionLogs.length}件</span></p>}
+            </div>
+            <button ref={homeStudyButtonRef} type="button" className="start-button" disabled={!mounted} onClick={() => {
+              if (activeStudySession) returnToRoom();
+              else if (reflectionIsNext && latestReflection) openReflection(latestReflection.id);
+              else { hint.dismiss(); changeView("lobby"); }
+            }}>{activeStudySession ? "タイマーに戻る" : reflectionIsNext ? "ふりかえる" : "勉強をはじめる"} <span aria-hidden="true">→</span></button>
+            {hint.visible && <FirstVisitHint onDismiss={() => { hint.dismiss(); homeStudyButtonRef.current?.focus({ preventScroll: true }); }}>
+              部屋に入ってから、席と教科を選べます。
+            </FirstVisitHint>}
+          </section>
           <ol className="learning-route" aria-label="今日の学習の流れ">
-            <LearningRouteStep icon="◷" title="勉強する" next={activeStudySession || !pendingReflectionLogs.length} done={!activeStudySession && todaySessionCount > 0}>
-              {activeStudySession ? <>
-                <p>{state.roomName} · {timerStateLabel} {roomClockText}</p>
-                <button type="button" className="start-button" onClick={returnToRoom}>タイマーに戻る <span aria-hidden="true">→</span></button>
-              </> : <>
-                <p>部屋を選んで、自分のペースで勉強</p>
-                <button ref={homeStudyButtonRef} type="button" className={pendingReflectionLogs.length ? "quiet-button" : "start-button"} disabled={!mounted}
-                  onClick={() => { hint.dismiss(); changeView("lobby"); }}>勉強をはじめる <span aria-hidden="true">→</span></button>
-                {hint.visible && <FirstVisitHint onDismiss={() => { hint.dismiss(); homeStudyButtonRef.current?.focus({ preventScroll: true }); }}>
-                  部屋に入ってから、席と教科を選べます。
-                </FirstVisitHint>}
-              </>}
-            </LearningRouteStep>
-            <LearningRouteStep icon="↺" title="ふりかえる" next={!activeStudySession && pendingReflectionLogs.length > 0} done={todayReflectionSaved}>
-              <p>{pendingReflectionLogs.length > 0 ? <>振り返り待ち {pendingReflectionLogs.length}件 · {pendingReflectionLogs[0].subject}</> : "学んだことをペットにひとつ話す"}</p>
-              <button type="button" className={!activeStudySession && pendingReflectionLogs.length ? "start-button" : "quiet-button"}
-                onClick={() => openReflection(pendingReflectionLogs[0]?.id ?? null)}>{pendingReflectionLogs.length ? "ふりかえる" : "ペットに話す"} <span aria-hidden="true">→</span></button>
-            </LearningRouteStep>
+            {(reflectionIsNext || (!activeStudySession && todaySessionCount > 0)) && <LearningRouteStep icon="◷" title="勉強する" done={todaySessionCount > 0}>
+              {reflectionIsNext && <button type="button" className="quiet-button" onClick={() => changeView("lobby")}>新しく勉強する <span aria-hidden="true">→</span></button>}
+            </LearningRouteStep>}
+            {!reflectionIsNext && <LearningRouteStep icon="↺" title="ふりかえる" done={todayReflectionSaved && !latestReflection}>
+              <button type="button" className="quiet-button" onClick={() => openReflection(latestReflection?.id ?? null)}>
+                {latestReflection ? `振り返り待ち ${pendingReflectionLogs.length}件` : "ペットに話す"} <span aria-hidden="true">→</span>
+              </button>
+            </LearningRouteStep>}
             <LearningRouteStep icon="✳" title="成長を見る">
               <div className="learning-route-pet">
                 <PetGarden level={state.pet.level} species={state.pet.species} decoration={state.pet.equippedPetCosmetic} mood={streak.snapshot?.petMood} />
@@ -1616,7 +1624,10 @@ export default function StudyApp() {
             <div id="public-room-panel" role="tabpanel" aria-labelledby="public-room-tab" hidden={roomLobbyMode !== "public"} tabIndex={0}>
             {presenceSharingOff && <PresenceSharingNotice onSettings={openPresenceSettings} />}
             {!activeStudySession && <button type="button" className="quiet-button room-quick-entry" disabled={!mounted || quickStarting} onClick={() => void startInAvailableRoom()}>{quickStarting ? "空席を確認中…" : "空席のある部屋におまかせで入る"}</button>}
-            <section className="capacity-picker" aria-label="部屋の定員を選ぶ"><span>部屋の定員</span><div role="group" aria-label="部屋の人数">{capacityOptions.map((capacity) => <button type="button" key={capacity} className={selectedCapacity === capacity ? "is-selected" : ""} aria-pressed={selectedCapacity === capacity} onClick={() => setSelectedCapacity(capacity)}>{capacity}人</button>)}</div></section>
+            <details className="capacity-disclosure">
+              <summary>部屋の定員 <strong>{selectedCapacity}人</strong></summary>
+              <div className="capacity-picker" role="group" aria-label="部屋の定員">{capacityOptions.map((capacity) => <button type="button" key={capacity} aria-pressed={selectedCapacity === capacity} onClick={() => setSelectedCapacity(capacity)}>{capacity}人</button>)}</div>
+            </details>
             <div className="room-choice-grid capacity-room-grid">
               {publicRoomOptions[selectedCapacity].map((room) => <article className="room-choice-card" key={room.id}>
                 <div className="room-choice-art" style={{ backgroundImage: `url(/room-previews/${room.theme}-${room.capacity}.webp)` }} aria-hidden="true" />
@@ -1644,12 +1655,12 @@ export default function StudyApp() {
             <p className="completion-subject">{sessionSummary.subject}{sessionSummary.topic && <> · {sessionSummary.topic}</>}</p>
             {sessionSummary.log ? <>
               <p><strong className="completion-duration">{studyDurationLabel(sessionSummary.log)}</strong></p>
-              <p>学習時間を記録しました。{getStudyPoints(getRecordedStudySeconds(sessionSummary.log)) > 0 && <> +{getStudyPoints(getRecordedStudySeconds(sessionSummary.log))}ポイント</>}</p>
+              <p className="completion-saved"><span aria-hidden="true">✓</span> 学習時間を記録しました{completionPoints > 0 && <> · +{completionPoints}ポイント</>}</p>
             </> : <p>1分未満のため、時間の記録はありません。学んだことは振り返りに残せます。</p>}
           </div>
           <div className="completion-actions">
             <button type="button" className="start-button" onClick={() => openReflection(sessionSummary.log?.id ?? null)}>ペットに話す <span aria-hidden="true">→</span></button>
-            <button type="button" className="quiet-button" onClick={() => changeView("home")}>あとで</button>
+            <button type="button" className="quiet-button" onClick={() => changeView("home")}>今日に戻る</button>
           </div>
         </section>}
 
@@ -1901,11 +1912,11 @@ export default function StudyApp() {
   );
 }
 
-function LearningRouteStep({ icon, title, next = false, done = false, children }: { icon: string; title: string; next?: boolean; done?: boolean; children: ReactNode }) {
-  return <li className="learning-route-step" aria-current={next ? "step" : undefined}>
-    <span className="learning-route-marker" aria-hidden="true">{done && !next ? "✓" : icon}</span>
+function LearningRouteStep({ icon, title, done = false, children }: { icon: string; title: string; done?: boolean; children?: ReactNode }) {
+  return <li className="learning-route-step">
+    <span className="learning-route-marker" aria-hidden="true">{done ? "✓" : icon}</span>
     <div className="learning-route-panel">
-      <div className="learning-route-caption"><h2>{title}</h2>{next ? <span>次の操作</span> : done && <span>完了済み</span>}</div>
+      <div className="learning-route-caption"><h2>{title}</h2>{done && <span>完了済み</span>}</div>
       {children}
     </div>
   </li>;

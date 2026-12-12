@@ -1,7 +1,7 @@
 ﻿/* D-059: shared surfaces and action hierarchy for the approved redesign. */
 :root {
-  --paper: #f6faf2;
-  --paper-deep: #edf4e8;
+  --paper: #f9f8f3;
+  --paper-deep: #f0f3ea;
   --card: #fff;
   --ink: #173929;
   --muted: #435d4d;
@@ -17,6 +17,10 @@
   --action-edge: #073d2e;
   --action-hover: #0a4f39;
   --step-accent: #fae9a9;
+  --terracotta: #c9795b;
+  --terracotta-ink: #2c1b14;
+  --terracotta-edge: #884832;
+  --terracotta-tint: #fcf1ea;
   --feature-reflection: #49796e;
   --feature-paper-warm: #fbf8f0;
   --panel-radius: 18px;
@@ -209,10 +213,10 @@
   gap: 8px 12px;
   margin-bottom: 14px;
   padding: 10px 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--terracotta-edge);
   border-radius: var(--panel-radius);
-  background: var(--green-light);
-  color: var(--action-edge);
+  background: var(--terracotta-tint);
+  color: var(--terracotta-ink);
 }
 .reflection-receipt .pet-portrait { display: block; width: 48px; height: 52px; }
 .reflection-receipt-pet { animation: study-saved 220ms ease-out both; }
