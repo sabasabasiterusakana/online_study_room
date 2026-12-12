@@ -5,7 +5,7 @@
 ## 1. プロジェクトとデータベース
 
 1. Supabaseでプロジェクトを作成します。
-2. Supabase DashboardのSQL Editorで、`supabase/migrations/` 内の未適用SQLをファイル名順に実行します。最新は [`20261201000008_trial_study_limits.sql`](../supabase/migrations/20261201000008_trial_study_limits.sql) です。適用済みmigrationを繰り返し実行しないでください。
+2. Supabase DashboardのSQL Editorで、`supabase/migrations/` 内の未適用SQLをファイル名順に実行します。最新は [`20261208000000_sync_study_timers.sql`](../supabase/migrations/20261208000000_sync_study_timers.sql) です。新しいWeb版を公開する前に適用してください。適用済みmigrationを繰り返し実行しないでください。
 3. migrationはプロフィール、本人専用の学習ログとペット状態、学習ポイントの台帳と装飾品、4席の公開ルーム、公開設定、検証付き座席予約、招待ルーム、ルーム単位のRealtime権限、通報・ブロック機能を作成します。
 
 学習ログは本人だけが読めます。在室情報は同じ公開ルームの参加者に限って共有し、学習本文はRealtimeへ送信しません。公開ルームへの参加、座席の重複防止、在室情報の更新時刻はDB関数で検証・管理します。

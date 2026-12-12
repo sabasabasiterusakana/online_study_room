@@ -64,7 +64,7 @@ export default function InviteRoomPanel({ seats, enabled, onEnter, onOpenSetting
   }
 
   return <div className="invite-room-workspace" aria-busy={busy}>
-    {!enabled ? <section className="lobby-invite-card"><h2>友だちルームを使うには</h2><p>ログインと、アカウント設定の「在室共有」が必要です。共有する内容を確認してから有効にしてください。</p><button className="quiet-button" type="button" onClick={onOpenSettings}>設定を確認する</button></section> : <>
+    {!enabled ? <section className="lobby-invite-card invite-room-unavailable"><span className="feature-symbol" aria-hidden="true">♧</span><h2>友だちルームを使うには</h2><p>ログインと、アカウント設定の「在室共有」が必要です。共有する内容を確認してから有効にしてください。</p><button className="quiet-button" type="button" onClick={onOpenSettings}>公開範囲を確認する</button></section> : <>
       {message && <p className="invite-room-message" role="status">{message}</p>}
       <section className="lobby-invite-card"><h2>コードで参加する</h2><p>友だちから届いた招待コードを入力してください。</p>
       <form className="invite-room-form invite-join-form" onSubmit={(event) => { event.preventDefault(); void enter(code); }}>
@@ -72,7 +72,7 @@ export default function InviteRoomPanel({ seats, enabled, onEnter, onOpenSetting
         <input id="invite-code" value={code} maxLength={100} autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(event) => setCode(event.target.value)} placeholder="24文字のコード" required />
         <label htmlFor="invite-seat">座る席</label>
         <select id="invite-seat" value={seat} onChange={(event) => setSeat(event.target.value)}><option value="">空いている席に座る</option>{seats.map((option) => <option key={option} value={option}>{option}</option>)}</select>
-        <button type="submit" disabled={busy}>{busy ? "参加中…" : "このコードで参加する"}</button>
+        <button className="invite-join-button" type="submit" disabled={busy}>{busy ? "参加中…" : "このコードで参加する"}</button>
       </form>
       </section>
       <section className="lobby-invite-card"><h2>部屋を作って招待する</h2><p>部屋を作ると、7日間有効な招待コードが届きます。</p>

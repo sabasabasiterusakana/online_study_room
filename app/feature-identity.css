@@ -1,212 +1,297 @@
-/* D-037: one "forest stationery" language, with restrained feature accents. */
+﻿/* D-059: shared surfaces and action hierarchy for the approved redesign. */
 :root {
-  --feature-study: #416d56;
-  --feature-reflection: #9a6752;
-  --feature-pet: #76805a;
-  --feature-goal: #927743;
-  --feature-record: #5f7b7d;
-  --feature-friend: #786f60;
-  --feature-paper: #fcfdfb;
-  --feature-paper-warm: #fdfbf7;
-  --feature-rule: #d6e0d8;
+  --paper: #f6faf2;
+  --paper-deep: #edf4e8;
+  --card: #fff;
+  --ink: #173929;
+  --muted: #435d4d;
+  --line: #b8ccbb;
+  --green: #0c6145;
+  --green-mid: #357358;
+  --green-light: #dcefd8;
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  --text-tertiary: var(--muted);
+  --surface-raised: var(--card);
+  --focus-ring: #8b4939;
+  --action-edge: #073d2e;
+  --action-hover: #0a4f39;
+  --step-accent: #fae9a9;
+  --feature-reflection: #49796e;
+  --feature-paper-warm: #fbf8f0;
+  --panel-radius: 18px;
+  --action-radius: 13px;
+  --shadow: none;
+  --sans: "Yu Gothic UI", "Hiragino Sans", Meiryo, system-ui, sans-serif;
 }
 
-/* Shared material: quiet paper, one-pixel rule, no floating shadows. */
-.home-dashboard :is(.home-today-card, .home-reflection-card, .home-growth-card, .weekly-goal-card),
-.room-lobby :is(.capacity-picker, .room-choice-card, .lobby-invite-card, .solo-room-choice),
-.records-view :is(.reflection-card, .history-card, .history-entry),
-.pet-page :is(.pet-card, .pet-nutrition),
-.friends-panel :is(.friend-section, .friend-competition),
-.settings-layout .settings-group {
-  border: 1px solid var(--feature-rule) !important;
-  border-radius: 6px !important;
-  background: var(--feature-paper) !important;
-  box-shadow: none !important;
+:focus-visible {
+  outline-color: var(--focus-ring);
 }
 
-/* Home: one paper system, distinguished by binding and small tabs. */
+.study-app :is(button, a, input, select, textarea, summary):focus-visible,
+:is(.login-page, .privacy-page) :is(a, button):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.study-app .nav-item {
+  color: var(--text-secondary);
+  border-radius: var(--action-radius);
+  transform: none;
+}
+.study-app .nav-item > span { color: var(--green); }
+.study-app .nav-item b { font-weight: 650; }
+.study-app .primary-nav .nav-item { min-height: 48px; }
+.study-app .primary-nav .nav-item b { font-size: 14px; }
+.study-app :is(.primary-nav, .mobile-tabs) .nav-item[aria-current="page"] {
+  background: var(--green-light);
+  color: var(--action-edge);
+  box-shadow: inset 0 -3px var(--green);
+}
+.study-app .nav-item:hover:not([aria-current]) { background: var(--paper-deep); }
+
+.study-app .content-view { animation: study-view-in 160ms ease-out both; }
+.study-app.is-talk-screen .content-view { animation: none; }
+.study-app .page-title-row h1 {
+  color: var(--ink);
+  letter-spacing: -.018em;
+}
+
+.content-view :is(.home-today-card, .home-reflection-card, .home-growth-card, .home-streak-card, .weekly-goal-card, .chart-card, .capacity-picker, .room-choice-card, .lobby-invite-card, .history-card, .subject-chart-card, .reflection-card, .pet-card, .pet-nutrition, .friend-section, .friend-competition, .settings-group, .avatar-preview-card, .appearance-controls) {
+  border-color: var(--line);
+  border-radius: var(--panel-radius);
+  background: var(--card);
+  box-shadow: none;
+}
+
+.study-app :is(.start-button, .invite-join-button),
+.login-page .google-sign-in {
+  min-height: 46px;
+  height: auto;
+  padding-block: 8px;
+  border: 1px solid var(--green);
+  border-bottom: 4px solid var(--action-edge);
+  border-radius: var(--action-radius);
+  background: var(--green);
+  color: #fff;
+  box-shadow: none;
+  font-weight: 750;
+  transition: background-color 120ms ease, transform 100ms ease;
+}
+.study-app :is(.start-button, .invite-join-button):hover:not(:disabled),
+.login-page .google-sign-in:hover:not(:disabled) {
+  background: var(--action-hover);
+  transform: none;
+}
+.study-app :is(.start-button, .invite-join-button):active:not(:disabled),
+.login-page .google-sign-in:active:not(:disabled) { transform: translateY(2px); }
+.study-app .quiet-button { border-radius: var(--action-radius); }
+.study-app .quiet-button:hover:not(:disabled) { transform: none; }
+.study-app :is(.room-session-fields, .dialogue-composer, .record-filters, .invite-room-form) :is(input, select, textarea) {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--line);
+  border-radius: var(--action-radius);
+}
+.study-app :is(.room-session-fields, .dialogue-composer, .record-filters, .invite-room-form) :is(input, textarea)::placeholder { color: var(--text-secondary); }
+
 .home-dashboard .home-today-card {
-  position: relative;
-  overflow: hidden;
-  border-left: 6px solid var(--feature-study) !important;
-  background: #f3f7f3 !important;
+  padding: clamp(18px, 3vw, 28px);
+  background: var(--green-light);
 }
-.home-dashboard .home-today-card::after {
-  content: "";
-  position: absolute;
-  inset: 13px 13px auto auto;
-  width: 24px;
-  height: 24px;
-  border-top: 1px solid #9bb3a2;
-  border-right: 1px solid #9bb3a2;
+.home-dashboard .home-today-copy h1 {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 800;
+  line-height: 1.25;
 }
-.home-dashboard .home-today-copy h2 { color: var(--ink); }
+.home-dashboard .home-today-copy p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 12px;
+  margin-top: 10px;
+}
+.home-dashboard .home-today-copy p strong {
+  color: var(--action-edge);
+  font-size: clamp(24px, 3vw, 34px);
+  font-variant-numeric: tabular-nums;
+}
+.home-dashboard .home-today-copy p span { color: var(--text-secondary); }
+.home-dashboard .home-today-card > .start-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 0;
+  min-width: min(100%, 230px);
+}
+.home-dashboard :is(.home-reflection-card, .home-growth-card) { border-radius: var(--panel-radius); }
+.home-dashboard .home-reflection-card .home-reflection-action {
+  min-height: 44px;
+  padding: 8px 14px;
+  background: var(--card);
+  color: var(--green);
+  border-color: var(--line);
+  font-size: 14px;
+  font-weight: 750;
+}
+.home-dashboard .home-reflection-card .home-reflection-action:hover:not(:disabled) { background: var(--green-light); }
+.home-dashboard .home-reflection-action span { margin-inline-start: 5px; }
 
-.home-focus-card > .home-reflection-card,
-.home-focus-card > .home-growth-card {
-  position: relative;
-  overflow: hidden;
+.room-lobby .capacity-room-grid .room-choice-art,
+.room-lobby .solo-room-choice .room-choice-art {
+  border: 1px solid var(--line);
+  border-radius: var(--action-radius);
+  background-color: var(--green-light);
+  background-position: center;
+  background-size: cover;
 }
-.home-focus-card > .home-reflection-card {
-  border-left: 6px solid var(--feature-reflection) !important;
-  background: #fcf8f5 !important;
+.room-lobby .solo-room-choice .room-choice-art { background-image: url("/room-previews/solo.webp"); }
+.room-lobby .capacity-room-grid .room-card-capacity {
+  align-self: flex-start;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 750;
 }
-.home-focus-card > .home-reflection-card::before,
-.home-focus-card > .home-growth-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 22px;
-  width: 42px;
-  height: 5px;
-  border-radius: 0 0 3px 3px;
-  background: var(--feature-reflection);
-}
-.home-focus-card > .home-growth-card {
-  border-left: 6px solid var(--feature-pet) !important;
-  background: #f8f9f3 !important;
-}
-.home-focus-card > .home-growth-card::before { background: var(--feature-pet); }
-.home-focus-card > :is(.home-reflection-card, .home-growth-card) h2 { color: var(--ink); }
-.home-focus-card > .home-growth-card .experience-track { background: #e5e8d9; }
-.home-focus-card > .home-growth-card .experience-track > span { background: var(--feature-pet); }
+.room-lobby .solo-room-choice > .start-button { grid-column: 1 / -1; }
 
-.home-insights-grid > .weekly-goal-card {
-  position: relative;
-  border-radius: 0 !important;
-  border-left: 6px solid var(--feature-goal) !important;
-  background: var(--feature-paper-warm) !important;
+.immersive-room .room-bottom-sheet,
+.immersive-room .room-bottom-tabs,
+.immersive-room .room-seat-picker {
+  border-color: var(--line);
+  background: var(--card);
 }
-.home-insights-grid > .weekly-goal-card::after {
-  content: "";
-  position: absolute;
-  inset: 0 18px 0 auto;
-  border-left: 1px solid #e3dcc9;
+.room-timer-state {
+  width: fit-content;
+  margin: 0;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--paper-deep);
+  color: var(--action-edge);
+  font-size: 13px;
+  font-weight: 750;
 }
-.home-insights-grid > .weekly-goal-card > * { position: relative; z-index: 1; }
-.home-insights-grid .weekly-goal-heading h2 { color: var(--ink); }
-.home-insights-grid .goal-progress-track { background: #e9e3d4; }
-.home-insights-grid .goal-progress-track > span { background: var(--feature-goal); }
+.room-timer-settings > .room-timer-state { color: var(--action-edge); font-size: 13px; }
+.room-timer-summary { margin: 0; color: var(--text-secondary); font-size: 13px; overflow-wrap: anywhere; }
+.room-live-timer .timer-phase-label { white-space: nowrap; }
 
-.home-insights-grid > .chart-card {
-  border: 0 !important;
-  border-top: 3px solid var(--feature-record) !important;
-  border-bottom: 1px solid #b9cacc !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  padding-inline: 4px !important;
+.study-app.is-talk-screen .reflection-notebook { overflow: hidden; }
+.is-talk-screen .dialogue-stage { background: var(--green-light); }
+.records-view .reflection-dialogue .dialogue-turn {
+  border: 0;
+  border-radius: var(--action-radius);
+  padding: 9px 12px;
+  background: var(--paper-deep);
 }
-.home-insights-grid > .chart-card .subcard-heading h2 { color: var(--ink); }
-.home-insights-grid > .chart-card .column-track { background: #e6eeee; }
-.home-insights-grid > .chart-card .column-track i { background: var(--feature-record); }
+.records-view .reflection-dialogue .dialogue-you {
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.records-view .reflection-dialogue .dialogue-turn > p { margin-top: 3px; }
+.records-view .dialogue-composer .reflection-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 6px 0 0;
+  padding: 6px 8px;
+  line-height: 1.4;
+}
+.records-view .dialogue-composer .reflection-error p { flex: 1 1 150px; margin: 0; }
+.records-view .dialogue-composer .reflection-error .quiet-button { min-height: 44px; }
+.records-view .dialogue-composer .reflection-progress { margin: 6px 0 0; }
+.reflection-receipt {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  background: var(--green-light);
+  color: var(--action-edge);
+}
+.reflection-receipt .pet-portrait { display: block; width: 48px; height: 52px; }
+.reflection-receipt-pet { animation: study-saved 220ms ease-out both; }
+.reflection-receipt p { margin: 3px 0 0; }
+.reflection-receipt .quiet-button { min-height: 44px; font-size: 13px; }
+.reflection-receipt-actions { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 2 / -1; }
+.reflection-receipt-actions > button { flex: 1 1 110px; }
 
-/* Lobby: room illustrations carry the scene; cards share one quiet frame. */
-.room-lobby .capacity-picker {
-  border-left: 6px solid var(--feature-study) !important;
-  background: #f3f7f3 !important;
+.pet-page .pet-card { background: var(--green-light); }
+.pet-page .pet-level-line small { color: var(--text-secondary); }
+.study-app .records-view .history-entry { border-color: var(--line); background: var(--paper); }
+.login-page { background: var(--paper); }
+.login-page .login-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  box-shadow: none;
 }
-.room-lobby .room-choice-card { background: var(--feature-paper) !important; }
-.room-lobby .room-choice-card:has(.room-choice-art.is-home) { border-bottom: 3px solid #78957f !important; }
-.room-lobby .room-choice-card:has(.room-choice-art.is-library) {
-  border-radius: 0 !important;
-  border-bottom: 3px solid #849272 !important;
-}
-.room-lobby .room-choice-card:has(.room-choice-art.is-cafe) { border-bottom: 3px solid #ad7960 !important; }
-.room-lobby .room-choice-card:has(.room-choice-art.is-evening) { border-bottom: 3px solid var(--feature-record) !important; }
-.room-lobby .lobby-invite-card:first-child {
-  border-left: 6px solid var(--feature-reflection) !important;
-  background: #fcf8f5 !important;
-}
-.room-lobby .lobby-invite-card:nth-child(2) {
-  border-left: 6px solid var(--feature-friend) !important;
-  background: #faf9f5 !important;
-}
-.room-lobby .solo-room-choice {
-  border-left: 6px solid var(--feature-record) !important;
-  background: #f5f9f9 !important;
-}
+.login-page .login-brand strong { color: var(--ink); }
+.login-page .login-card h1 { color: var(--ink); }
+.login-page :is(.login-copy, .login-privacy, .login-setup-note) { color: var(--text-secondary); }
+.login-page :is(.login-privacy-link, .login-back),
+.privacy-page .privacy-back { display: inline-flex; align-items: center; min-height: 44px; color: var(--green); }
+.privacy-page { color: var(--ink); }
+.privacy-page section { background: var(--card); border-color: var(--line); border-radius: var(--panel-radius); }
+.privacy-page aside { background: var(--green-light); border-color: var(--green-mid); }
+.study-app .toast-message { background: var(--action-edge); color: #fff; font-size: 13px; }
+.study-app.is-talk-screen .toast-message { top: 8px; bottom: auto; width: max-content; pointer-events: none; }
 
-/* Reflection and records reuse their home identities. */
-.records-view .reflection-card {
-  position: relative;
-  border-left: 6px solid var(--feature-reflection) !important;
-  background: #fdfaf8 !important;
+@container talk-frame (max-height: 500px) {
+  .is-talk-screen .dialogue-notebook { overflow-y: auto; }
+  .is-talk-screen .dialogue-transcript { padding-block: 0; }
+  .is-talk-screen .room-return-bar > div { display: none; }
+  .is-talk-screen .room-return-bar { margin-bottom: 2px; }
+  .is-talk-screen .dialogue-composer .reflection-error { font-size: 12px; }
 }
-.records-view .reflection-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 22px;
-  width: 42px;
-  height: 5px;
-  border-radius: 0 0 3px 3px;
-  background: var(--feature-reflection);
-}
-.records-view .reflection-title h2 { color: var(--ink); }
-.records-view .pet-listener {
-  border-left: 4px solid var(--feature-pet);
-  border-radius: 4px;
-  background: #f4f6ee;
-}
-.records-view .record-grid > .chart-card,
-.records-view .subject-chart-card {
-  border: 0 !important;
-  border-top: 3px solid var(--feature-record) !important;
-  border-radius: 0 !important;
-  background: #f7fafa !important;
-  box-shadow: none !important;
-}
-.records-view .history-card {
-  border-radius: 0 !important;
-  border-left: 6px solid var(--feature-record) !important;
-  background: #f9fbfb !important;
-}
-.study-app .records-view .history-entry {
-  border-left: 3px solid #91aaac !important;
-  background: #f5f9f9 !important;
+@container talk-frame (max-height: 430px) {
+  .is-talk-screen .room-return-bar { display: none; }
+  .study-app.is-talk-screen .toast-message {
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+  }
 }
 
-/* Remaining areas keep the same material, line weight and binding width. */
-.pet-page .pet-card {
-  position: relative;
-  border-left: 6px solid var(--feature-pet) !important;
-  background: #f8f9f3 !important;
+@keyframes study-view-in {
+  from { opacity: .7; translate: 0 3px; }
 }
-.pet-page .pet-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 22px;
-  width: 42px;
-  height: 5px;
-  border-radius: 0 0 3px 3px;
-  background: var(--feature-pet);
+@keyframes study-saved {
+  50% { translate: 0 -4px; }
 }
-.pet-page .pet-nutrition {
-  border-style: dashed !important;
-  border-left: 6px solid var(--feature-pet) !important;
-  background: #fbfbf7 !important;
+@media (min-width: 1000px) {
+  .home-dashboard .home-today-card { flex-direction: row; align-items: center; justify-content: space-between; }
+  .home-dashboard .home-today-card > .start-button { width: min(100%, 300px); }
 }
-.friends-panel .friend-section {
-  border-left: 6px solid var(--feature-friend) !important;
-  background: #faf9f5 !important;
-}
-.friends-panel .friend-competition {
-  border-radius: 0 !important;
-  border-left: 6px solid var(--feature-goal) !important;
-  background: var(--feature-paper-warm) !important;
-}
-.settings-layout .settings-account-group { border-top: 3px solid var(--feature-record) !important; background: #f7fafa !important; }
-.settings-layout .settings-room-details { border-left: 6px solid var(--feature-study) !important; background: #f5f8f5 !important; }
-.settings-layout .settings-pet-details { border-left: 6px solid var(--feature-pet) !important; background: #f8f9f3 !important; }
-.settings-layout .settings-display-group { border-left: 6px solid var(--feature-goal) !important; background: var(--feature-paper-warm) !important; }
-
 @media (max-width: 650px) {
-  .home-dashboard :is(.home-today-card, .home-reflection-card, .home-growth-card),
-  .room-lobby :is(.capacity-picker, .lobby-invite-card, .solo-room-choice),
-  .records-view :is(.reflection-card, .history-card),
-  .pet-page :is(.pet-card, .pet-nutrition),
-  .friends-panel :is(.friend-section, .friend-competition),
-  .settings-layout .settings-group { border-left-width: 5px !important; }
+  .study-app .app-topbar .breadcrumbs > span { display: inline; color: var(--ink); font-size: 14px; font-weight: 800; }
+  .study-app .app-topbar .breadcrumbs > b { display: none; }
+  .study-app .mobile-tabs .nav-item { min-height: 48px; gap: 3px; }
+  .home-dashboard .home-today-card > .start-button { min-width: 0; width: 100%; }
+  .room-lobby .capacity-room-grid .room-choice-card { grid-template-columns: 96px minmax(0, 1fr); }
+  .room-lobby .capacity-room-grid .room-card-capacity { grid-column: 2; }
+  .room-lobby .capacity-room-grid .room-choice-art { width: 96px; height: 86px; }
+}
+.study-app.is-reduced-motion :is(.content-view, .reflection-receipt-pet, .start-button, .invite-join-button, .toast-message),
+.study-app.is-reduced-motion :is(.start-button, .invite-join-button):active:not(:disabled) {
+  animation: none;
+  transition: none;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .study-app :is(.content-view, .reflection-receipt-pet, .start-button, .invite-join-button, .toast-message),
+  .study-app :is(.start-button, .invite-join-button):active:not(:disabled),
+  .login-page .google-sign-in,
+  .login-page .google-sign-in:active:not(:disabled) {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
 }

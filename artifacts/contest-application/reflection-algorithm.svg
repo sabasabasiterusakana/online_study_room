@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="920" viewBox="0 0 1600 920" role="img" aria-labelledby="title desc" font-family="Yu Gothic, Meiryo, Noto Sans CJK JP, sans-serif"><title id="title">まなびあいの森　振り返りの処理の流れ</title><desc id="desc">学んだことを入力し、AIを使う場合は質問を表示します。AIを使わない場合や利用できない場合、質問に答えない場合も保存に進めます。保存後は本人の学習記録とペットの成長が表示されます。</desc><defs><marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L11 6 L0 12 Z" fill="#315B45"/></marker></defs>
+<rect x="0" y="0" width="1600" height="920" rx="0" fill="#F8F8F1" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="1600" height="10" rx="0" fill="#315B45" stroke="none" stroke-width="2"/>
+<text x="53" y="48" font-size="21" fill="#315B45" font-weight="700" text-anchor="start">まなびあいの森</text>
+<text x="51" y="96" font-size="40" fill="#193728" font-weight="700" text-anchor="start">アルゴリズム　ペットに教えてから記録するまで</text>
+<rect x="505" y="123" width="590" height="77" rx="13" fill="#FFFFFF" stroke="#BBCDC0" stroke-width="2"/>
+<text x="527" y="157" font-size="24" fill="#193728" font-weight="700" text-anchor="start">入力　学んだことを説明する</text>
+<text x="527" y="188" font-size="20" fill="#40584A" font-weight="400" text-anchor="start">教科・学習内容と、自分の言葉で書いた説明文</text>
+<rect x="505" y="229" width="590" height="58" rx="13" fill="#E4EFE5" stroke="#315B45" stroke-width="2"/>
+<text x="527" y="266" font-size="24" fill="#193728" font-weight="700" text-anchor="start">AIペットに話しますか？</text>
+<rect x="505" y="331" width="590" height="84" rx="13" fill="#FFFFFF" stroke="#BBCDC0" stroke-width="2"/>
+<text x="527" y="365" font-size="24" fill="#193728" font-weight="700" text-anchor="start">ログイン・入力内容・AI利用枠を確認する</text>
+<text x="527" y="396" font-size="20" fill="#40584A" font-weight="400" text-anchor="start">利用できる場合は、説明をOpenAI APIに送信</text>
+<rect x="505" y="445" width="590" height="79" rx="13" fill="#FFFFFF" stroke="#BBCDC0" stroke-width="2"/>
+<text x="527" y="479" font-size="24" fill="#193728" font-weight="700" text-anchor="start">ペットが質問を一つ返す</text>
+<text x="527" y="510" font-size="20" fill="#40584A" font-weight="400" text-anchor="start">AIが説明に沿った質問を作り、会話画面に表示</text>
+<rect x="505" y="554" width="590" height="58" rx="13" fill="#E4EFE5" stroke="#315B45" stroke-width="2"/>
+<text x="527" y="591" font-size="24" fill="#193728" font-weight="700" text-anchor="start">質問に答えますか？</text>
+<rect x="505" y="647" width="590" height="79" rx="13" fill="#FFFFFF" stroke="#BBCDC0" stroke-width="2"/>
+<text x="527" y="681" font-size="24" fill="#193728" font-weight="700" text-anchor="start">回答を入力し、ペットの返事を見る</text>
+<text x="527" y="712" font-size="20" fill="#40584A" font-weight="400" text-anchor="start">AIが回答も踏まえて説明を確認する</text>
+<rect x="505" y="757" width="590" height="79" rx="13" fill="#FFFFFF" stroke="#BBCDC0" stroke-width="2"/>
+<text x="527" y="791" font-size="24" fill="#193728" font-weight="700" text-anchor="start">振り返りを保存する</text>
+<text x="527" y="822" font-size="20" fill="#40584A" font-weight="400" text-anchor="start">記録を残し、条件に応じて経験値と成長段階を更新</text>
+<rect x="505" y="861" width="590" height="49" rx="13" fill="#315B45" stroke="none" stroke-width="2"/>
+<text x="527" y="898" font-size="24" fill="#FFFFFF" font-weight="700" text-anchor="start">出力　学習記録・経験値・ペットの姿</text>
+<rect x="1225" y="219" width="321" height="79" rx="13" fill="#FFFFFF" stroke="#BBCDC0" stroke-width="2"/>
+<text x="1247" y="253" font-size="24" fill="#193728" font-weight="700" text-anchor="start">AIを使わず保存</text>
+<text x="1247" y="284" font-size="20" fill="#40584A" font-weight="400" text-anchor="start">説明文をそのまま記録</text>
+<rect x="1225" y="545" width="321" height="79" rx="13" fill="#FFFFFF" stroke="#BBCDC0" stroke-width="2"/>
+<text x="1247" y="579" font-size="24" fill="#193728" font-weight="700" text-anchor="start">ここまでで保存</text>
+<text x="1247" y="610" font-size="20" fill="#40584A" font-weight="400" text-anchor="start">質問への回答は省略できます</text>
+<rect x="54" y="326" width="321" height="107" rx="13" fill="#FFFFFF" stroke="#BBCDC0" stroke-width="2"/>
+<text x="76" y="360" font-size="24" fill="#193728" font-weight="700" text-anchor="start">AIを使えない場合</text>
+<text x="76" y="391" font-size="20" fill="#40584A" font-weight="400" text-anchor="start">入力を残し、再試行するか</text>
+<text x="76" y="419" font-size="20" fill="#40584A" font-weight="400" text-anchor="start">AIを使わずに保存します</text>
+<path d="M800 202 V222" stroke="#315B45" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M800 291 V324" stroke="#315B45" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="817" y="319" font-size="18" fill="#315B45" font-weight="700" text-anchor="start">話す</text>
+<path d="M1099 258 H1217" stroke="#315B45" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1113" y="242" font-size="18" fill="#315B45" font-weight="700" text-anchor="start">使わない</text>
+<path d="M800 418 V438" stroke="#315B45" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M501 372 H382" stroke="#315B45" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="490" y="352" font-size="18" fill="#315B45" font-weight="700" text-anchor="end">利用不可</text>
+<path d="M800 527 V547" stroke="#315B45" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M800 616 V640" stroke="#315B45" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="817" y="638" font-size="18" fill="#315B45" font-weight="700" text-anchor="start">答える</text>
+<path d="M1099 583 H1217" stroke="#315B45" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1113" y="567" font-size="18" fill="#315B45" font-weight="700" text-anchor="start">答えない</text>
+<path d="M800 729 V750" stroke="#315B45" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M800 839 V855" stroke="#315B45" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1385 302 V318 H1559" stroke="#315B45" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1559 318 V797 H1103" stroke="#315B45" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1385 628 V797 H1387" stroke="#315B45" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M214 437 V797 H497" stroke="#315B45" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="219" y="771" font-size="18" fill="#315B45" font-weight="700" text-anchor="start">AIを使わず保存する場合</text>
+<text x="1156" y="775" font-size="18" fill="#315B45" font-weight="700" text-anchor="start">保存を選ぶ</text>
+</svg>

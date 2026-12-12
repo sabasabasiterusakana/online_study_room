@@ -1,0 +1,94 @@
+.learning-home, .study-completion { max-width: 680px; }
+.learning-home-header, .learning-route-caption, .learning-day-total, .learning-route-pet {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.learning-home-header, .learning-route-caption { justify-content: space-between; }
+.learning-home-header h1, .study-completion h1 { margin: 0; font-size: clamp(25px, 4vw, 36px); line-height: 1.2; }
+.learning-day-total { color: var(--muted); }
+.learning-day-total strong { color: var(--ink); font-size: 21px; font-variant-numeric: tabular-nums; }
+.learning-route { margin: 18px 0; padding: 0; list-style: none; }
+.learning-route-step {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 10px;
+  position: relative;
+  padding-bottom: 12px;
+}
+.learning-route-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset: 36px auto 0 17px;
+  border-inline-start: 2px solid var(--line);
+}
+.learning-route-marker {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--action-radius);
+  background: var(--card);
+  color: var(--green);
+  font-size: 19px;
+  font-weight: 800;
+}
+.learning-route-panel, .completion-card {
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  background: var(--card);
+  padding: 13px 15px;
+}
+.learning-route-step[aria-current="step"] .learning-route-panel { border-color: var(--green); background: var(--green-light); }
+.learning-route-step[aria-current="step"] .learning-route-marker { border-color: var(--green); background: var(--green); color: #fff; }
+.learning-route-caption h2 { margin: 0; font-size: 18px; }
+.learning-route-caption span {
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 750;
+}
+.learning-route-step[aria-current="step"] .learning-route-caption span { background: var(--step-accent); }
+.learning-route-panel p, .completion-subject { margin: 5px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.learning-route-panel > button { width: 100%; min-height: 44px; margin-top: 10px; font-size: 14px; }
+.learning-route-panel .first-visit-hint { margin-top: 8px; }
+.learning-route-pet { margin-top: 5px; }
+.learning-route-pet .pet-garden { width: 67px; height: 67px; }
+.learning-route-pet .pet-portrait { width: 56px; height: 56px; }
+.learning-route-pet progress { width: min(160px, 100%); accent-color: var(--green); }
+.study-completion h1 { margin-bottom: 18px; }
+.completion-card { background: var(--green-light); }
+.completion-card p { margin: 5px 0; }
+.completion-duration { font-size: clamp(26px, 6vw, 44px); font-variant-numeric: tabular-nums; }
+.completion-actions { display: grid; gap: 8px; margin-top: 16px; }
+.completion-actions .quiet-button, .room-lobby .room-quick-entry { min-height: 44px; font-size: 14px; }
+.room-lobby .room-quick-entry { margin-bottom: 12px; }
+.immersive-room :is(.room-status, .room-exit-button, .room-seat-prompt, .room-selected-seat, .room-live-timer) {
+  border-color: var(--line);
+  border-radius: var(--action-radius);
+  background: var(--card);
+  color: var(--ink);
+}
+.immersive-room :is(.room-exit-button, .room-members-trigger) { min-height: 44px; }
+.immersive-room .room-seat-prompt > button {
+  min-height: 44px;
+  padding-inline: 12px;
+  border-color: var(--green);
+  border-radius: var(--action-radius);
+  background: var(--green);
+  color: #fff;
+  font-size: 14px;
+}
+.immersive-room .room-live-timer .timer-phase-label { color: var(--muted); font-size: 12px; }
+.room-timer-settings > .room-finish-error { color: #8b3826; font-weight: 700; }
+.records-view :is(.weekly-goal-card, .home-streak-card) { margin-bottom: 12px; }
+
+@media (max-width: 650px) {
+  .learning-home-header { align-items: flex-start; flex-direction: column; }
+  .learning-route-step { grid-template-columns: 33px minmax(0, 1fr); gap: 8px; }
+  .learning-route-marker { height: 33px; }
+  .learning-route-step:not(:last-child)::before { inset: 33px auto 0 16px; }
+}

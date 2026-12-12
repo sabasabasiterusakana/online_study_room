@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc" font-family="Yu Gothic, Meiryo, Noto Sans CJK JP, sans-serif"><title id="title">まなびあいの森のシステム構成図</title><desc id="desc">利用者の説明はスマホやパソコンからNext.jsサーバーを通ってOpenAI APIに送られ、質問が画面に返ります。学習時間と振り返りをSupabaseで管理し、保存時に経験値と成長段階を計算して画面に表示します。</desc><defs><marker id="arrow" markerWidth="11" markerHeight="11" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#315B45"/></marker></defs>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#F8F8F1" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="1600" height="10" rx="0" fill="#315B45" stroke="none" stroke-width="2"/>
+<text x="55" y="57" fill="#315B45" font-size="23" font-weight="700" text-anchor="start">まなびあいの森</text>
+<text x="53" y="112" fill="#193728" font-size="47" font-weight="700" text-anchor="start">システム構成図</text>
+<rect x="54" y="152" width="372" height="52" rx="8" fill="#315B45" stroke="none" stroke-width="2"/>
+<text x="74" y="187" fill="#FFFFFF" font-size="25" font-weight="700" text-anchor="start">入力　スマホ・PC</text>
+<rect x="516" y="152" width="568" height="52" rx="8" fill="#315B45" stroke="none" stroke-width="2"/>
+<text x="536" y="187" fill="#FFFFFF" font-size="25" font-weight="700" text-anchor="start">処理　サーバー・クラウド</text>
+<rect x="1174" y="152" width="372" height="52" rx="8" fill="#315B45" stroke="none" stroke-width="2"/>
+<text x="1194" y="187" fill="#FFFFFF" font-size="25" font-weight="700" text-anchor="start">出力　ブラウザ画面</text>
+<rect x="54" y="229" width="372" height="248" rx="16" fill="#FFFFFF" stroke="#CDDAD0" stroke-width="2"/>
+<text x="79" y="273" fill="#193728" font-size="25" font-weight="700" text-anchor="start">ペットに教える</text>
+<text x="79" y="318" fill="#193728" font-size="22" font-weight="400" text-anchor="start">教科・学習内容を選び、</text>
+<text x="79" y="353" fill="#193728" font-size="22" font-weight="400" text-anchor="start">分かったことを文章で入力</text>
+<text x="79" y="388" fill="#193728" font-size="22" font-weight="400" text-anchor="start">質問に答えるときは回答も入力</text>
+<text x="79" y="451" fill="#40584A" font-size="19" font-weight="400" text-anchor="start">操作・表示は Next.js / TypeScript</text>
+<rect x="516" y="229" width="568" height="248" rx="16" fill="#E9F2E9" stroke="#B6CDBB" stroke-width="2"/>
+<text x="541" y="266" fill="#193728" font-size="25" font-weight="700" text-anchor="start">Next.js サーバー</text>
+<text x="541" y="299" fill="#193728" font-size="21" font-weight="400" text-anchor="start">ログイン・入力内容・AI利用枠を確認</text>
+<path d="M558 317 L558 348" fill="none" stroke="#315B45" stroke-width="4" marker-end="url(#arrow)"/>
+<path d="M581 348 L581 317" fill="none" stroke="#315B45" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="602" y="340" fill="#40584A" font-size="19" font-weight="400" text-anchor="start">説明・回答を送信／質問・確認結果を受信</text>
+<rect x="541" y="363" width="518" height="92" rx="10" fill="#FFFFFF" stroke="#CDDAD0" stroke-width="2"/>
+<text x="559" y="400" fill="#193728" font-size="24" font-weight="700" text-anchor="start">OpenAI API</text>
+<text x="559" y="432" fill="#193728" font-size="21" font-weight="400" text-anchor="start">聞き返す質問を作り、説明の内容を確認</text>
+<rect x="1174" y="229" width="372" height="248" rx="16" fill="#FFFFFF" stroke="#CDDAD0" stroke-width="2"/>
+<text x="1199" y="273" fill="#193728" font-size="25" font-weight="700" text-anchor="start">ペットが聞き返す</text>
+<text x="1199" y="318" fill="#193728" font-size="22" font-weight="400" text-anchor="start">説明に沿った質問を</text>
+<text x="1199" y="353" fill="#193728" font-size="22" font-weight="400" text-anchor="start">ペットとの会話画面に表示</text>
+<text x="1199" y="388" fill="#193728" font-size="22" font-weight="400" text-anchor="start">利用者が答えて理解を振り返る</text>
+<path d="M440 348 L502 348" fill="none" stroke="#315B45" stroke-width="4" marker-end="url(#arrow)"/>
+<path d="M1098 348 L1160 348" fill="none" stroke="#315B45" stroke-width="4" marker-end="url(#arrow)"/>
+<path d="M551 484 L551 538" fill="none" stroke="#315B45" stroke-width="4" marker-end="url(#arrow)"/>
+<text x="574" y="519" fill="#40584A" font-size="20" font-weight="400" text-anchor="start">AIの確認結果を保存時に照合</text>
+<rect x="54" y="551" width="372" height="236" rx="16" fill="#FFFFFF" stroke="#CDDAD0" stroke-width="2"/>
+<text x="79" y="595" fill="#193728" font-size="25" font-weight="700" text-anchor="start">学習・振り返りを記録</text>
+<text x="79" y="640" fill="#193728" font-size="22" font-weight="400" text-anchor="start">自習室で席を選ぶ</text>
+<text x="79" y="675" fill="#193728" font-size="22" font-weight="400" text-anchor="start">タイマーを操作する</text>
+<text x="79" y="710" fill="#193728" font-size="22" font-weight="400" text-anchor="start">振り返りの保存を押す</text>
+<text x="79" y="761" fill="#40584A" font-size="19" font-weight="400" text-anchor="start">3D画面は Three.js で描画</text>
+<rect x="516" y="551" width="568" height="236" rx="16" fill="#E9F2E9" stroke="#B6CDBB" stroke-width="2"/>
+<text x="541" y="595" fill="#193728" font-size="25" font-weight="700" text-anchor="start">Supabase</text>
+<text x="541" y="640" fill="#193728" font-size="22" font-weight="400" text-anchor="start">タイマーの状態と学習時間を管理</text>
+<text x="541" y="675" fill="#193728" font-size="22" font-weight="400" text-anchor="start">保存時に経験値と成長段階を計算</text>
+<text x="541" y="710" fill="#193728" font-size="22" font-weight="400" text-anchor="start">本人の学習記録とペットの状態を保存</text>
+<text x="541" y="761" fill="#40584A" font-size="19" font-weight="400" text-anchor="start">Auth でログイン ／ Postgres で記録・計算</text>
+<rect x="1174" y="551" width="372" height="236" rx="16" fill="#FFFFFF" stroke="#CDDAD0" stroke-width="2"/>
+<text x="1199" y="595" fill="#193728" font-size="25" font-weight="700" text-anchor="start">記録と成長を表示</text>
+<text x="1199" y="640" fill="#193728" font-size="22" font-weight="400" text-anchor="start">学習時間をグラフで表示</text>
+<text x="1199" y="675" fill="#193728" font-size="22" font-weight="400" text-anchor="start">振り返りを学習ノートに表示</text>
+<text x="1199" y="710" fill="#193728" font-size="22" font-weight="400" text-anchor="start">経験値とペットの姿を更新</text>
+<path d="M440 663 L502 663" fill="none" stroke="#315B45" stroke-width="4" marker-end="url(#arrow)"/>
+<path d="M1098 663 L1160 663" fill="none" stroke="#315B45" stroke-width="4" marker-end="url(#arrow)"/>
+<rect x="54" y="813" width="1492" height="51" rx="8" fill="#E1ECE3" stroke="none" stroke-width="2"/>
+<text x="76" y="846" fill="#193728" font-size="20" font-weight="400" text-anchor="start">学習の振り返りは本人だけが閲覧できます。AIに送らずに保存することもできます。</text>
+</svg>

@@ -8,11 +8,13 @@ import "./records-view.css";
 import "./navigation-priority.css";
 import "./friends-view.css";
 import "./study-lobby.css";
-import "./feature-identity.css";
 import "./room-makeover.css";
 import "./room-navigation.css";
 import "./reflection-dialogue.css";
 import "./settings-view.css";
+import "./feature-identity.css";
+import "./learning-route.css";
+import "./screen-design.css";
 
 export const metadata: Metadata = {
   title: "まなびあいの森 — オンライン自習室",
@@ -22,7 +24,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f7faf6",
+  themeColor: "#f6faf2",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

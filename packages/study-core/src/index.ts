@@ -1,4 +1,5 @@
-export type Subject = "数学" | "英語" | "理科" | "国語" | "社会" | "その他";
+export const subjects = ["数学", "英語", "理科", "国語", "社会", "その他"] as const;
+export type Subject = typeof subjects[number];
 export { subjectNutrition, getPetNutrition, getPetSpeechStage } from "./pet-nutrition";
 export { formatTokyoDay, getTokyoDay, getTokyoMidnight, getStudyDays, getStreakStartDay, getStudyStreak, type StudyStreak, type StreakPetMood } from "./study-streak";
 export { getLocalStudyWeek, getRecordedStudySeconds, getTokyoWeekBounds, getSubjectDistribution } from "./study-statistics";

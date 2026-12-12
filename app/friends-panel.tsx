@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/shared";
 import { inviteRoomError, isOccupiedSeat, normalizeInviteCode } from "@/lib/invite-room";
 
 type Dashboard = {
@@ -26,7 +28,8 @@ function socialError(reason: unknown) {
   return "通信またはログインを確認し、もう一度お試しください。";
 }
 
-export default function FriendsPanel({ enabled, canInvite, onEnter, onBeforeEnter, standalone = false, roomPicker = false }: { enabled: boolean; canInvite: boolean; onEnter: Enter; onBeforeEnter?: () => boolean; standalone?: boolean; roomPicker?: boolean }) {
+export default function FriendsPanel({ enabled, canInvite, onEnter, onBeforeEnter, onBrowseRooms, standalone = false, roomPicker = false }: { enabled: boolean; canInvite: boolean; onEnter: Enter; onBeforeEnter?: () => boolean; onBrowseRooms?: () => void; standalone?: boolean; roomPicker?: boolean }) {
+  const configured = isSupabaseConfigured();
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [entries, setEntries] = useState<Standing[]>([]);
   const [weekStart, setWeekStart] = useState("");
@@ -121,16 +124,26 @@ export default function FriendsPanel({ enabled, canInvite, onEnter, onBeforeEnte
   }
   const standings = [...entries].sort((a, b) => metric === "time" ? a.timeRank - b.timeRank : a.growthRank - b.growthRank);
   const date = (value: string) => new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric" }).format(new Date(value));
+  function showAddTab() {
+    setTab("add");
+    document.getElementById("friend-tab-add")?.focus();
+  }
+
+  if (!enabled && roomPicker) return null;
 
   return <section className={`friends-panel ${roomPicker ? "is-room-picker" : ""}`} aria-labelledby="friends-heading" aria-busy={busy || loading}>
     <div className="social-heading">{standalone ? <h1 id="friends-heading">フレンド</h1> : <h2 id="friends-heading">{roomPicker ? "フレンドと勉強する" : "フレンド"}</h2>}{enabled && <button className="quiet-button" disabled={busy || loading} onClick={() => void refresh()}>{loading ? "読み込み中…" : "再読み込み"}</button>}</div>
-    {!roomPicker && <p className="friend-intro">仲間の様子を見て、一緒に勉強しよう。</p>}
-    {!enabled ? <p>{roomPicker ? "ログインすると、ここでフレンドを招待したり、届いた招待から参加できます。" : "ログインすると、フレンド申請・部屋への招待・週間順位を利用できます。"}</p> : <>
+    {!enabled ? <div className="friend-empty friend-guest">
+      <span className="feature-symbol" aria-hidden="true">♧</span>
+      <div><h2>フレンドと勉強する</h2>
+        <p>{configured ? "ログインすると、フレンド申請や部屋への招待ができます。" : "デモではフレンド申請や招待は利用できません。"}</p></div>
+      {configured ? <Link className="start-button" href="/login">ログインする</Link> : onBrowseRooms && <button type="button" className="start-button" onClick={onBrowseRooms}>自習室を選ぶ</button>}
+    </div> : <>
       {error && <p className="social-error" role="alert">{error}</p>}
       {message && <p className="friend-feedback" role="status">{message}</p>}
       {loading && !dashboard && <p role="status">フレンドを読み込んでいます…</p>}
       {dashboard && <>
-        {!roomPicker && <div className="friend-overview"><span>フレンド <b>{dashboard.friends.length}人</b></span><span>自習室にいる <b>{dashboard.friends.filter(friend => friend.inRoom === true).length}人</b></span></div>}
+        {!roomPicker && <div className="friend-overview"><span>フレンド <b>{dashboard.friends.length}人</b></span><span>在室が見えるフレンド <b>{dashboard.friends.filter(friend => friend.inRoom === true).length}人</b></span></div>}
         {!roomPicker && <div className="friend-tabs" role="tablist" aria-label="フレンドの表示内容">{friendTabs.map((item, index) => <button key={item.id} type="button" role="tab" id={`friend-tab-${item.id}`} aria-controls={`friend-panel-${item.id}`} aria-selected={tab === item.id} tabIndex={tab === item.id ? 0 : -1} onClick={() => setTab(item.id)} onKeyDown={event => {
           let next = index;
           if (event.key === "ArrowRight") next = (index + 1) % friendTabs.length;
@@ -140,6 +153,14 @@ export default function FriendsPanel({ enabled, canInvite, onEnter, onBeforeEnte
           else return;
           event.preventDefault(); setTab(friendTabs[next].id); document.getElementById(`friend-tab-${friendTabs[next].id}`)?.focus();
         }}>{item.label}{item.id === "add" && dashboard.requests.some(request => request.incoming) && <span className="friend-tab-count" aria-label={`${dashboard.requests.filter(request => request.incoming).length}件の申請`}>{dashboard.requests.filter(request => request.incoming).length}</span>}</button>)}</div>}
+        {!roomPicker && <details className="friend-sharing"><summary>共有設定<span>在室状態・ランキングへの参加</span></summary>
+        <fieldset className="social-preferences"><legend>フレンドへの共有</legend>
+          <label><input type="checkbox" checked={dashboard.preferences.presence} disabled={busy} onChange={e => changePreference("presence", e.target.checked)} /><span>自習室にいるか・勉強中かをフレンドに表示する</span></label>
+          <small>アカウント設定の在室共有も有効な場合だけ表示します。部屋名・教科・学習本文は共有しません。ひとりの集中室は対象外です。</small>
+          <label><input type="checkbox" checked={dashboard.preferences.competition} disabled={busy} onChange={e => changePreference("competition", e.target.checked)} /><span>フレンドとの週間ランキングに参加する</span></label>
+          <small>参加したフレンドに今週の勉強時間・成長率・獲得XPを共有します。いつでも参加をやめられます。</small>
+        </fieldset>
+        </details>}
         <div id="friend-panel-list" className="friend-tab-panel" role={roomPicker ? undefined : "tabpanel"} aria-labelledby={roomPicker ? undefined : "friend-tab-list"} hidden={!roomPicker && tab !== "list"} tabIndex={0}>
         {dashboard.invitations.length > 0 && <section id="friend-invitations" className="friend-section friend-invitations"><div className="friend-section-heading"><h3>届いた招待</h3><span>{dashboard.invitations.length}件</span></div><ul className="social-list">{dashboard.invitations.map(invitation => <li key={invitation.id}><b>{invitation.nickname}からの招待</b><span>{invitation.roomName} · {date(invitation.expiresAt)}まで</span><div><button className="start-button" disabled={busy || !canInvite} onClick={() => void perform(() => join(invitation.id))}>空いている席で参加</button><button className="quiet-button" disabled={busy} onClick={() => void perform(async () => { await action("dismiss", { p_target: invitation.id }); })}>辞退</button></div></li>)}</ul></section>}
         <section id="friend-list" className="friend-section"><div className="friend-section-heading"><h3>フレンド一覧</h3><span>{dashboard.friends.length}人</span></div>{dashboard.friends.length ? <ul className="social-list">{dashboard.friends.map(friend => <li key={friend.id}><div className="friend-person"><span className="friend-avatar" aria-hidden="true">{Array.from(friend.nickname)[0] || "人"}</span><b>{friend.nickname}</b></div><span className={`friend-presence ${friend.inRoom ? "is-online" : ""}`}>{friend.inRoom === null ? "在室状態は非公開" : friend.studying ? "自習室で勉強中" : friend.inRoom ? "自習室にいます" : "在室の共有なし"}</span><div><button className="start-button" disabled={busy || !canInvite} onClick={() => void perform(async () => {
@@ -147,7 +168,7 @@ export default function FriendsPanel({ enabled, canInvite, onEnter, onBeforeEnte
           let room = hostRoom;
           if (!room) { const result = await client.rpc("create_invite_room", { requested_name: "フレンドの自習室" }); if (result.error) throw result.error; const created = result.data?.[0]; if (!created) throw new Error("Room unavailable"); room = { id: created.room_id, code: created.invite_code, name: created.room_name }; setHostRoom(room); }
           await action("invite", { p_target: friend.id, p_room: room.id }); setMessage("部屋への招待を送りました。下のボタンから自分も入室できます。");
-        })}>部屋に招待</button>{!roomPicker && <details className="friend-manage"><summary aria-label={`${friend.nickname}の管理`}>管理</summary><div><button className="quiet-button" disabled={busy} onClick={() => { if (window.confirm(`${friend.nickname}とのフレンド登録を解除しますか？`)) void perform(async () => { await action("remove", { p_target: friend.id }); }); }}>解除</button><button className="quiet-button" disabled={busy} onClick={() => { if (window.confirm(`${friend.nickname}をブロックし、フレンド登録を解除しますか？`)) void perform(async () => { await action("block", { p_target: friend.id }); }); }}>ブロック</button></div></details>}</div></li>)}</ul> : <div className="friend-empty"><b>一緒に勉強する仲間を追加しよう</b><p>{roomPicker ? "登録したフレンドがここに表示されます。" : "コードを交換して、知っている相手とつながれます。"}</p>{!roomPicker && <button type="button" className="quiet-button" onClick={() => setTab("add")}>フレンドを追加する</button>}</div>}</section>
+        })}>部屋に招待</button>{!roomPicker && <details className="friend-manage"><summary aria-label={`${friend.nickname}の管理`}>管理</summary><div><button className="quiet-button" disabled={busy} onClick={() => { if (window.confirm(`${friend.nickname}とのフレンド登録を解除しますか？`)) void perform(async () => { await action("remove", { p_target: friend.id }); }); }}>解除</button><button className="quiet-button" disabled={busy} onClick={() => { if (window.confirm(`${friend.nickname}をブロックし、フレンド登録を解除しますか？`)) void perform(async () => { await action("block", { p_target: friend.id }); }); }}>ブロック</button></div></details>}</div></li>)}</ul> : <div className="friend-empty"><b>フレンドはまだいません</b><p>{roomPicker ? "登録したフレンドがここに表示されます。" : "コードを交換して、知っている相手とつながれます。"}</p>{!roomPicker && <button type="button" className="start-button" onClick={showAddTab}>フレンドを追加する</button>}</div>}</section>
         {!canInvite && <p>部屋への招待・入室にはアカウント設定の在室共有を有効にしてください。</p>}
         {hostRoom && <button className="start-button" disabled={busy || !canInvite} onClick={() => void perform(() => join())}>招待した部屋に入る</button>}
         </div>
@@ -161,20 +182,13 @@ export default function FriendsPanel({ enabled, canInvite, onEnter, onBeforeEnte
         </div>}
         {!roomPicker && <div id="friend-panel-ranking" className="friend-tab-panel" role="tabpanel" aria-labelledby="friend-tab-ranking" hidden={tab !== "ranking"} tabIndex={0}>
         <section className="friend-competition" aria-labelledby="competition-heading"><h3 id="competition-heading">今週のフレンドランキング</h3><p>日本時間・月曜0時から日曜まで{weekStart && `（${date(weekStart)}開始）`}。記録された勉強時間と振り返りの経験値で集計します。</p>
-          {!dashboard.preferences.competition ? <p>下の「共有設定」から週間ランキングへの参加を選べます。</p> : rankingError ? <p className="social-error" role="status">{rankingError}</p> : <>
+          {!dashboard.preferences.competition ? <p>「共有設定」から週間ランキングへの参加を選べます。</p> : rankingError ? <p className="social-error" role="status">{rankingError}</p> : <>
             <div className="social-metrics" role="group" aria-label="順位の基準"><button aria-pressed={metric === "time"} onClick={() => setMetric("time")}>勉強時間</button><button aria-pressed={metric === "growth"} onClick={() => setMetric("growth")}>ペットの成長率</button></div>
             {standings.length ? <ol className="social-standings">{standings.map(row => <li key={row.id}><strong>{metric === "time" ? row.timeRank : row.growthRank}位</strong><b>{row.nickname}</b><span>{metric === "time" ? `${row.minutes}分` : `${row.growthRate}%`}<small>今週 +{row.experience} XP</small></span></li>)}</ol> : <p>参加中の記録はまだありません。</p>}
           </>}
         </section>
         </div>}
-        {!roomPicker && <details className="friend-sharing"><summary>共有設定<span>在室状態・ランキングへの参加</span></summary>
-        <fieldset className="social-preferences"><legend>フレンドへの共有</legend>
-          <label><input type="checkbox" checked={dashboard.preferences.presence} disabled={busy} onChange={e => changePreference("presence", e.target.checked)} /><span>自習室にいるか・勉強中かをフレンドに表示する</span></label>
-          <small>アカウント設定の在室共有も有効な場合だけ表示します。部屋名・教科・学習本文は共有しません。ひとりの集中室は対象外です。</small>
-          <label><input type="checkbox" checked={dashboard.preferences.competition} disabled={busy} onChange={e => changePreference("competition", e.target.checked)} /><span>フレンドとの週間ランキングに参加する</span></label>
-          <small>参加したフレンドに今週の勉強時間・成長率・獲得XPを共有します。いつでも参加をやめられます。</small>
-        </fieldset>
-        </details>}
+
       </>}
     </>}
   </section>;

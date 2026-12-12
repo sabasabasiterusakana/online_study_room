@@ -51,7 +51,7 @@ export default function ReflectionForm({ body, onBodyChange, subject, topic, onS
   useEffect(() => {
     const transcript = transcriptRef.current;
     if (transcript) transcript.scrollTop = transcript.scrollHeight;
-  }, [question, feedback, error, saveError, busy, saving]);
+  }, [question, feedback]);
 
   useEffect(() => {
     alive.current = true;
@@ -121,21 +121,17 @@ export default function ReflectionForm({ body, onBodyChange, subject, topic, onS
     <div className="dialogue-stage">
       <div className="dialogue-portrait">{portrait}</div>
       <h2>{petName}</h2>
-      <p role="status">{saving ? "おはなしを残しているよ" : busy ? "うん、ちょっと考えてみるね。" : "聞いているよ。"}</p>
     </div>
     <div className="dialogue-notebook">
     <div ref={transcriptRef} className="dialogue-transcript" role="region" aria-label="おはなしの履歴" tabIndex={0}>
-    {!question && <div className="dialogue-turn dialogue-pet"><small>{petName}</small><p>今日は{subject}を勉強したんだね。<br />どんなことがわかった？</p></div>}
+    {!question && <div className="dialogue-turn dialogue-pet"><small>{petName}</small><p>{subject}で分かったことを、ひとつ教えて？</p></div>}
       {question && <div className="reflection-conversation">
         <div className="dialogue-turn dialogue-you"><small>あなた</small><p>{body}</p><button type="button" className="quiet-button" disabled={busy || saving} onClick={() => setEditingBody(true)}>おはなしを編集</button></div>
-        <div className="dialogue-turn dialogue-pet" role="status"><small>{petName}</small><p>{reaction}</p><p>{question}</p></div>
+        <div className="dialogue-turn dialogue-pet dialogue-reply" role="status"><small>{petName}</small><p>{reaction}</p><p>{question}</p></div>
         {feedback && <div className="dialogue-turn dialogue-you"><small>あなた</small><p>{answer}</p></div>}
-        {feedback && <div className="dialogue-turn dialogue-pet" role="status"><small>{petName}</small><p>{feedback}</p></div>}
+        {feedback && <div className="dialogue-turn dialogue-pet dialogue-reply" role="status"><small>{petName}</small><p>{feedback}</p></div>}
       </div>}
     {assessment && <details className="dialogue-assessment"><summary>説明へのフィードバック</summary><ReflectionAssessmentSummary assessment={assessment} /></details>}
-    {error && <div className="reflection-error" role="alert"><p>{error}</p><button type="button" className="quiet-button" disabled={busy || saving} onClick={() => void send(retryStage)}>再試行</button></div>}
-    {saveError && <p className="reflection-error" role="alert">{saveError}</p>}
-    {(busy || saving) && <p className="reflection-progress" role="status">{saving ? "ふりかえりを保存しています。" : "返事を待たずに、ここまでで保存することもできます。"}</p>}
     </div>
     <form className="dialogue-composer" onSubmit={submit} aria-busy={busy || saving}>
       <div hidden={Boolean(question) && !editingBody}>
@@ -153,6 +149,9 @@ export default function ReflectionForm({ body, onBodyChange, subject, topic, onS
         {(!feedback || editingBody) && <button className="start-button" type="submit" disabled={busy || saving || !(question && !editingBody ? answer.trim() : body.trim())}>{busy ? "考え中…" : question && !editingBody ? "お返事を送る" : `${petName}に話す`}</button>}
         <button type="button" className={feedback ? "start-button" : "quiet-button"} disabled={saving || !body.trim()} onClick={() => void save()}>{saving ? "保存中…" : feedback ? "ふりかえりを保存" : question ? "ここまでで保存" : "AIを使わず保存"}</button>
       </div>
+      {error && <div className="reflection-error"><p role="alert">{error}</p><button type="button" className="quiet-button" disabled={busy || saving} onClick={() => void send(retryStage)}>再試行</button></div>}
+      {saveError && <p className="reflection-error" role="alert">{saveError}</p>}
+      {busy && <p className="reflection-progress" role="status">返事を待たずに保存できます。</p>}
     <p className="ai-disclosure" id="reflection-disclosure"><Link href="/privacy" target="_blank" rel="noopener noreferrer">送信・保存の詳細（別タブ）</Link></p>
     </form>
     </div>

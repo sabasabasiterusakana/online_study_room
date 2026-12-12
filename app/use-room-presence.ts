@@ -8,15 +8,13 @@ import { createSerialTaskQueue } from "@/lib/serial-task-queue";
 import { sanitizePresence, type RoomPresence } from "@/lib/supabase/presence";
 import type { AvatarAppearance } from "@manabi/study-core";
 
-export function useRoomPresence({ roomId, roomVisibility, subject, topic, seat, studying, elapsedSeconds, todayStudyMinutes, petLevel, avatarCosmetic, petCosmetic, avatarAppearance, nickname, sharePresence, shareStudyDetails, enabled, onSeatRejected }: {
+export function useRoomPresence({ roomId, roomVisibility, subject, topic, seat, timerRevision, petLevel, avatarCosmetic, petCosmetic, avatarAppearance, nickname, sharePresence, shareStudyDetails, enabled, onSeatRejected }: {
   roomId: string;
   roomVisibility: "public" | "invite";
   subject: string;
   topic: string;
   seat: string;
-  studying: boolean;
-  elapsedSeconds: number;
-  todayStudyMinutes: number;
+  timerRevision: string;
   petLevel: number;
   avatarCosmetic: string | null;
   petCosmetic: string | null;
@@ -43,7 +41,7 @@ export function useRoomPresence({ roomId, roomVisibility, subject, topic, seat, 
   const refreshRef = useRef<(() => Promise<void>) | null>(null);
   const onSeatRejectedRef = useRef(onSeatRejected);
   onSeatRejectedRef.current = onSeatRejected;
-  const payload = { subject, topic, seat, studying, elapsedMinutes: Math.floor(elapsedSeconds / 60), sharePresence };
+  const payload = { subject, topic, seat, sharePresence };
   const payloadRef = useRef(payload);
   payloadRef.current = payload;
 
@@ -299,7 +297,7 @@ export function useRoomPresence({ roomId, roomVisibility, subject, topic, seat, 
         setError("");
       } catch { if (version === connectionVersion.current) setError("参加者への更新通知を送れませんでした。通信状態を確認してください。"); }
     })();
-  }, [enabled, roomId, subject, topic, studying, Math.floor(elapsedSeconds / 60), todayStudyMinutes, petLevel, avatarCosmetic, petCosmetic, avatarAppearance, nickname, sharePresence, shareStudyDetails]);
+  }, [enabled, roomId, subject, topic, timerRevision, petLevel, avatarCosmetic, petCosmetic, avatarAppearance, nickname, sharePresence, shareStudyDetails]);
 
   return { members, busySeats, ownUserId, error };
 }
@@ -317,7 +315,7 @@ function isOccupiedSeatError(message: string) {
 
 async function syncPresenceRow(
   supabase: SupabaseClient,
-  payload: { subject: string; topic: string; studying: boolean; elapsedMinutes: number },
+  payload: { subject: string; topic: string },
   roomId: string,
 ) {
   try {
@@ -325,8 +323,8 @@ async function syncPresenceRow(
     target_room_id: roomId,
     requested_subject: payload.subject,
     requested_topic: payload.topic.slice(0, 32),
-    requested_is_studying: payload.studying,
-    elapsed_minutes: Math.min(999_999, Math.max(0, payload.elapsedMinutes)),
+    requested_is_studying: false,
+    elapsed_minutes: 0,
   });
   if (error) console.error("Room presence update failed", error.message);
   return !error;

@@ -1,0 +1,228 @@
+/* D-061: carry the daily learning route's visual hierarchy into the other screens. */
+.study-app:not(.is-talk-screen) .content-view .page-title-row h1,
+.friends-view .social-heading h1,
+.login-card h1,
+.privacy-page h1,
+.moderation-page h1 {
+  color: var(--ink);
+  font-size: clamp(25px, 4vw, 36px);
+  font-weight: 850;
+  line-height: 1.22;
+  letter-spacing: -.02em;
+}
+.study-app:not(.is-talk-screen) .content-view .page-title-row { margin-bottom: 18px; }
+.study-app .topbar-tools .settings-entry { border-radius: var(--action-radius); }
+.feature-symbol, .room-type-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 11px;
+  background: var(--green-light);
+  color: var(--green);
+  font-size: 21px;
+  font-weight: 750;
+}
+.screen-jump-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.screen-jump-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--action-radius);
+  background: var(--card);
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.screen-jump-links a:hover { background: var(--green-light); }
+.screen-jump-links a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+
+/* A room type is a choice, with the room list following the chosen type. */
+.room-lobby .room-type-tabs { gap: 8px; padding: 0; border: 0; background: none; }
+.study-app .room-lobby .room-type-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 68px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--action-radius);
+  background: var(--card);
+  color: var(--ink);
+  text-align: start;
+}
+.room-lobby .room-type-tabs button > span:last-child { min-width: 0; }
+.room-lobby .room-type-tabs button :is(b, small) { display: block; }
+.room-lobby .room-type-tabs button small { margin-top: 2px; color: var(--muted); font-size: 12px; }
+.study-app .room-lobby .room-type-tabs button[aria-selected=true] {
+  background: var(--green-light);
+  border-color: var(--green);
+  color: var(--ink);
+  box-shadow: inset 0 -3px var(--green);
+}
+.room-lobby .room-type-tabs button[aria-selected=true] .room-type-icon { background: var(--green); color: #fff; }
+.room-lobby .room-type-tabs button[aria-selected=true] small { color: var(--muted); }
+.room-lobby :is(.capacity-room-grid, .solo-room-choice) .room-choice-art { box-shadow: none; }
+.room-lobby .capacity-picker { background: var(--card); }
+.room-lobby .lobby-invite-card h2 { margin: 8px 0; }
+.room-lobby .invite-room-unavailable .quiet-button { min-height: 44px; font-size: 14px; }
+.room-lobby .invite-code-card code { overflow-wrap: anywhere; }
+
+.immersive-room .room-session-fields label { color: var(--muted); font-size: 13px; }
+.immersive-room .room-session-fields :is(input, select) { min-height: 44px; }
+.immersive-room .timer-switch { gap: 4px; }
+.immersive-room .timer-switch button {
+  min-height: 44px;
+  padding-inline: 10px;
+  color: var(--muted);
+  border-radius: var(--action-radius);
+  font-size: 14px;
+}
+.immersive-room .timer-switch button[aria-pressed=true] { background: var(--green-light); color: var(--action-edge); box-shadow: inset 0 -2px var(--green); }
+.immersive-room .room-seat-picker-list button { min-height: 44px; }
+.immersive-room .room-seat-picker-list button[aria-pressed=true] { border-color: var(--green); background: var(--green-light); }
+.immersive-room .room-timer-settings { border-color: var(--line); }
+.immersive-room .room-timer-actions .quiet-button { min-height: 44px; font-size: 13px; }
+.immersive-room .room-members-popover { border-color: var(--line); border-radius: var(--panel-radius); background: var(--card); color: var(--ink); }
+.immersive-room .room-profile-trigger { min-height: 44px; font-size: 14px; }
+.room-safety-dialog { border-color: var(--line); border-radius: var(--panel-radius); background: var(--card); color: var(--ink); }
+.room-safety-dialog h2 { margin-inline-end: 44px; color: var(--ink); }
+.room-safety-dialog button, .room-safety-trigger { min-height: 44px; font-size: 14px; }
+.room-safety-actions .room-safety-trigger { border-color: var(--line); border-radius: var(--action-radius); color: var(--ink); background: var(--paper); }
+.room-safety-dialog :is(select, textarea) { border-color: var(--line); border-radius: var(--action-radius); background: var(--paper); color: var(--ink); }
+.room-safety-dialog button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+
+.study-app :is(.record-section-tabs, .friend-tabs, .character-category-nav) { border-radius: var(--panel-radius); box-shadow: none; }
+.study-app :is(.record-section-tabs, .friend-tabs) button { border-radius: var(--action-radius); }
+.study-app :is(.record-section-tabs, .friend-tabs) button[aria-selected=true] { box-shadow: inset 0 -3px var(--action-edge); }
+.study-app .records-view .history-entry { background: var(--card); border-radius: var(--action-radius); }
+.records-view .history-reflect-button { width: fit-content; min-height: 44px; padding-block: 6px; font-size: 14px; }
+.records-view :is(.history-reflection-detail summary, .delete-log, .edit-log) { min-height: 44px; }
+.records-view .record-filters { background: var(--paper-deep); }
+.study-app .records-view .stat-card { min-height: 0; border-radius: var(--action-radius); background: var(--paper-deep); }
+.records-view .dialogue-reply { animation: dialogue-arrival 170ms ease-out both; }
+@keyframes dialogue-arrival { from { opacity: .65; translate: 0 4px; } }
+.study-app.is-reduced-motion .dialogue-reply { animation: none; }
+@media (prefers-reduced-motion: reduce) { .records-view .dialogue-reply { animation: none; } }
+
+.pet-page .pet-growth-overview {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: stretch;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  background: var(--card);
+}
+.pet-growth-stage { display: grid; min-height: 212px; place-items: center; padding: 16px; background: var(--green-light); }
+.pet-growth-stage .pet-garden { width: min(100%, 210px); height: 170px; border: 0; background: transparent; box-shadow: none; }
+.pet-growth-stage .pet-portrait { width: 100%; height: 100%; }
+.pet-growth-content { min-width: 0; padding: clamp(14px, 3vw, 24px); }
+.pet-growth-content h2, .friend-guest h2 { margin: 0; font-size: 22px; }
+.pet-growth-level, .pet-growth-track, .pet-growth-actions { display: flex; flex-wrap: wrap; gap: 5px 10px; align-items: baseline; }
+.pet-growth-level { margin: 8px 0 12px; color: var(--muted); }
+.pet-growth-level strong { color: var(--ink); font-size: 18px; }
+.pet-growth-track { justify-content: space-between; margin: 0 0 4px; font-size: 14px; color: var(--muted); }
+.pet-growth-track label { font-weight: 750; }
+.pet-growth-next { margin: 5px 0 16px; color: var(--muted); font-size: 13px; }
+.pet-growth-actions .quiet-button { min-height: 44px; font-size: 14px; }
+.learning-progress { display: block; width: 100%; height: 12px; appearance: none; border: 0; border-radius: 99px; overflow: hidden; background: var(--paper-deep); accent-color: var(--green); }
+.learning-progress::-webkit-progress-bar { background: var(--paper-deep); }
+.learning-progress::-webkit-progress-value { border-radius: 99px; background: var(--green); }
+.learning-progress::-moz-progress-bar { border-radius: 99px; background: var(--green); }
+.pet-page .pet-nutrition { margin-top: 16px; }
+.pet-nutrition li { display: grid; gap: 6px; background: var(--paper); border-radius: var(--action-radius); align-content: start; }
+.pet-nutrition li .nutrition-summary { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+.pet-nutrition li p { margin: 0; font-size: 13px; }
+.pet-nutrition li span { color: var(--muted); }
+.pet-nutrition li strong { white-space: nowrap; color: var(--green); }
+
+.friends-view .social-heading { margin: 0 0 16px; }
+.friends-panel .friend-guest {
+  display: grid;
+  align-items: start;
+  justify-items: start;
+  gap: 10px;
+  padding: clamp(16px, 4vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  background: var(--green-light);
+  text-align: start;
+}
+.friend-guest .feature-symbol { background: var(--card); }
+.friend-guest p { margin: 4px 0 0; color: var(--muted); }
+.friend-guest .start-button { display: inline-flex; align-items: center; text-decoration: none; }
+.friend-overview > span { padding: 7px 12px; border-radius: var(--action-radius); background: var(--paper-deep); }
+.friends-panel .friend-sharing { margin-top: 12px; border-radius: var(--panel-radius); }
+.friends-panel .friend-invitations .social-list li { background: var(--green-light); }
+.friends-view .social-heading button { min-height: 44px; }
+
+.settings-page :is(h2[id], #settings-customization), .privacy-page section[id] { scroll-margin-top: 20px; }
+.settings-page #settings-customization:target, .privacy-page section:target { border-color: var(--green); }
+.settings-page .settings-group-heading :is(h2, h3) { color: var(--ink); }
+.settings-page .settings-group-heading > span, .settings-page .settings-account-guest { background: var(--green-light); color: var(--action-edge); }
+.settings-page .settings-account-guest { border-radius: var(--action-radius); padding: 10px 12px; }
+.settings-page .settings-group details, .settings-page details.settings-group { border-radius: var(--panel-radius); }
+.settings-page .settings-choice-list > label:has(input:checked) { border-color: var(--line); border-radius: var(--action-radius); background: var(--green-light); }
+.settings-page :is(input[type=checkbox], input[type=radio]) { accent-color: var(--green); }
+.character-maker .avatar-preview-stage { background: var(--green-light); border-color: var(--line); border-radius: var(--action-radius); }
+.character-maker .shared-avatar-views { background: var(--paper-deep); }
+.character-maker .shared-avatar-views button { min-height: 44px; border-color: var(--line); border-radius: 9px; background: var(--card); color: var(--ink); }
+.character-maker .shared-avatar-views button[aria-pressed=true] { border-color: var(--green); background: var(--green-light); }
+.character-maker .shared-avatar-fallback { min-height: 0; height: 100%; margin: 0; }
+.character-maker .avatar-save-state { border-color: var(--line); background: var(--paper-deep); color: var(--muted); }
+.character-maker .avatar-save-state.is-editing { border-color: var(--line); background: var(--step-accent); color: var(--ink); }
+.study-app:has(.character-maker) .toast-message { top: 12px; bottom: auto; pointer-events: none; }
+.character-maker .character-category-nav { background: var(--paper-deep); border-color: var(--line); }
+.character-maker .character-category-nav button { min-height: 44px; font-size: 13px; }
+.character-maker .appearance-actions {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  border-color: var(--line);
+  border-radius: var(--action-radius);
+  background: var(--card);
+  backdrop-filter: none;
+}
+.character-maker .appearance-actions button { min-height: 44px; font-size: 13px; }
+.character-maker .appearance-choice { border-color: var(--line); background: var(--paper); }
+
+.login-welcome {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+  border-radius: var(--panel-radius);
+  background: var(--green-light);
+}
+.login-welcome .pet-portrait { display: block; width: 70px; height: 86px; }
+.login-welcome .login-copy { margin: 6px 0 0; font-size: 14px; }
+.login-page a.google-sign-in { text-decoration: none; }
+.moderation-page { color: var(--ink); }
+.moderation-page header > p { color: var(--muted); }
+.moderation-page .moderation-message { margin-block: 14px; background: var(--paper-deep); border: 1px solid var(--line); border-radius: var(--action-radius); }
+.moderation-page .moderation-tools { flex-wrap: wrap; }
+.moderation-page .moderation-tools button, .moderation-card-actions :is(button, select) { min-height: 44px; font-size: 14px; }
+.moderation-page .moderation-card { background: var(--card); border-color: var(--line); border-radius: var(--panel-radius); }
+.moderation-card-top h2 { margin: 0; font-size: 18px; }
+.moderation-card :is(dl, time) { color: var(--muted); font-size: 14px; }
+
+@media (max-width: 850px) {
+  .room-lobby .room-type-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1000px) {
+  .character-maker .avatar-preview-card { position: sticky; top: 16px; align-self: start; }
+}
+@media (max-width: 650px) {
+  .pet-page .pet-growth-overview { grid-template-columns: minmax(0, 1fr); }
+  .pet-growth-stage { min-height: 152px; padding: 8px; }
+  .pet-growth-stage .pet-garden { width: 150px; height: 133px; }
+  .pet-growth-actions > button { flex: 1 1 auto; }
+  .records-view .history-card .delete-log { padding-inline: 8px; }
+  .character-maker .avatar-preview-stage { height: 274px; min-height: 274px; }
+  .character-maker .appearance-actions { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); }
+}

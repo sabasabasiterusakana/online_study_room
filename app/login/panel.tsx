@@ -5,8 +5,10 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/shared";
 import { safeInternalPath } from "@/lib/supabase/redirects";
+import PetPortrait from "../pet-portrait";
 
 export default function AuthPanel({ nextPath, accountDeleted = false, authError }: { nextPath: string; accountDeleted?: boolean; authError?: string }) {
+  const configured = isSupabaseConfigured();
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState(accountDeleted
     ? "アカウントと保存データを削除しました。ご利用ありがとうございました。"
@@ -39,18 +41,18 @@ export default function AuthPanel({ nextPath, accountDeleted = false, authError 
 
   return <main className="login-page">
     <section className="login-card" aria-labelledby="login-title">
-      <Link className="login-brand" href="/" aria-label="まなびあいの森へ戻る"><span className="brand-leaves" aria-hidden="true"><i /><i /><i /></span><span><strong>まなびあいの森</strong><small>STUDY GROVE</small></span></Link>
-      <p className="kicker"><i /> YOUR QUIET PLACE TO LEARN</p>
-      <h1 id="login-title">今日の一歩を、<br />ここから。</h1>
-      <p className="login-copy">ニックネームで参加できます。学習記録はあなたのアカウントに保存されます。</p>
-      <button className="google-sign-in" type="button" onClick={signInWithGoogle} disabled={working || !isSupabaseConfigured()}>
+      <Link className="login-brand" href="/" aria-label="まなびあいの森へ戻る"><span className="brand-leaves" aria-hidden="true"><i /><i /><i /></span><strong>まなびあいの森</strong></Link>
+      <div className="login-welcome">
+        <PetPortrait level={1} />
+        <div><h1 id="login-title">{configured ? "ログイン" : "デモを試す"}</h1><p className="login-copy">{configured ? "ニックネームで参加できます。学習記録は自分のアカウントに保存されます。" : "自習室・学習記録・ペットを、この端末で試せます。"}</p></div>
+      </div>
+      {configured ? <button className="google-sign-in" type="button" onClick={signInWithGoogle} disabled={working}>
         <span aria-hidden="true">G</span>{working ? "Googleへ接続しています…" : "Googleでログイン"}
-      </button>
-      {!isSupabaseConfigured() && <p className="login-setup-note">Supabaseを接続するとログインできます。今はトップページのデモを利用できます。</p>}
+      </button> : <Link className="google-sign-in" href="/">デモを開く</Link>}
       {message && <p className={accountDeleted ? "login-success" : "login-error"} role={accountDeleted ? "status" : "alert"}>{message}</p>}
       <p className="login-privacy">本名や学校名はプロフィールに表示しません。</p>
       <Link className="login-privacy-link" href="/privacy">プライバシーと安全</Link>
-      <Link className="login-back" href="/">{isSupabaseConfigured() ? "ホームへ" : "デモ画面へ戻る"}</Link>
+      {configured && <Link className="login-back" href="/">ホームへ</Link>}
     </section>
   </main>;
 }

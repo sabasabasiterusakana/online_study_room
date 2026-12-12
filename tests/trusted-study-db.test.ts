@@ -46,7 +46,7 @@ test("Postgres owns rewards, binds AI reviews and records elapsed study time", a
     await assert.rejects(db.query("update public.study_logs set study_seconds=7200 where id=$1", [historicalId]), denied);
     await assert.rejects(db.query("insert into public.study_logs(user_id,subject,minutes) values ($1,$2,120)", [alice, lesson.subject]), denied);
     await assert.rejects(db.query("select public.award_study_points($1)", [historicalId]), denied);
-    await assert.rejects(db.query("select * from public.study_timers"), denied);
+    await assert.rejects(db.query("update public.study_timers set elapsed_ms=7200000"), denied);
     await assert.rejects(db.query("select public.store_reflection_review($1,$2,$3,$4)", [alice, reviewId, lesson, review]), denied);
     await assert.rejects(db.query("select public.save_timed_reflection_internal($1)", [{ ...lesson, id: id(6) }]), denied);
     const save = async (logId: string, payload: Record<string, unknown> = {}) => (await db.query<{ result: { experienceGained: number; timeExperience: number; assessment: unknown } }>(
@@ -76,13 +76,19 @@ test("Postgres owns rewards, binds AI reviews and records elapsed study time", a
     assert.equal((await save(historicalId)).experienceGained, 0);
     assert.equal((await db.query("select 1 from public.study_logs where id=$1 and saved", [historicalId])).rows.length, 1);
 
-    type TimerResult = { timer?: { id: string; version: number; status: string } | null; log?: { study_seconds: number; minutes: number; server_timed: boolean } };
+    type TimerResult = { timer?: { id: string; version: number; status: string; subject: string; topic: string } | null; log?: { study_seconds: number; minutes: number; server_timed: boolean; subject: string; topic: string; saved: boolean } };
     const timer = async (operation: string, session: string | null = null, version: number | null = null, mode: string | null = null) => (await db.query<{ result: TimerResult }>(
       "select public.study_timer($1,$2,$3,$4,$5,$6) as result", [operation, session, version, mode, lesson.subject, lesson.topic],
     )).rows[0].result;
     assert.equal((await timer("start", freeId, null, "free")).timer?.id, freeId);
-    assert.equal((await timer("start", id(99), null, "free")).timer?.id, freeId);
+    const otherDevice = await db.query<{ result: TimerResult }>(
+      "select public.study_timer_v2('start',$1,null,'pomodoro','英語','別端末の内容') as result", [id(99)],
+    );
+    assert.equal(otherDevice.rows[0].result.timer?.id, freeId);
+    assert.equal(otherDevice.rows[0].result.timer?.subject, lesson.subject);
+    assert.equal(otherDevice.rows[0].result.timer?.topic, lesson.topic);
     await asUser(bob);
+    assert.equal((await db.query("select * from public.study_timers where id=$1", [freeId])).rows.length, 0);
     assert.deepEqual(await timer("finish", freeId, 0), { timer: null });
     await db.exec("reset role");
     await db.query("update public.study_timers set changed_at=clock_timestamp()-interval '5 minutes 10 seconds' where user_id=$1", [alice]);
@@ -95,9 +101,14 @@ test("Postgres owns rewards, binds AI reviews and records elapsed study time", a
     await asUser(alice);
     assert.equal((await timer("status")).timer?.id, freeId);
     const paused = (await timer("pause", freeId, rest?.version)).timer;
-    const stopped = await timer("finish", freeId, paused?.version);
+    const stopped = (await db.query<{ result: TimerResult }>(
+      "select public.study_timer_v2('finish',$1,$2,null,'英語','別端末の内容') as result", [freeId, paused?.version],
+    )).rows[0].result;
     assert.equal(stopped.log?.study_seconds, 310);
     assert.equal(stopped.log?.server_timed, true);
+    assert.equal(stopped.log?.subject, lesson.subject);
+    assert.equal(stopped.log?.topic, lesson.topic);
+    assert.equal(stopped.log?.saved, false);
     assert.deepEqual(await timer("finish", freeId, paused?.version), stopped);
     assert.equal((await save(freeId)).timeExperience, 1);
     await timer("start", pomodoroId, null, "pomodoro");
@@ -113,6 +124,8 @@ test("Postgres owns rewards, binds AI reviews and records elapsed study time", a
     await db.query("update public.study_timers set changed_at=clock_timestamp()-interval '24 hours' where user_id=$1", [alice]);
     await asUser(alice);
     assert.equal((await timer("finish", id(21), 0)).log?.study_seconds, 7200);
+    await db.query("delete from public.study_logs where id=$1 and not saved", [pomodoroId]);
+    assert.equal((await db.query("select id from public.study_logs where id=$1", [pomodoroId])).rows.length, 0);
     await db.exec("set role service_role");
     const reserve = async (request: number) => (await db.query<{ result: string }>(
       "select public.reserve_trial_reflection_call($1,$2) as result", [alice,id(request)],

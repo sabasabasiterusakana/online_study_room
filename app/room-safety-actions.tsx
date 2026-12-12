@@ -48,7 +48,7 @@ export default function RoomSafetyActions({ userId, nickname, roomId }: Props) {
   }
 
   return <div className="room-safety-actions">
-    <button type="button" className="room-safety-trigger" aria-expanded={open} onClick={() => setOpen((value) => !value)}>安全設定</button>
+    <button type="button" className="room-safety-trigger" aria-expanded={open} onClick={() => setOpen((value) => !value)}>通報・ブロック</button>
     {open && <div className="room-safety-menu">
       <button type="button" onClick={() => { setReportOpen(true); setMessage(""); }}>この利用者を通報</button>
       <button type="button" onClick={() => void block()} disabled={busy}>この利用者をブロック</button>
@@ -56,7 +56,7 @@ export default function RoomSafetyActions({ userId, nickname, roomId }: Props) {
     {reportOpen && createPortal(<div className="room-safety-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setReportOpen(false); }}>
       <section ref={dialogRef} className="room-safety-dialog" role="dialog" aria-modal="true" aria-labelledby="room-report-title">
         <button type="button" className="room-safety-close" aria-label="閉じる" onClick={() => setReportOpen(false)}>×</button>
-        <p className="kicker">SAFETY</p><h2 id="room-report-title">利用者を通報</h2>
+        <h2 id="room-report-title">利用者を通報</h2>
         <p>{nickname}さんについて、該当する内容を選んでください。通報内容は管理担当者のみ確認できます。</p>
         <form onSubmit={report}>
           <label>通報の理由<select value={category} onChange={(event) => setCategory(event.target.value)}><option value="harassment">嫌がらせ・迷惑行為</option><option value="inappropriate_name">不適切な表示名</option><option value="privacy">個人情報の公開</option><option value="other">その他</option></select></label>

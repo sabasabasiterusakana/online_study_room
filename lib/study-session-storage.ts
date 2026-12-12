@@ -13,6 +13,7 @@ export function getRoomSeatOptions(capacity: number): string[] {
 }
 
 type ActiveSession = {
+  timerId?: string;
   subject: import("@manabi/study-core").Subject; topic: string;
   roomId: string | null; roomName: string; roomKind: "open" | "invite" | "solo";
   roomTheme: RoomTheme; capacity: number; seat: string;
@@ -51,6 +52,7 @@ export function parseActiveSession(raw: string | null, now = Date.now()): Active
     const breakStartedAt = s.timerMode === "free" && validStart(s.timerBreakStartedAt) ? s.timerBreakStartedAt : null;
     const running = s.timerRunning === true && validStart(s.timerStartedAt) && breakStartedAt === null;
     return {
+      ...(typeof s.timerId === "string" ? { timerId: s.timerId } : {}),
       subject: s.subject, topic: s.topic, roomId: s.roomKind === "solo" ? null : s.roomId,
       roomName: s.roomName, roomKind: s.roomKind, roomTheme: s.roomTheme, capacity, seat,
       timerMode: s.timerMode, timerSeconds: s.timerSeconds,
@@ -60,9 +62,9 @@ export function parseActiveSession(raw: string | null, now = Date.now()): Active
   } catch { return null; }
 }
 
-export function serializeActiveSession(s: ActiveSession) {
+export function serializeActiveSession(s: ActiveSession, timerId?: string) {
   // Explicitly pick session fields; never put logs, pet state or personal profile here.
-  return JSON.stringify({ subject: s.subject, topic: s.topic, roomId: s.roomId, roomName: s.roomName,
+  return JSON.stringify({ timerId, subject: s.subject, topic: s.topic, roomId: s.roomId, roomName: s.roomName,
     roomKind: s.roomKind, roomTheme: s.roomTheme, capacity: s.capacity, seat: s.seat,
     timerMode: s.timerMode, timerSeconds: s.timerSeconds, timerRunning: s.timerRunning,
     timerStartedAt: s.timerStartedAt, timerBreakSeconds: s.timerBreakSeconds, timerBreakStartedAt: s.timerBreakStartedAt });

@@ -12,4 +12,6 @@ test("record CSV has matching headers, real BOM/newlines, escaping and safe text
   assert.ok(csv.includes('"一行目,""説明""\n二行目"'));
   assert.ok(!csv.includes("\\uFEFF"));
   assert.equal(exportStudyRecords([]).split("\r\n").length, 1);
+  const session = exportStudyRecords([{ id: "timed", subject: "理科", topic: "水溶液", body: "", minutes: 12, createdAt: "2026-11-19T00:00:00Z" }]);
+  assert.match(session.split("\r\n")[1], /"理科","水溶液","12",""/);
 });

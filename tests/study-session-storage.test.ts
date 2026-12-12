@@ -6,9 +6,11 @@ import { studyTimer } from "../lib/supabase/study-data";
 
 test("active timer snapshots restore timestamps and exclude logs/profile/pet", () => {
   const session = { subject: "数学" as const, topic: "比例", roomId: null, roomKind: "solo" as const, roomName: "ひとりの集中室", roomTheme: "garden" as const, capacity: 1, seat: "席 A1", timerMode: "free" as const, timerSeconds: 90, timerRunning: true, timerStartedAt: 1000, timerBreakSeconds: 0, timerBreakStartedAt: null };
-  const raw = serializeActiveSession({ ...session, logs: "private", pet: "private" } as typeof session);
+  const raw = serializeActiveSession({ ...session, logs: "private", pet: "private" } as typeof session, "timer-id");
   assert.ok(!raw.includes("private"));
   const restored = parseActiveSession(raw, 61_000)!;
+  assert.equal(restored.timerId, "timer-id");
+  assert.equal(parseActiveSession(serializeActiveSession(session), 61_000)?.timerId, undefined);
   assert.equal(restored.timerSeconds + (61_000 - restored.timerStartedAt!) / 1000, 150);
   assert.equal(parseActiveSession(JSON.stringify({ ...session, timerRunning: false, timerStartedAt: null }), 61_000)?.timerRunning, false);
   assert.equal(parseActiveSession(JSON.stringify({ ...session, timerStartedAt: 99_000 }), 61_000)?.timerRunning, false);
@@ -60,7 +62,12 @@ test("an incomplete server reply does not look like a confirmed stop", async () 
   await assert.rejects(studyTimer(client({ timer: { id: "timer", elapsedMs: -1 } }), "status"), /Invalid timer response/);
   await assert.rejects(studyTimer(client({ log: null }), "status"), /Invalid timer response/);
   await assert.rejects(studyTimer(client({ log: {} }), "finish"), /Invalid timer response/);
+  const offline = { code: "NETWORK_ERROR" };
+  const disconnected = { rpc: () => ({ abortSignal: async () => ({ data: null, error: offline }) }) } as unknown as SupabaseClient;
+  await assert.rejects(studyTimer(disconnected, "status"), error => error === offline);
   assert.equal((await studyTimer(client({ timer: null }), "status")).timer, null);
+  const timer = { id: "timer", mode: "free", status: "paused", version: 1, elapsedMs: 90_000, phaseAgeMs: 400, subject: "理科", topic: "水溶液", roomId: null };
+  assert.deepEqual((await studyTimer(client({ timer }), "status")).timer, timer);
   assert.equal((await studyTimer(client({ log: null }), "finish")).finished, true);
   const receipt = await studyTimer(client({ log: {
     id: "saved-session", subject: "数学", topic: "比例", body: "",

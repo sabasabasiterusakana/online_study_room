@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="288" viewBox="0 0 1600 288" role="img" aria-labelledby="title desc" font-family="Yu Gothic, Meiryo, Noto Sans CJK JP, sans-serif">
+<title id="title">まなびあいの森　学習後の振り返りの流れ</title>
+<desc id="desc">3D自習室で学習時間を記録したあと、スマホで学んだことを入力します。サーバーがOpenAI APIに説明を送り、ペットが質問を一つ返します。振り返りを保存すると、経験値とペットの成長が表示されます。</desc>
+<rect width="1600" height="288" rx="16" fill="#F6F7EF"/>
+<text x="25" y="43" font-size="25" fill="#315B45" font-weight="700">3D自習室で席を選ぶ → タイマーで勉強時間を記録する → 学習後に振り返る</text>
+<rect x="24" y="66" width="352" height="198" rx="13" fill="#FFFFFF" stroke="#BDCFC0" stroke-width="2"/>
+<rect x="41" y="83" width="71" height="38" rx="7" fill="#315B45"/>
+<text x="55" y="110" font-size="22" fill="#FFFFFF" font-weight="700">入力</text>
+<text x="41" y="158" font-size="27" fill="#193728" font-weight="700">スマホで説明を書く</text>
+<text x="41" y="202" font-size="19" fill="#40584A" font-weight="400">今日分かったことを</text>
+<text x="41" y="234" font-size="19" fill="#40584A" font-weight="400">自分の言葉で入力します。</text>
+<path d="M388 165 h22 m-8 -7 l8 7 -8 7" fill="none" stroke="#315B45" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="424" y="66" width="352" height="198" rx="13" fill="#FFFFFF" stroke="#BDCFC0" stroke-width="2"/>
+<rect x="441" y="83" width="71" height="38" rx="7" fill="#315B45"/>
+<text x="455" y="110" font-size="22" fill="#FFFFFF" font-weight="700">処理</text>
+<text x="441" y="158" font-size="27" fill="#193728" font-weight="700">AIが質問を作る</text>
+<text x="441" y="202" font-size="19" fill="#40584A" font-weight="400">サーバーが説明をOpenAI APIへ</text>
+<text x="441" y="234" font-size="19" fill="#40584A" font-weight="400">送り、内容に沿った質問を作ります。</text>
+<path d="M788 165 h22 m-8 -7 l8 7 -8 7" fill="none" stroke="#315B45" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="824" y="66" width="352" height="198" rx="13" fill="#FFFFFF" stroke="#BDCFC0" stroke-width="2"/>
+<rect x="841" y="83" width="71" height="38" rx="7" fill="#315B45"/>
+<text x="855" y="110" font-size="22" fill="#FFFFFF" font-weight="700">表示</text>
+<text x="841" y="158" font-size="27" fill="#193728" font-weight="700">ペットが聞き返す</text>
+<text x="841" y="202" font-size="19" fill="#40584A" font-weight="400">ペットが一つ質問し、利用者は</text>
+<text x="841" y="234" font-size="19" fill="#40584A" font-weight="400">自分の言葉で答えます。</text>
+<path d="M1188 165 h22 m-8 -7 l8 7 -8 7" fill="none" stroke="#315B45" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1224" y="66" width="352" height="198" rx="13" fill="#FFFFFF" stroke="#BDCFC0" stroke-width="2"/>
+<rect x="1241" y="83" width="71" height="38" rx="7" fill="#315B45"/>
+<text x="1255" y="110" font-size="22" fill="#FFFFFF" font-weight="700">保存</text>
+<text x="1241" y="158" font-size="27" fill="#193728" font-weight="700">記録と成長を表示する</text>
+<text x="1241" y="202" font-size="19" fill="#40584A" font-weight="400">振り返りを保存し、経験値と</text>
+<text x="1241" y="234" font-size="19" fill="#40584A" font-weight="400">ペットの成長を画面に表示します。</text>
+</svg>

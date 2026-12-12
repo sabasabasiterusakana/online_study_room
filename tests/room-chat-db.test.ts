@@ -33,10 +33,12 @@ test("all migrations apply, and room chat and roster protect active membership, 
     await db.query("insert into public.rooms(id, name, visibility, capacity, invite_code_digest, invite_expires_at) values ($1,'Invite','invite',4,md5('a'),now()+interval '1 day'),($2,'Other','invite',4,md5('b'),now()+interval '1 day')", [room, anotherRoom]);
     await db.query("insert into public.room_members(room_id,user_id,nickname,seat_id,subject,topic) values ($1,$2,'Alice','席 A1','英語','private'), ($1,$3,'Bob','席 A2','数学','public'), ($4,$5,'Outsider','席 A1','その他','')", [room, alice, bob, anotherRoom, outsider]);
     await db.query("insert into public.study_logs (user_id, subject, minutes) values ($1,'英語',13), ($2,'数学',17)", [alice, bob]);
+    await db.query("insert into public.friend_connections(requester,recipient,status) values ($1,$2,'accepted')", [alice, bob]);
+    await db.query("insert into public.social_preferences(user_id,share_friend_presence) values ($1,true)", [bob]);
 
     const login = (user: string) => db.query("select set_config('request.jwt.claim.sub', $1, false)", [user]);
     const read = (roomId = room) => db.query<{ id: string; body: string; author_id: string }>("select * from public.get_room_chat($1)", [roomId]);
-    const roster = () => db.query<{ user_id: string; topic: string; today_study_minutes: number | null }>("select * from public.get_room_roster($1)", [room]);
+    const roster = () => db.query<{ user_id: string; topic: string; today_study_minutes: number | null; is_studying: boolean; elapsed_minutes: number }>("select * from public.get_room_roster($1)", [room]);
     const send = (nonce: string, body = "こんにちは", roomId = room) =>
       db.query<{ message: string }>("select public.send_room_chat($1,$2,$3) as message", [roomId, nonce, body]);
     const moderate = (message: string, action: string, roomId = room) =>
@@ -69,6 +71,43 @@ test("all migrations apply, and room chat and roster protect active membership, 
     assert.equal(members.find((member) => member.user_id === alice)?.topic, "");
     assert.equal(members.find((member) => member.user_id === alice)?.today_study_minutes, null);
     assert.equal(Number(members.find((member) => member.user_id === bob)?.today_study_minutes), 17);
+
+    // Presence writes cannot invent study time, and a private timer stays outside the room.
+    const bobPresence = async () => (await roster()).rows.find(member => member.user_id === bob);
+    const friendStudying = async () => {
+      await login(alice);
+      const { rows } = await db.query<{ studying: boolean }>("select (public.get_friend_dashboard()->'friends'->0->>'studying')::boolean as studying");
+      await login(bob);
+      return rows[0].studying;
+    };
+    await login(bob);
+    await db.query("select public.update_room_presence($1,'数学','public',true,999999)", [room]);
+    const privateTimer = id(1000);
+    await db.query("select public.study_timer_v2('start',$1,null,'free','英語','ひとりの学習')", [privateTimer]);
+    assert.equal((await bobPresence())?.topic, "public");
+    assert.equal((await bobPresence())?.is_studying, false);
+    assert.equal((await bobPresence())?.elapsed_minutes, 0);
+    assert.equal(await friendStudying(), false);
+    await db.query("select public.study_timer_v2('finish',$1,0)", [privateTimer]);
+
+    const sharedTimer = id(1001);
+    await db.query("select public.study_timer_v2('start',$1,null,'pomodoro','理科','共有する学習',$2)", [sharedTimer, room]);
+    assert.equal((await bobPresence())?.is_studying, true);
+    assert.equal(await friendStudying(), true);
+    await db.exec("reset role");
+    await db.query("update public.study_timers set changed_at=clock_timestamp()-interval '28 minutes' where user_id=$1", [bob]);
+    await db.exec("set role authenticated");
+    const resting = await bobPresence();
+    assert.equal(resting?.is_studying, false);
+    assert.equal(await friendStudying(), false);
+    assert.equal(resting?.elapsed_minutes, 25);
+    assert.equal(resting?.topic, "共有する学習");
+    assert.equal(Number(resting?.today_study_minutes), 42);
+    await db.query("select public.study_timer_v2('pause',$1,0)", [sharedTimer]);
+    assert.equal((await bobPresence())?.elapsed_minutes, 25);
+    await db.query("select public.study_timer_v2('finish',$1,1)", [sharedTimer]);
+    assert.equal((await bobPresence())?.elapsed_minutes, 0);
+    assert.equal(Number((await bobPresence())?.today_study_minutes), 42);
 
     await login(outsider);
     await assert.rejects(read(), /Room membership required/);
